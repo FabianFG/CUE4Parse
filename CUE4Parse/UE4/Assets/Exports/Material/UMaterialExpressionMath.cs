@@ -3,19 +3,9 @@ using CUE4Parse.UE4.Objects.Core.Math;
 
 namespace CUE4Parse.UE4.Assets.Exports.Material;
 
-public class FMaterialUniformExpressionAbs : FMaterialUniformExpressionPeriodic
-{
-    public FMaterialUniformExpressionAbs(FAssetArchive Ar) : base(Ar) { }
-}
-
-public class FMaterialUniformExpressionCeil : FMaterialUniformExpressionPeriodic
-{
-    public FMaterialUniformExpressionCeil(FAssetArchive Ar) : base(Ar) { }
-}
-public class FMaterialUniformExpressionSquareRoot : FMaterialUniformExpressionPeriodic
-{
-    public FMaterialUniformExpressionSquareRoot(FAssetArchive Ar) : base(Ar) { }
-}
+public class FMaterialUniformExpressionAbs(FAssetArchive Ar) : FMaterialUniformExpressionPeriodic(Ar);
+public class FMaterialUniformExpressionCeil(FAssetArchive Ar) : FMaterialUniformExpressionPeriodic(Ar);
+public class FMaterialUniformExpressionSquareRoot(FAssetArchive Ar) : FMaterialUniformExpressionPeriodic(Ar);
 
 public class FMaterialUniformExpressionPeriodic(FAssetArchive Ar) : IUStruct
 {
@@ -47,10 +37,7 @@ public class FMaterialUniformExpressionFoldedMath(FAssetArchive Ar) : IUStruct
     public byte Op { get; private set; } = Ar.Read<byte>();
 }
 
-public class FMaterialUniformExpressionMin : FMaterialUniformExpressionMax
-{
-    public FMaterialUniformExpressionMin(FAssetArchive Ar) : base(Ar) { }
-}
+public class FMaterialUniformExpressionMin(FAssetArchive Ar) : FMaterialUniformExpressionMax(Ar);
 
 public class FMaterialUniformExpressionMax(FAssetArchive Ar) : IUStruct
 {

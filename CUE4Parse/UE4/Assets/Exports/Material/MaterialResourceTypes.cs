@@ -24,7 +24,7 @@ public class FMaterialResource : FMaterial
     public bool bIsBlendModeOverrided;
     public bool bIsMaskedOverrideValue;
 
-    public void Deserialize(FAssetArchive Ar)
+    public override void Deserialize(FAssetArchive Ar)
     {
         base.Deserialize(Ar);
 
@@ -37,89 +37,127 @@ public class FMaterialResource : FMaterial
     }
 };
 
-public class FMaterial
+public abstract class FMaterial
 {
     public FMaterialShaderMap? LoadedShaderMap;
-    public FPackageIndex?[]? ReferencedTextures { get; set; } = [];
+    public FUE3MaterialInfo? UE3MaterialInfo;
 
-    public void Deserialize(FAssetArchive Ar)
+    public class FUE3MaterialInfo
     {
-        if (Ar.Ver < EUnrealEngineObjectUE4Version.PURGED_FMATERIAL_COMPILE_OUTPUTS)
+        public FGuid Id;
+        public string[]? CompileErrors;
+        public Dictionary<FPackageIndex, string>? LegacyCompileErrors;
+        public Dictionary<FPackageIndex, int>? TextureDependencyLengthMap;
+        public int MaxTextureDependencyLength;
+        public int NumUserTexCoords;
+
+        public FMaterialUniformExpression[]? PixelUniformVectorExpressions;
+        public FMaterialUniformExpression[]? PixelUniformScalarExpressions;
+        public FMaterialUniformExpression[]? PixelUniform2DTextureExpressions;
+        public FMaterialUniformExpression[]? UniformCubeTextureExpressions;
+        public FMaterialUniformExpression[]? VertexUniformVectorExpressions;
+        public FMaterialUniformExpression[]? VertexUniformScalarExpressions;
+
+        public FPackageIndex?[]? UniformExpressionTextures = [];
+        public FTextureLookup?[]? TextureLookup;
+
+        public bool bUsesSceneColor;
+        public bool bUsesSceneDepth;
+        public bool bUsesDynamicParameter;
+        public bool bUsesLightmapUVs;
+        public bool bUsesMaterialVertexPositionOffset;
+        public ECoordTransformUsage UsingTransforms;
+
+        [Flags]
+        public enum ECoordTransformUsage
+        {
+            // no transforms used
+            UsedCoord_None		=0,
+            // local to world used
+            UsedCoord_World		=1<<0,
+            // local to view used
+            UsedCoord_View		=1<<1,
+            // local to local used
+            UsedCoord_Local		=1<<2
+        };
+
+
+        public FUE3MaterialInfo(FAssetArchive Ar)
         {
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.FMATERIAL_COMPILATION_ERRORS)
             {
                 if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_ERROR_RESAVE)
                 {
-                    Ar.SkipArray(Ar.SkipFString); // CompileErrors
+                    CompileErrors = Ar.ReadArray(Ar.ReadFString);
                 }
                 else
                 {
-                    Ar.ReadMap(() => new FPackageIndex(Ar), Ar.ReadFString); // LegacyCompileErrors
+                    LegacyCompileErrors = Ar.ReadMap(() => new FPackageIndex(Ar), Ar.ReadFString);
                 }
             }
 
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_TEXTUREDEPENDENCYLENGTH)
             {
-                Ar.ReadMap(() => new FPackageIndex(Ar), Ar.Read<int>); // TextureDependencyLengthMap
-                Ar.Read<int>(); // MaxTextureDependencyLength
+                TextureDependencyLengthMap = Ar.ReadMap(() => new FPackageIndex(Ar), Ar.Read<int>);
+                MaxTextureDependencyLength = Ar.Read<int>();
             }
 
-            Ar.Read<FGuid>(); // Id
+            Id = Ar.Read<FGuid>();
 
             if (Ar.Ver < EUnrealEngineObjectUE4Version.REMOVED_FMATERIAL_COMPILE_OUTPUTS)
             {
-                Ar.Read<int>(); // NumUserTexCoords;
+                NumUserTexCoords = Ar.Read<int>();
             }
 
             if (Ar.Ver < EUnrealEngineObjectUE3Version.UNIFORM_EXPRESSIONS_IN_SHADER_CACHE)
             {
-                Ar.ReadArray(() => new FMaterialUniformExpression(Ar)); // UniformVectorExpressions
-                Ar.ReadArray(() => new FMaterialUniformExpression(Ar)); // UniformScalarExpressions
-                Ar.ReadArray(() => new FMaterialUniformExpression(Ar)); // Uniform2DTextureExpressions
-                Ar.ReadArray(() => new FMaterialUniformExpression(Ar)); // UniformCubeTextureExpressions
+                PixelUniformVectorExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                PixelUniformScalarExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                PixelUniform2DTextureExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                UniformCubeTextureExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
                 if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_EDITOR_VERTEX_SHADER)
                 {
-                    Ar.ReadArray(() => new FMaterialUniformExpression(Ar)); // UniformVectorExpressions
-                    Ar.ReadArray(() => new FMaterialUniformExpression(Ar)); // UniformScalarExpressions
+                    VertexUniformVectorExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                    VertexUniformScalarExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
                 }
             }
             else
             {
-                ReferencedTextures = Ar.ReadArray(() => new FPackageIndex(Ar)); // UniformExpressionTextures
+                UniformExpressionTextures = Ar.ReadArray(() => new FPackageIndex(Ar));
             }
 
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.RENDERING_REFACTOR)
             {
                 if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_USES_SCENECOLOR_FLAG)
                 {
-                    Ar.ReadBoolean(); // bUsesSceneColor
+                    bUsesSceneColor = Ar.ReadBoolean();
                 }
 
-                Ar.ReadBoolean(); // bUsesSceneDepth
+                bUsesSceneDepth = Ar.ReadBoolean();
                 if (Ar.Ver < EUnrealEngineObjectUE4Version.REMOVED_FMATERIAL_COMPILE_OUTPUTS)
                 {
                     if (Ar.Ver >= EUnrealEngineObjectUE3Version.DYNAMICPARAMETERS_ADDED)
                     {
-                        Ar.ReadBoolean(); // bUsesDynamicParameter
+                        bUsesDynamicParameter = Ar.ReadBoolean();
                     }
 
                     if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATEXP_LIGHTMAPUVS_ADDED)
                     {
-                        Ar.ReadBoolean(); // bUsesLightmapUVs
+                        bUsesLightmapUVs = Ar.ReadBoolean();
                     }
 
                     if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_EDITOR_VERTEX_SHADER)
                     {
-                        Ar.ReadBoolean(); // bUsesMaterialVertexPositionOffset
+                        bUsesMaterialVertexPositionOffset = Ar.ReadBoolean();
                     }
                 }
 
-                Ar.Read<int>(); // UsingTransforms (ECoordTransformUsage)
+                UsingTransforms = Ar.Read<ECoordTransformUsage>();
             }
 
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.TEXTUREDENSITY)
             {
-                Ar.ReadArray(() => new FTextureLookup(Ar));
+                TextureLookup = Ar.ReadArray(() => new FTextureLookup(Ar));
             }
 
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.FALLBACK_DROPPED_COMPONENTS_TRACKING)
@@ -127,12 +165,20 @@ public class FMaterial
                 Ar.Position += sizeof(int); // DummyDroppedFallbackComponents
             }
         }
+    }
+
+
+    public virtual void Deserialize(FAssetArchive Ar)
+    {
+        if (Ar.Ver < EUnrealEngineObjectUE4Version.PURGED_FMATERIAL_COMPILE_OUTPUTS)
+        {
+            UE3MaterialInfo = new FUE3MaterialInfo(Ar);
+        }
         else
         {
-            FMaterialResourceProxyReader resourceAr;
-            var ShaderMaps = new FByteBulkData(Ar);
-            using var ShaderMapsAr = new FByteArchive("ShaderMaps", ShaderMaps.Data, Ar.Versions);
-            resourceAr = new FMaterialResourceProxyReader(ShaderMapsAr);
+            var shaderMaps = new FByteBulkData(Ar);
+            using var shaderMapsAr = new FByteArchive("ShaderMaps", shaderMaps.Data, Ar.Versions);
+            var resourceAr = new FMaterialResourceProxyReader(shaderMapsAr);
             DeserializeInlineShaderMap(resourceAr);
         }
     }

@@ -73,7 +73,7 @@ public class UMaterialInstance : UMaterialInterface
                     Ar.Position = validPos;
                 }
             }
-            else if (Ar.Game < GAME_UE4_0) // test UE4 then remove
+            else if (Ar.Game < GAME_UE4_0)
             {
                 if (Ar.Game == GAME_BioshockInfinite)
                 {
@@ -93,6 +93,7 @@ public class UMaterialInstance : UMaterialInterface
 
                 if (Ar.Game == GAME_APBReloaded) return;
 
+                LoadedMaterialResources = new List<FMaterialResource>();
                 for (int QualityIndex = 0; QualityIndex < (Ar.Ver > EUnrealEngineObjectUE3Version.FLASH_MERGE_TO_MAIN && Ar.Game < GAME_UE4_0 ? 2 : 1); QualityIndex++)
                 {
                     if (Ar.Ver >= EUnrealEngineObjectUE3Version.ADDED_MATERIAL_QUALITY_LEVEL && (QualityMask & (1 << QualityIndex)) == 0)
@@ -102,6 +103,7 @@ public class UMaterialInstance : UMaterialInterface
 
                     var loadedResource = new FMaterialResource();
                     loadedResource.Deserialize(Ar);
+                    LoadedMaterialResources.Add(loadedResource);
 
                     StaticParameters = new FStaticParameterSet(Ar);
                     bHasNonUPropertyStaticParameters = true;
@@ -113,12 +115,13 @@ public class UMaterialInstance : UMaterialInterface
                 {
                     var loadedResource = new FMaterialResource();
                     loadedResource.Deserialize(Ar);
+                    LoadedMaterialResources.Add(loadedResource);
                     StaticParameters = new FStaticParameterSet(Ar);
                 }
-                if (Ar.Ver >= EUnrealEngineObjectUE4Version.MATERIAL_INSTANCE_BASE_PROPERTY_OVERRIDES)
-                {
-                    new FMaterialInstanceBasePropertyOverrides(Ar);
-                }
+                // if (Ar.Ver >= EUnrealEngineObjectUE4Version.MATERIAL_INSTANCE_BASE_PROPERTY_OVERRIDES)
+                // {
+                //     new FMaterialInstanceBasePropertyOverrides(Ar);
+                // }
             }
         }
 

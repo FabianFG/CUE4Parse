@@ -100,7 +100,7 @@ public class UMaterial : UMaterialInterface
                 Ar.Position = validPos;
             }
         }
-        else if (Ar.Game < GAME_UE4_0) // test UE4 then remove
+        else if (Ar.Game < GAME_UE4_0)
         {
             if (Ar.Game == GAME_BioshockInfinite)
             {
@@ -122,6 +122,7 @@ public class UMaterial : UMaterialInterface
 
             if (Ar.Game == GAME_APBReloaded) return;
 
+            LoadedMaterialResources = new List<FMaterialResource>();
             for (int QualityIndex = 0; QualityIndex < (Ar.Ver > EUnrealEngineObjectUE3Version.FLASH_MERGE_TO_MAIN && Ar.Game < GAME_UE4_0 ? 2 : 1); QualityIndex++)
             {
                 if (Ar.Ver >= EUnrealEngineObjectUE3Version.ADDED_MATERIAL_QUALITY_LEVEL && (QualityMask & (1 << QualityIndex)) == 0)
@@ -131,9 +132,10 @@ public class UMaterial : UMaterialInterface
 
                 var loadedResource = new FMaterialResource();
                 loadedResource.Deserialize(Ar);
+                LoadedMaterialResources.Add(loadedResource);
 
-                if (loadedResource.ReferencedTextures is not null)
-                    ReferencedTextures.AddRange(loadedResource.ReferencedTextures);
+                if (loadedResource.UE3MaterialInfo?.UniformExpressionTextures is { Length: > 0 } textures)
+                    ReferencedTextures.AddRange(textures);
             }
 
             //new FMaterialShaderMapId(Ar); // if PKG_ContainsInlinedShaders and specific ue3 ver
@@ -142,6 +144,7 @@ public class UMaterial : UMaterialInterface
             {
                 var loadedResource = new FMaterialResource();
                 loadedResource.Deserialize(Ar);
+                LoadedMaterialResources.Add(loadedResource);
             }
         }
     }
