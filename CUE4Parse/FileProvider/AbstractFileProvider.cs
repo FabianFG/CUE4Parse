@@ -729,15 +729,6 @@ namespace CUE4Parse.FileProvider
                     return dictdecrypted;
                 }
 
-                if (file.Extension == "ewem")
-                {
-                    using var upkAr = file.CreateReader();
-                    var data = SaveAsset(file);
-                    RocketLeagueAes.Decrypt(data, 0, 0, false, out byte[] decryptedData);
-                    var dictdecrypted = new Dictionary<string, byte[]> { { file.Path, decryptedData } };
-                    return dictdecrypted;
-                }
-
                 return new Dictionary<string, byte[]> { { file.Path, file.Read() } };
             }
 

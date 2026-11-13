@@ -847,7 +847,7 @@ public class FStaticLODModel
             {
                 if (Ar.Ver >= EUnrealEngineObjectUE3Version.DWORD_SKELETAL_MESH_INDICES_FIXUP)
                 {
-                    VertexInfluenceMapping = Ar.ReadMap(() => new FBoneIndexPair(Ar), () => Ar.ReadArray<int>());
+                    VertexInfluenceMapping = Ar.ReadMap(() => new FBoneIndexPair(Ar), Ar.ReadArray<int>);
                 }
                 else
                 {

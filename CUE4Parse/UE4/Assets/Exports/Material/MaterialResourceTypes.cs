@@ -60,7 +60,7 @@ public class FMaterial
 
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_TEXTUREDEPENDENCYLENGTH)
             {
-                Ar.ReadMap(() => new FPackageIndex(Ar), () => Ar.Read<int>()); // TextureDependencyLengthMap
+                Ar.ReadMap(() => new FPackageIndex(Ar), Ar.Read<int>); // TextureDependencyLengthMap
                 Ar.Read<int>(); // MaxTextureDependencyLength
             }
 

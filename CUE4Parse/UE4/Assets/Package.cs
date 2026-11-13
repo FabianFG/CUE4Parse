@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
 using CUE4Parse.Compression;
 using CUE4Parse.FileProvider;
@@ -73,6 +74,7 @@ namespace CUE4Parse.UE4.Assets
             FAssetArchive uassetAr;
             ACE7XORKey? xorKey = null;
             ACE7Decrypt? decryptor = null;
+            // To-Do move it to the pakreader level
             if (uasset.Game == GAME_AceCombat7)
             {
                 decryptor = new ACE7Decrypt();
@@ -86,42 +88,33 @@ namespace CUE4Parse.UE4.Assets
 
             // The package has been stored in a separate endianness than the linker expected so we need to force
             // endian conversion. Latent handling allows the PC version to retrieve information about cooked packages.
-            var Tag = uassetAr.Read<uint>();
+            var Tag = uassetAr.Peek<uint>();
             if (Tag == FPackageFileSummary.PACKAGE_FILE_TAG_SWAPPED)
             {
                 uassetAr = new FAssetArchive(new FArchiveBigEndian(uasset), this);
             }
             if (uassetAr.Game < GAME_UE4_0)
             {
-                var possibleTag = uassetAr.Read<uint>();
-                uassetAr.Position -= 4;
+                var possibleTag = (uint)(uassetAr.Peek<ulong>() >> 32);
                 if (possibleTag == FPackageFileSummary.PACKAGE_FILE_TAG || possibleTag == 0x20000 || possibleTag == 0x10000)
                 {
                     uassetAr.Position = 0;
 
                     var packageFileTag = new FArchive.FCompressedChunkInfo(uassetAr);
-                    var bWasByteSwapped = packageFileTag.CompressedSize == FPackageFileSummary.PACKAGE_FILE_TAG_SWAPPED || packageFileTag.CompressedSize == (long) FArchive.BYTESWAP_ORDER64(FPackageFileSummary.PACKAGE_FILE_TAG);
+                    var bWasByteSwapped = packageFileTag.CompressedSize == FPackageFileSummary.PACKAGE_FILE_TAG_SWAPPED;
 
                     var summary = new FArchive.FCompressedChunkInfo(uassetAr);
                     if (bWasByteSwapped)
                     {
-                        summary.UncompressedSize = (long) FArchive.BYTESWAP_ORDER64((ulong) summary.UncompressedSize);
+                        summary.UncompressedSize = BinaryPrimitives.ReverseEndianness((uint) summary.UncompressedSize);
                     }
 
                     uassetAr.Position = 0;
                     var decompressedData = new byte[summary.UncompressedSize];
                     uassetAr.SerializeCompressedNew(decompressedData, (int) summary.UncompressedSize, nameof(CompressionMethod.Zlib), ECompressionFlags.COMPRESS_None, false, out _);
 
-                    uassetAr.SetBaseArchive(new FByteArchive("Decompressed Package", decompressedData, uassetAr.Versions));
+                    uassetAr.SetBaseArchive(new FByteArchive(uassetAr.Name, decompressedData, uassetAr.Versions));
                 }
-                else
-                {
-                    uassetAr.Position -= 4;
-                }
-            }
-            else
-            {
-                uassetAr.Position -= 4;
             }
 
             Summary = new FPackageFileSummary(uassetAr);
@@ -280,6 +273,7 @@ namespace CUE4Parse.UE4.Assets
 
         private static void DecryptAndDecompress(FAssetArchive uassetAr, FPackageFileSummary Summary)
         {
+            var customData = -1;
             if (uassetAr.Game == GAME_RocketLeague)
             {
                 var checkSumDataSize = uassetAr.Read<int>();
@@ -289,7 +283,7 @@ namespace CUE4Parse.UE4.Assets
                 if (Summary.CompressionFlags != ECompressionFlags.COMPRESS_None)
                 {
                     byte[] nonce = [];
-                    if ((int)uassetAr.LicenseeVer >= 33)
+                    if (uassetAr.LicenseeVer >= 33)
                     {
                         nonce = uassetAr.ReadBytes(12);
                     }
@@ -301,13 +295,14 @@ namespace CUE4Parse.UE4.Assets
                     var before = uassetAr.ReadBytes(Summary.NameOffset);
 
                     var encryptedSize = (int) (Summary.TotalHeaderSize - lastBlockSize - headerEnd);
-                    if (uassetAr.Game == GAME_RocketLeague && uassetAr.LicenseeVer >= 33) encryptedSize -= encryptedSize % 16;
+                    if (uassetAr.LicenseeVer >= 33) encryptedSize -= encryptedSize % 16;
                     var encryptedData = uassetAr.ReadBytes(encryptedSize);
 
                     byte[] decryptedData;
                     if ((Summary.PackageFlags & EPackageFlags.PKG_NotExternallyReferenceable) != 0)
                     {
-                        RocketLeagueAes.DecryptCTR(encryptedData, checkSumDataOffset, checkSumDataSize, nonce, out decryptedData);
+                        RocketLeagueAes.DecryptCTR(encryptedData, checkSumDataOffset, checkSumDataSize, nonce,ref customData);
+                        decryptedData = encryptedData;
                     }
                     else
                     {
@@ -343,23 +338,19 @@ namespace CUE4Parse.UE4.Assets
                     uassetAr.Position = chunk.CompressedOffset;
                     var compressedData = uassetAr.ReadBytes(chunk.CompressedSize);
 
-                    if ((Summary.PackageFlags & EPackageFlags.PKG_NotExternallyReferenceable) != 0)
+                    if (uassetAr.Game is GAME_RocketLeague && Summary.PackageFlags.HasFlag(EPackageFlags.PKG_NotExternallyReferenceable))
                     {
-                        RocketLeagueAes.DecryptCTRWithLastKey(compressedData, chunk.Nonce, out compressedData);
+                        RocketLeagueAes.DecryptCTR(compressedData, 0, 0,  chunk.Nonce, ref customData);
                     }
-                    var decompressedData = new byte[chunk.UncompressedSize];
-
                     using var tempAr = new FByteArchive($"CompressedChunk", compressedData, uassetAr.Versions);
-                    tempAr.SerializeCompressedNew(decompressedData, chunk.UncompressedSize,
+                    tempAr.SerializeCompressedNew(buffer.AsSpan(chunk.UncompressedOffset), chunk.UncompressedSize,
                         Summary.CompressionFlags.HasFlag(ECompressionFlags.COMPRESS_ZLIB)
                             ? nameof(CompressionMethod.Zlib)
                             : nameof(CompressionMethod.LZO),
                         ECompressionFlags.COMPRESS_None, false, out _);
-
-                    Array.Copy(decompressedData, 0, buffer, chunk.UncompressedOffset, decompressedData.Length);
                 }
 
-                uassetAr.SetBaseArchive(new FByteArchive("Decompressed Package", buffer, uassetAr.Versions));
+                uassetAr.SetBaseArchive(new FByteArchive(uassetAr.Name, buffer, uassetAr.Versions));
             }
 
             if (uassetAr.Game < GAME_UE4_0 && Summary.CompressionFlags.HasFlag(ECompressionFlags.COMPRESS_Custom)) throw new NotSupportedException("Custom Decompression not supported");

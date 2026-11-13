@@ -17,7 +17,6 @@ namespace CUE4Parse.UE4.Objects.UObject
             base.Deserialize(Ar, validPos);
             ArrayDim = Ar.Read<int>();
             PropertyFlags = Ar.Ver >= EUnrealEngineObjectUE3Version.PropertyFlagsSizeExpandedTo64Bits ? Ar.Read<EPropertyFlags>() : (EPropertyFlags)Ar.Read<uint>();
-            if (Ar.Game == GAME_RocketLeague && Ar.LicenseeVer > 10) Ar.SkipFString(); // ObjectName
             if (Ar.Game >= GAME_UE4_0)
             {
                 RepNotifyFunc = Ar.ReadFName();
@@ -26,6 +25,12 @@ namespace CUE4Parse.UE4.Objects.UObject
             if (FReleaseObjectVersion.Get(Ar) >= FReleaseObjectVersion.Type.PropertiesSerializeRepCondition)
             {
                 BlueprintReplicationCondition = (ELifetimeCondition) Ar.Read<byte>();
+            }
+
+            if (Ar.Game is GAME_RocketLeague)
+            {
+                if (Ar.LicenseeVer >= 34) Ar.Position += 12; // Name??
+                if (Ar.LicenseeVer > 10)  Ar.SkipFString(); // ObjectName
             }
 
             if (Ar.Ver < EUnrealEngineObjectUE3Version.temp10) Ar.Position += sizeof(byte); // what is this?
@@ -358,7 +363,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
             writer.WritePropertyName("SignatureFunction");
             serializer.Serialize(writer, SignatureFunction);
-            
+
             if (SourceDelegate is { IsNull: false })
             {
                 writer.WritePropertyName("SourceDelegate");
