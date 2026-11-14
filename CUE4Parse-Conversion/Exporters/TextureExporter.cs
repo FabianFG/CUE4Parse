@@ -2,6 +2,7 @@ using CUE4Parse_Conversion.Options;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse_Conversion.Textures;
 using CUE4Parse.UE4.Objects.UObject;
+using CUE4Parse.UE4.Versions;
 
 namespace CUE4Parse_Conversion.Exporters;
 
@@ -99,7 +100,13 @@ public sealed class TextureExporter(UTexture texture) : ExporterBase(texture)
         }
         CTexture?[]? DecodeCube(UTextureCube cube, int mipIndex, ExportOptions options, CancellationToken cancellationToken = default)
         {
-            CTexture? LoadFace(FPackageIndex face) =>
+            if (cube.Game >= EGame.GAME_UE4_0)
+            {
+                var fallback = texture.DecodeMip(mipIndex, options, cancellationToken: cancellationToken)?.ToPanorama();
+                return fallback is not null ? [fallback] : null;
+            }
+
+            CTexture? LoadFace(FPackageIndex? face) =>
                 face?.Load() is UTexture tex ? tex.Decode(options, cancellationToken) : null;
 
             var faces = new[]
@@ -112,18 +119,14 @@ public sealed class TextureExporter(UTexture texture) : ExporterBase(texture)
                 LoadFace(cube.FaceNegZ)
             };
 
-            if (faces.All(f => f != null))
-            {
-                return new[]
-                {
-                    CubemapConverter.ToPanoramaFromFaces(
-                        faces[0], faces[1], faces[2],
-                        faces[3], faces[4], faces[5])
-                };
-            }
+            if (faces.Any(f => f == null)) return null;
 
-            var fallback = texture.DecodeMip(mipIndex, options, cancellationToken: cancellationToken)?.ToPanorama();
-            return fallback is not null ? new[] { fallback } : null;
+            return
+            [
+                CubemapConverter.ToPanoramaFromFaces(
+                    faces[0], faces[1], faces[2],
+                    faces[3], faces[4], faces[5])
+            ];
         }
     }
 }

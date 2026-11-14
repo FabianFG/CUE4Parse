@@ -17,22 +17,26 @@ public class UTextureCube : UTexture
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
-        FacePosX = GetOrDefault<FPackageIndex>(nameof(FacePosX));
-        FaceNegX = GetOrDefault<FPackageIndex>(nameof(FaceNegX));
-        FacePosY = GetOrDefault<FPackageIndex>(nameof(FacePosY));
-        FaceNegY = GetOrDefault<FPackageIndex>(nameof(FaceNegY));
-        FacePosZ = GetOrDefault<FPackageIndex>(nameof(FacePosZ));
-        FaceNegZ = GetOrDefault<FPackageIndex>(nameof(FaceNegZ));
-
-        if (Ar.Ver < EUnrealEngineObjectUE3Version.RENDERING_REFACTOR)
+        if (Ar.Game < GAME_UE4_0)
         {
-            var SizeX = Ar.Read<int>();
-            var SizeY = Ar.Read<int>();
-            Format = (EPixelFormat) Ar.Read<byte>();
-            var numMips = Ar.Read<int>();
+            FacePosX = GetOrDefault<FPackageIndex>(nameof(FacePosX));
+            FaceNegX = GetOrDefault<FPackageIndex>(nameof(FaceNegX));
+            FacePosY = GetOrDefault<FPackageIndex>(nameof(FacePosY));
+            FaceNegY = GetOrDefault<FPackageIndex>(nameof(FaceNegY));
+            FacePosZ = GetOrDefault<FPackageIndex>(nameof(FacePosZ));
+            FaceNegZ = GetOrDefault<FPackageIndex>(nameof(FaceNegZ));
+
+            if (Ar.Ver < EUnrealEngineObjectUE3Version.RENDERING_REFACTOR)
+            {
+                var SizeX = Ar.Read<int>();
+                var SizeY = Ar.Read<int>();
+                Format = (EPixelFormat) Ar.Read<byte>();
+                var numMips = Ar.Read<int>();
+            }
+
+            return;
         }
 
-        if (Ar.Game < GAME_UE4_0) return; // Nothing left
         var stripFlags = new FStripDataFlags(Ar);
         var bCooked = Ar.ReadBoolean();
 
