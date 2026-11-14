@@ -12,9 +12,7 @@ public class ActorDto : ObjectDto
 {
     public SceneComponentDto? RootComponent { get; protected init; }
     public List<StreamingLevel>? StreamingLevels { get; protected init; }
-    public FVector? Location { get; protected init; }
-    public FRotator? Rotation { get; protected init; }
-    public FVector? Scale { get; protected init; }
+    public FTransform? UE3Transform { get; protected init; }
     public bool IsVisible { get; } = true;
 
     protected ActorDto(UObject actor) : base(actor, actor is AActor a && !string.IsNullOrWhiteSpace(a.ActorLabel) ? a.ActorLabel : null)
@@ -42,7 +40,7 @@ public class ActorDto : ObjectDto
         {
             var drawScale = actor.GetOrDefault("DrawScale", 1.0f);
 
-            if (actor.TryGetValue(out FRotator rotation, "Rotation")) Rotation = rotation;
+            actor.TryGetValue(out FRotator rotation, "Rotation");
 
             var location = actor.GetOrDefault(
                 "Location",
@@ -53,12 +51,12 @@ public class ActorDto : ObjectDto
             var prePivot = actor.GetOrDefault("PrePivot", FVector.ZeroVector);
             var scale = actor.GetOrDefault("DrawScale3D", FVector.OneVector) * drawScale;
 
-            Scale = scale;
-            Location = location - rotation.RotateVector(prePivot * scale);
+            location -= rotation.RotateVector(prePivot * scale);
+            UE3Transform = new FTransform(rotation, location, scale);
 
             if (RootComponent is { } root)
             {
-                root.Transform *= new FTransform(rotation.Quaternion(), Location.Value, scale);
+                root.Transform *= UE3Transform.Value;
             }
         }
 

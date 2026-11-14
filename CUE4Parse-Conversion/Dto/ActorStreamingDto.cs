@@ -3,6 +3,7 @@ using CUE4Parse.UE4.Assets.Exports.WorldPartition;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Objects.UObject;
+using CUE4Parse.UE4.Versions;
 
 namespace CUE4Parse_Conversion.Dto;
 
@@ -18,20 +19,20 @@ public class WorldSettingsDto : ActorDto
             RootComponent.AttachedActors.Add(new RuntimeHashActorDto(runtimeHash));
         }
 
+        if (worldSettings.Game >= EGame.GAME_UE4_0) return;
         StreamingLevels = [];
-
         foreach (var ptr in worldSettings?.StreamingLevels ?? [])
         {
-            if (ptr.Load() is not ULevelStreaming { WorldAsset: { } } || ptr.Load() is not ULevelStreaming streamedlevel)
+            if (ptr.Load() is not ULevelStreaming {PackageName: not null} streamedLevel)
                 continue;
 
             // only used in UE3 so can be hardcoded.
-            var world = ptr.Owner.Provider.LoadPackageObject<UWorld>(streamedlevel.PackageName + ".TheWorld");
+            var world = ptr.Owner.Provider.LoadPackageObject<UWorld>(streamedLevel.PackageName + ".TheWorld");
 
             if (world == null)
                 continue;
 
-            StreamingLevels.Add(new StreamingLevel(world, streamedlevel));
+            StreamingLevels.Add(new StreamingLevel(world, streamedLevel));
         }
     }
 }
