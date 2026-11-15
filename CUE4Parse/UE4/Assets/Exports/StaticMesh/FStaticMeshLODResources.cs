@@ -163,7 +163,7 @@ public class FStaticMeshLODResources
                     GAME_ArenaBreakoutMobile or GAME_GangstarMirageCity or GAME_ArenaBreakoutInfinite => 44,
                     GAME_NeedForSpeedMobile => 32,
                     GAME_SuicideSquad => 29,
-                    GAME_StarWarsJediSurvivor or GAME_DeltaForce => 4, // bDropNormals
+                    GAME_StarWarsJediSurvivor or GAME_DeltaForce or GAME_DeltaForceMobile => 4, // bDropNormals
                     GAME_FateTrigger => 5,
                     GAME_Splitgate2 or GAME_Empulse => 1,
                     _ => 0

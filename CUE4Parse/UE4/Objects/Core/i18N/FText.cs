@@ -224,6 +224,7 @@ public abstract class FTextHistory : IUStruct
 
         public Base(FAssetArchive Ar)
         {
+            if (Ar.Game is GAME_DeltaForceMobile) Ar.Position += 4;
             Namespace = Ar.ReadFString();
             Key = Ar.ReadFString();
             SourceString = Ar.ReadFString();

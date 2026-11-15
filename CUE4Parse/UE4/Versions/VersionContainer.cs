@@ -75,7 +75,7 @@ namespace CUE4Parse.UE4.Versions
             Options["Vector_NetQuantize_AsStruct"] = Game >= GAME_UE5_0;
 
             // fields
-            Options["RawIndexBuffer.HasShouldExpandTo32Bit"] = Game is >= GAME_UE4_25 and not GAME_DeltaForce and not GAME_ArenaBreakoutMobile;
+            Options["RawIndexBuffer.HasShouldExpandTo32Bit"] = Game is >= GAME_UE4_25 and not GAME_DeltaForce and not GAME_DeltaForceMobile and not GAME_ArenaBreakoutMobile;
             Options["ShaderMap.UseNewCookedFormat"] = Game >= GAME_UE5_0;
             Options["SkeletalMesh.UseNewCookedFormat"] = Game >= GAME_UE4_24;
             Options["SkeletalMesh.HasRayTracingData"] = Game is >= GAME_UE4_27 or GAME_UE4_25_Plus or GAME_UE4_26_Plus or GAME_HellLetLoose or GAME_DarkPicturesAnthologyManofMedan or GAME_DarkPicturesAnthologyTheDevilinMe or GAME_DarkPicturesAnthologyLittleHope or GAME_Back4Blood;
@@ -122,6 +122,13 @@ namespace CUE4Parse.UE4.Versions
                 ? new KeyValuePair<string, string>("Guid", "MovieSceneTrackIdentifiers")
                 : new KeyValuePair<string, string>("Guid", "MovieSceneTrackIdentifier");
             MapStructTypes["UserParameterRedirects"] = new KeyValuePair<string, string>("NiagaraVariable", "NiagaraVariable");
+
+            if (Game is GAME_DeltaForceMobile)
+            {
+                MapStructTypes["LocalLightGroupBakeBuildIDMap"] = new KeyValuePair<string, string>(null, "Guid");
+                // stock UE, scoped here because it was only tested on this game
+                MapStructTypes["SubTemplateSerialNumbers"] = new KeyValuePair<string, string>("MovieSceneSequenceID", null);
+            }
 
             if (_mapStructTypesOverrides == null) return;
             foreach (var (key, value) in _mapStructTypesOverrides)

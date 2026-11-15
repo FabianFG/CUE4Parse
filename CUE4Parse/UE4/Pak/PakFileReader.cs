@@ -352,7 +352,7 @@ public partial class PakFileReader : AbstractAesVfsReader
         var fileCount = 0;
         EncryptedFileCount = 0;
 
-        if (Ar.Game is GAME_DreamStar or GAME_DeltaForce)
+        if (Ar.Game is GAME_DreamStar or GAME_DeltaForce or GAME_DeltaForceMobile)
         {
             primaryIndex.Position += 8; // PathHashSeed
             fileCount = primaryIndex.Read<int>();
@@ -371,7 +371,7 @@ public partial class PakFileReader : AbstractAesVfsReader
         ValidateMountPoint(ref mountPoint);
         MountPoint = mountPoint;
 
-        if (Ar.Game is not (GAME_DreamStar or GAME_DeltaForce))
+        if (Ar.Game is not (GAME_DreamStar or GAME_DeltaForce or GAME_DeltaForceMobile))
         {
             fileCount = primaryIndex.Read<int>();
             primaryIndex.Position += 8; // PathHashSeed

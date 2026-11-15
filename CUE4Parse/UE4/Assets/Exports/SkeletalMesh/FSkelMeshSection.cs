@@ -256,7 +256,7 @@ public class FSkelMeshSection
         {
             Ar.Position += 4; // WuWa 3.6+: extra int32 field after RecomputeTangentsVertexMaskChannel
         }
-        if (Ar.Game == GAME_DeltaForce) Ar.Position += 3;
+        if (Ar.Game is GAME_DeltaForce or GAME_DeltaForceMobile) Ar.Position += 3;
         if (Ar.Game == GAME_BigRumbleBoxingCreedChampions) Ar.Position += 4;
         bCastShadow = FEditorObjectVersion.Get(Ar) < FEditorObjectVersion.Type.RefactorMeshEditorMaterials || Ar.ReadBoolean();
         if (Ar.Game is GAME_FinalFantasy7Rebirth or GAME_HogwartsLegacy or GAME_Snowbreak or GAME_ChasingKaleidoRIDER or GAME_NeedForSpeedMobile) Ar.Position += 4;

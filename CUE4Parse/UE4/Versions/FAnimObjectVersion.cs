@@ -70,7 +70,7 @@ public static class FAnimObjectVersion
 
         return Ar.Game switch
         {
-            GAME_DeltaForce => Type.StoreMarkerNamesOnSkeleton,
+            GAME_DeltaForce or GAME_DeltaForceMobile => Type.StoreMarkerNamesOnSkeleton,
                 
             < GAME_UE4_21 => Type.BeforeCustomVersionWasAdded,
             < GAME_UE4_25 => Type.StoreMarkerNamesOnSkeleton,

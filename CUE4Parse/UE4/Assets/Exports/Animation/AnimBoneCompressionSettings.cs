@@ -1,5 +1,6 @@
 ﻿using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.UObject;
+using CUE4Parse.UE4.Versions;
 
 namespace CUE4Parse.UE4.Assets.Exports.Animation
 {
@@ -28,6 +29,16 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation
                         break; // Found our match
                     }
                 }
+            }
+
+            if (codecMatch == null && Owner?.Provider?.Versions.Game is EGame.GAME_DeltaForceMobile)
+            {
+                // clips keep the codec name of an older settings asset (ACLCustom_1 vs ACLCustom_0)
+                static string StripNumberSuffix(string handle) => handle.TrimEnd("0123456789".ToCharArray());
+                var ddcHandleNoSuffix = StripNumberSuffix(ddcHandle);
+                foreach (var codec in Codecs)
+                    if (codec.Load<UAnimBoneCompressionCodec>() is { } candidate && StripNumberSuffix(candidate.GetCodecDDCHandle()) == ddcHandleNoSuffix)
+                        return candidate;
             }
 
             return codecMatch;

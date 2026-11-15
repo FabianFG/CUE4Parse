@@ -140,6 +140,7 @@ public static class PixelFormatUtils
         { EPixelFormat.PF_B4G4R4A4,           new(EPixelFormat.PF_B4G4R4A4,           "B4G4R4A4",               1,          1,          1,          2,            4,                true) },
         { EPixelFormat.PF_BC6H_Signed,        new(EPixelFormat.PF_BC6H_Signed,        "BC6H_Signed",            4,          4,          1,          16,           3,                true) },
         { EPixelFormat.PF_ETC2_R11,           new(EPixelFormat.PF_ETC2_R11,           "PF_ETC2_R11",            4,          4,          1,          8,            1,                true) },
+        { EPixelFormat.PF_ASTC_5x5,           new(EPixelFormat.PF_ASTC_5x5,           "PF_ASTC_5x5",            5,          5,          1,          16,           4,                true) },
         { EPixelFormat.PF_ASTC_8x5,           new(EPixelFormat.PF_ASTC_8x5,           "PF_ASTC_8x5",            8,          5,          1,          16,           4,                true) },
         { EPixelFormat.PF_ASTC_8x6,           new(EPixelFormat.PF_ASTC_8x6,           "PF_ASTC_8x6",            8,          6,          1,          16,           4,                true) },
         { EPixelFormat.PF_ASTC_10x8,          new(EPixelFormat.PF_ASTC_10x8,          "PF_ASTC_10x8",          10,          8,          1,          16,           4,                true) },
@@ -308,6 +309,7 @@ public enum EPixelFormat : byte
     PF_MAX                  = 94,
 
     // Custom
+    PF_ASTC_5x5             = 249,
     PF_B4G4R4A4             = 250,
     PF_BC6H_Signed          = 251,
     PF_ETC2_R11             = 252,

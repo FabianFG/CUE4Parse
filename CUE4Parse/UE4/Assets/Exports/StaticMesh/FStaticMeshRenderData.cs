@@ -164,7 +164,7 @@ public class FStaticMeshRenderData
             }
         }
 
-        if (Ar.Game < GAME_UE4_14)
+        if (Ar.Game < GAME_UE4_14 || Ar.Game is GAME_DeltaForceMobile)
             _ = Ar.ReadBoolean();
 
         if (FRenderingObjectVersion.Get(Ar) < FRenderingObjectVersion.Type.TextureStreamingMeshUVChannelData)
