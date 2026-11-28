@@ -1,4 +1,5 @@
 using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Assets.Objects.Properties;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Versions;
@@ -21,6 +22,17 @@ public class UDataTable : UObject
         if (string.IsNullOrEmpty(RowStructName))
         {
             var ptr = GetOrDefault<FPackageIndex?>("RowStruct");
+            if (ptr is null)
+            {
+                foreach (var property in Properties)
+                {
+                    if (property.Tag is ObjectProperty objectProperty)
+                    {
+                        ptr = objectProperty.Value;
+                        break;
+                    }
+                }
+            }
             if (ptr != null)
             {
                 RowStructName = ptr.Name;
