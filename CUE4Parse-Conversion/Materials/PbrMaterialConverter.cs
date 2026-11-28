@@ -15,6 +15,12 @@ internal static class PbrMaterialConverter
         var (blendMode, cutoff, twoSided) = parameters.GetSurface();
         var (orm, ormLayout) = parameters.GetPackedTexture();
         var (emission, emissive) = ResolveEmissive(parameters);
+        var (opacity, opacityFromAlpha) = blendMode is EBlendMode.BLEND_Opaque ? default : ResolveOpacity(parameters.Source);
+        var baseColor = ResolveBaseColor(parameters, blendMode);
+
+        // This is just a guess to prevent making whole mesh invisible
+        // should be replaced with something better but for now I have no idea
+        var useOpacity = blendMode is EBlendMode.BLEND_Masked ? twoSided || opacity != null || baseColor.W < 1 : blendMode is EBlendMode.BLEND_Translucent or EBlendMode.BLEND_Additive or EBlendMode.BLEND_AlphaComposite;
 
         Lazy<PbrMaterialDto?>? parent = null;
         if (parameters.Depth is not EMaterialDepth.TopLayerOnly)
@@ -24,7 +30,7 @@ internal static class PbrMaterialConverter
 
         return new PbrMaterialDto(parameters.Depth, parent)
         {
-            BaseColor = ResolveBaseColor(parameters, blendMode),
+            BaseColor = baseColor,
             Metallic = parameters.GetMetallic(orm != null),
             Roughness = parameters.GetRoughness(orm != null),
             Emissive = emission,
@@ -37,7 +43,8 @@ internal static class PbrMaterialConverter
             OrmTexture = orm,
             OrmTextureLayout = ormLayout,
             EmissiveTexture = emissive,
-            OpacityTexture = blendMode is EBlendMode.BLEND_Opaque ? null : ResolveOpacity(parameters.Source)
+            OpacityTexture = opacityFromAlpha ? null : opacity,
+            UseOpacity = useOpacity
         };
     }
 
@@ -77,10 +84,10 @@ internal static class PbrMaterialConverter
         return (emission, emissive);
     }
 
-    private static UTexture2D? ResolveOpacity(UMaterialInterface material)
+    private static (UTexture2D? Texture, bool FromAlpha) ResolveOpacity(UMaterialInterface material)
     {
         var parameters = new CMaterialParams();
         material.GetParams(parameters);
-        return parameters.Opacity?.TryLoad<UTexture2D>(out var mask) == true ? mask : null;
+        return parameters.Opacity?.TryLoad<UTexture2D>(out var mask) == true ? (mask, parameters.OpacityFromAlpha) : default;
     }
 }

@@ -31,12 +31,7 @@ public sealed class PbrMaterialDto
     public EMaterialTextureLayout OrmTextureLayout { get; init; }
     public UTexture? EmissiveTexture { get; init; }
     public UTexture? OpacityTexture { get; init; }
-
-    // This is just a guess to prevent making whole mesh invisible
-    // should be replaced with something better but for now I have no idea
-    public bool UseOpacity => BlendMode is EBlendMode.BLEND_Masked
-        ? DoubleSided || OpacityTexture != null || BaseColor.W < 1
-        : BlendMode is EBlendMode.BLEND_Translucent or EBlendMode.BLEND_Additive or EBlendMode.BLEND_AlphaComposite;
+    public bool UseOpacity { get; init; }
 
     // Failed texture export should leave a neutral surface
     public float GetMetallic(bool hasOrmTexture) => OrmTexture != null && !hasOrmTexture ? 0 : Metallic;

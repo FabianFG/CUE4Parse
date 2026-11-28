@@ -14,12 +14,8 @@ public enum EMeshQuality
 
 internal static class MeshQualityExtensions
 {
-    internal static IReadOnlyList<uint> GetRange(this EMeshQuality quality, int count, Func<uint, bool> skipPredicate, ExportOptions options)
+    internal static IReadOnlyList<uint> GetRange(this EMeshQuality quality, int count, Func<uint, bool> skipPredicate)
     {
-        var preferredMeshLodIndex = options.PreferredMeshLodIndex;
-        if (preferredMeshLodIndex is >= 0 && preferredMeshLodIndex.Value < count && !skipPredicate((uint) preferredMeshLodIndex.Value))
-            return [(uint) preferredMeshLodIndex.Value];
-
         var indices = new List<uint>();
         for (var i = 0u; i < count; i++)
         {

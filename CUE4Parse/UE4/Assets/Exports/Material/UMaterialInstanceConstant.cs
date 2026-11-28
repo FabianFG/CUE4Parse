@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.UObject;
@@ -6,11 +7,14 @@ namespace CUE4Parse.UE4.Assets.Exports.Material;
 
 public class ULandscapeMaterialInstanceConstant: UMaterialInstanceConstant;
 
-public class UMaterialInstanceConstant : UMaterialInstance
+public partial class UMaterialInstanceConstant : UMaterialInstance
 {
     public FScalarParameterValue[] ScalarParameterValues = [];
     public FTextureParameterValue[] TextureParameterValues = [];
     public FVectorParameterValue[] VectorParameterValues = [];
+
+    [GeneratedRegex(CMaterialParams2.RegexDiffuse, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex DiffuseNameRegex();
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -81,11 +85,13 @@ public class UMaterialInstanceConstant : UMaterialInstance
             }
         }
 
-        void Opacity(bool check, int weight, FPackageIndex tex)
+        void Opacity(bool check, int weight, FPackageIndex tex, string name)
         {
             if (check && weight > opWeight)
             {
                 parameters.Opacity = tex;
+                // Ugh.. there's no better way sorry
+                parameters.OpacityFromAlpha = name.Contains("alpha", StringComparison.OrdinalIgnoreCase) && DiffuseNameRegex().IsMatch(name);
                 opWeight = weight;
             }
         }
@@ -173,7 +179,10 @@ public class UMaterialInstanceConstant : UMaterialInstance
         }
 
         if (TextureParameterValues.Length > 0)
+        {
             parameters.Opacity = null; // it's better to disable opacity mask from parent material
+            parameters.OpacityFromAlpha = false;
+        }
 
         foreach (var p in TextureParameterValues)
         {
@@ -204,10 +213,10 @@ public class UMaterialInstanceConstant : UMaterialInstance
             BakedMask(name.Contains("fx", StringComparison.CurrentCultureIgnoreCase) && name.Contains("mask", StringComparison.CurrentCultureIgnoreCase), 100, tex);
             CubeMap(name.Contains("cube", StringComparison.CurrentCultureIgnoreCase), 100, tex);
             CubeMap(name.Contains("refl", StringComparison.CurrentCultureIgnoreCase), 90, tex);
-            Opacity(name.Contains("opac", StringComparison.CurrentCultureIgnoreCase), 90, tex);
-            Opacity(name.Contains("trans", StringComparison.CurrentCultureIgnoreCase) && !name.Contains("transm", StringComparison.CurrentCultureIgnoreCase), 80, tex);
-            Opacity(name.Contains("opacity", StringComparison.CurrentCultureIgnoreCase), 100, tex);
-            Opacity(name.Contains("alpha", StringComparison.CurrentCultureIgnoreCase), 100, tex);
+            Opacity(name.Contains("opac", StringComparison.CurrentCultureIgnoreCase), 90, tex, name);
+            Opacity(name.Contains("trans", StringComparison.CurrentCultureIgnoreCase) && !name.Contains("transm", StringComparison.CurrentCultureIgnoreCase), 80, tex, name);
+            Opacity(name.Contains("opacity", StringComparison.CurrentCultureIgnoreCase), 100, tex, name);
+            Opacity(name.Contains("alpha", StringComparison.CurrentCultureIgnoreCase), 100, tex, name);
             Misc(name.Equals("m", StringComparison.CurrentCultureIgnoreCase), 100, tex);
         }
 

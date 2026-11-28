@@ -169,6 +169,7 @@ public class UMaterial : UMaterialInterface
             if (check && weight > opWeight)
             {
                 parameters.Opacity = tex;
+                parameters.OpacityFromAlpha = false;
                 opWeight = weight;
             }
         }

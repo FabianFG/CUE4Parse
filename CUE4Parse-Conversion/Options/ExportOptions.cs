@@ -21,13 +21,11 @@ public class ExportOptions(
     int pngCompressionLevel = 3,
     bool tgaRleCompression = true,
     bool includeDisabledMeshSections = false,
-    EAnimatedTextureFormat animatedTextureFormat = EAnimatedTextureFormat.Auto,
-    int? preferredMeshLodIndex = null)
+    EAnimatedTextureFormat animatedTextureFormat = EAnimatedTextureFormat.Auto)
 {
     public readonly EMeshFormat MeshFormat = meshFormat;
     public readonly ENaniteMeshFormat NaniteMeshFormat = naniteMeshFormat;
     public readonly EMeshQuality MeshQuality = meshQuality;
-    public readonly int? PreferredMeshLodIndex = preferredMeshLodIndex;
     public readonly bool IncludeDisabledMeshSections = includeDisabledMeshSections;
 
     public readonly ETexturePlatform TexturePlatform = texturePlatform;
