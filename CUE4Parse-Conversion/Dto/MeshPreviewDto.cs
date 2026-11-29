@@ -15,10 +15,12 @@ public sealed class MeshPreviewDto
     public readonly uint[] Indices = [];
     public readonly MeshSectionDto[] Sections = [];
     private readonly MeshMaterialDto[] _materials = [];
+    private readonly float[]?[] _localUVDensities = [];
 
-    public MeshPreviewDto(UStaticMesh mesh, int preferredLodIndex, ExportOptions options)
+    public MeshPreviewDto(UStaticMesh mesh, float screenSize, ExportOptions options)
     {
-        var lod = FindLod(mesh.RenderData?.LODs, preferredLodIndex, IsUsable);
+        var renderData = mesh.RenderData;
+        var lod = FindLod(renderData?.LODs, screenSize, i => i < renderData!.ScreenSize.Length ? renderData.ScreenSize[i] : 0, IsUsable);
         if (lod == null)
             return;
 
@@ -34,17 +36,20 @@ public sealed class MeshPreviewDto
         Indices = lod.IndexBuffer!.Buffer!;
         var materials = mesh.StaticMaterials;
         _materials = new MeshMaterialDto[materials.Length];
+        _localUVDensities = new float[]?[materials.Length];
         for (var i = 0; i < materials.Length; i++)
         {
             _materials[i] = new MeshMaterialDto(materials[i]);
+            _localUVDensities[i] = materials[i].UVChannelData is { bInitialized: true } uv ? uv.LocalUVDensities : null;
         }
 
         Sections = BuildSections(lod.Sections, mesh.Game, options, static section => new MeshSectionDto(section));
     }
 
-    public MeshPreviewDto(USkinnedAsset mesh, int preferredLodIndex, ExportOptions options)
+    public MeshPreviewDto(USkinnedAsset mesh, float screenSize, ExportOptions options)
     {
-        var lod = FindLod(mesh.LODModels, preferredLodIndex, IsUsable);
+        var lodInfo = mesh.LODInfo;
+        var lod = FindLod(mesh.LODModels, screenSize, i => lodInfo != null && i < lodInfo.Length ? lodInfo[i].ScreenSize.Value : 0, IsUsable);
         if (lod == null)
             return;
 
@@ -80,9 +85,11 @@ public sealed class MeshPreviewDto
 
         var materials = mesh.SkeletalMaterials;
         _materials = new MeshMaterialDto[materials.Length];
+        _localUVDensities = new float[]?[materials.Length];
         for (var i = 0; i < materials.Length; i++)
         {
             _materials[i] = new MeshMaterialDto(materials[i]);
+            _localUVDensities[i] = materials[i].UVChannelData is { bInitialized: true } uv ? uv.LocalUVDensities : null;
         }
 
         Sections = BuildSections(lod.Sections, mesh.Game, options, static section => new MeshSectionDto(section));
@@ -100,6 +107,7 @@ public sealed class MeshPreviewDto
     }
 
     public FPackageIndex? GetMaterial(MeshSectionDto section) => (uint) section.MaterialIndex < _materials.Length ? _materials[section.MaterialIndex].Material : null;
+    public float[]? GetLocalUVDensities(MeshSectionDto section) => (uint) section.MaterialIndex < _localUVDensities.Length ? _localUVDensities[section.MaterialIndex] : null;
 
     private static MeshVertex CreatePreviewVertex(FSkelMeshVertexBase vertex) => new(vertex.Pos, (FVector4) vertex.Normal[2], FVector4.ZeroVector, vertex.UVs[0]);
 
@@ -131,12 +139,16 @@ public sealed class MeshPreviewDto
         _ => []
     };
 
-    private static TLod? FindLod<TLod>(TLod[]? lods, int preferredLodIndex, Predicate<TLod> isUsable) where TLod : class
+    private static TLod? FindLod<TLod>(TLod[]? lods, float screenSize, Func<int, float> screenSizeOf, Predicate<TLod> isUsable) where TLod : class
     {
         if (lods == null)
             return null;
-        if ((uint) preferredLodIndex < lods.Length && isUsable(lods[preferredLodIndex]))
-            return lods[preferredLodIndex];
+
+        for (var i = lods.Length - 1; i > 0; i--)
+        {
+            if (screenSizeOf(i) > screenSize && isUsable(lods[i]))
+                return lods[i];
+        }
 
         return Array.Find(lods, isUsable);
     }
