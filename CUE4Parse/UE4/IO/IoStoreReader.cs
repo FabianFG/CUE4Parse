@@ -80,7 +80,12 @@ public partial class IoStoreReader : AbstractAesVfsReader
         CompressionMethods = TocResource.CompressionMethods;
 
         List<FArchive> containerStreams;
-        if (TocResource.Header.PartitionCount <= 1)
+        if (TocResource.Header.ContainerFlags.HasFlag(EIoContainerFlags.Patch) && TocResource.Header.PartitionCount == 0)
+        {
+            // UE6 patch containers only mark chunks of other containers as deleted and have no .ucas
+            containerStreams = [];
+        }
+        else if (TocResource.Header.PartitionCount <= 1)
         {
             containerStreams = new List<FArchive>(1);
             try
@@ -473,8 +478,17 @@ public partial class IoStoreReader : AbstractAesVfsReader
 
     private void ProcessIndex(StringComparer pathComparer)
     {
+        if (TocResource.Header.ContainerFlags.HasFlag(EIoContainerFlags.Patch) && ContainerStreams.Count == 0)
+        {
+            // Deleted-chunk patch container, it has no data to expose
+            MountPoint = "/";
+            Files = new Dictionary<string, GameFile>(pathComparer);
+            return;
+        }
+
         if (!HasDirectoryIndex || TocResource.GetDirectoryIndexBuffer() is not { } indexBuffer) throw new ParserException("No directory index");
         using var directoryIndex = new GenericBufferReader(DecryptIfEncrypted(indexBuffer, IsEncrypted, true));
+        DecryptTocSections();
 
         string mountPoint;
         try
@@ -508,12 +522,35 @@ public partial class IoStoreReader : AbstractAesVfsReader
         }
     }
 
+    /// <summary>
+    /// UE6 EncryptedTocSections: the chunk ids are only known once the container key is, so the lookups built
+    /// from them in the constructor are rebuilt here.
+    /// </summary>
+    private void DecryptTocSections()
+    {
+        if (!TocResource.HasEncryptedSectionsPending) return;
+        EnsureValidAesKey(AesKey, true);
+        TocResource.DecryptSections(AesKey!);
+
+        if (TocImperfectHashMapFallback != null && TocResource.ChunkIndicesWithoutPerfectHash != null)
+        {
+            TocImperfectHashMapFallback.Clear();
+            foreach (var chunkIndexWithoutPerfectHash in TocResource.ChunkIndicesWithoutPerfectHash)
+            {
+                TocImperfectHashMapFallback[TocResource.ChunkIds[chunkIndexWithoutPerfectHash]] = TocResource.ChunkOffsetLengths[chunkIndexWithoutPerfectHash];
+            }
+        }
+        _packageDataChunkCount = -1;
+    }
+
     protected override byte[] DecryptBytes(byte[] bytes, int beginOffset, int count, FAesKey key, bool isIndex)
     {
         if (TocResource.EncryptionMethod != EIoEncryptionMethod.AES_CTR)
             return base.DecryptBytes(bytes, beginOffset, count, key, isIndex);
         if (!isIndex)
             throw new InvalidOperationException("AES-CTR IoStore data requires a compression-block IV.");
+        if (TocResource.Header.HasEncryptedTocSections)
+            return TocResource.DecryptDirectoryIndex(bytes, beginOffset, count, key);
 
         var directoryIndexIv = TocResource.EncryptionIVs[^1];
         return bytes.CryptCtr(beginOffset, count, key, directoryIndexIv.Bytes);

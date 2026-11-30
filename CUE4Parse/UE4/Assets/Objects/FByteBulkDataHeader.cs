@@ -15,6 +15,17 @@ public readonly struct FByteBulkDataHeader
     public readonly long OffsetInFile;
     public readonly FBulkDataCookedIndex CookedIndex;
 
+    /// <summary>
+    /// UE6 cooked packages store inline payloads after the export data instead of right after the bulk data meta.
+    /// When set, this is the raw position of the payload in the export archive and nothing follows the meta inline.
+    /// </summary>
+    public long? InlinePayloadPosition { get; init; }
+
+    private const EBulkDataFlags NotInlineFlags = BULKDATA_PayloadAtEndOfFile | BULKDATA_PayloadInSeperateFile |
+        BULKDATA_OptionalPayload | BULKDATA_MemoryMappedPayload | BULKDATA_Unused;
+
+    public static bool IsInlinePayload(EBulkDataFlags flags) => (flags & NotInlineFlags) == 0;
+
     public FByteBulkDataHeader(EBulkDataFlags bulkDataFlags, int elementCount, uint sizeOnDisk, long offsetInFile, FBulkDataCookedIndex cookedIndex)
     {
         BulkDataFlags = bulkDataFlags;
@@ -31,6 +42,7 @@ public readonly struct FByteBulkDataHeader
         SizeOnDisk = header.SizeOnDisk;
         OffsetInFile = header.OffsetInFile;
         CookedIndex = header.CookedIndex;
+        InlinePayloadPosition = header.InlinePayloadPosition;
     }
 
     public FByteBulkDataHeader(FAssetArchive Ar)
@@ -51,6 +63,10 @@ public readonly struct FByteBulkDataHeader
                 SizeOnDisk = (uint) metaData.SerialSize; // ??
                 OffsetInFile = (long) metaData.SerialOffset;
                 CookedIndex = metaData.CookedIndex;
+                // Packages with an inline bulk data section keep the payloads after the export data,
+                // their lookup table offset is relative to the start of the package chunk
+                if (Ar.InlineBulkDataSection && IsInlinePayload(BulkDataFlags))
+                    InlinePayloadPosition = OffsetInFile;
                 return;
             }
             Ar.Position -= 4;
@@ -67,6 +83,10 @@ public readonly struct FByteBulkDataHeader
                 OffsetInFile = metaData.SerialOffset;
                 SizeOnDisk = (uint) metaData.SerialSize;
                 CookedIndex = metaData.CookedIndex;
+                // UE6 cooked packages store inline payloads after the export data with an offset relative to
+                // BulkDataStartOffset. Older cooks stored the absolute offset of the payload right after the index.
+                if (Ar.Game >= GAME_UE6_0 && IsInlinePayload(BulkDataFlags) && OffsetInFile != Ar.AbsolutePosition)
+                    InlinePayloadPosition = pkg.Summary.BulkDataStartOffset + OffsetInFile - Ar.AbsoluteOffset;
                 return;
             }
             Ar.Position -= 4;

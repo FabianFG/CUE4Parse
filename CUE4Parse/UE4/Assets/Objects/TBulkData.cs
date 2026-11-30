@@ -56,10 +56,10 @@ public abstract class TBulkData<T> where T: struct
             return;
         }
 
-        _dataPosition = Ar.Position;
+        _dataPosition = Header.InlinePayloadPosition ?? Ar.Position;
         _savedAr = Ar;
 
-        if (Ar.Game >= GAME_UE4_0 && (BulkDataFlags.HasFlag(BULKDATA_ForceInlinePayload) || BulkDataFlags is BULKDATA_LazyLoadable or BULKDATA_None))
+        if (Header.InlinePayloadPosition is null && Ar.Game >= GAME_UE4_0 && (BulkDataFlags.HasFlag(BULKDATA_ForceInlinePayload) || BulkDataFlags is BULKDATA_LazyLoadable or BULKDATA_None))
         {
             Ar.Position += Header.SizeOnDisk;
         }

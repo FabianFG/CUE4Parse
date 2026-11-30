@@ -29,7 +29,20 @@ public class FStaticMeshRayTracingProxyLOD
             Sections = Ar.ReadArray(() => new FStaticMeshSection(Ar));
         }
 
-        bOwnsRayTracingGeometry = Ar.ReadBoolean();
+        // UE6: the legacy UBOOL became a flags dword (bit0 = owns geometry, bit1 = opacity micromap array, bit2 = opacity micromap index buffer)
+        var rayTracingFlags = Ar.Read<uint>();
+        bOwnsRayTracingGeometry = (rayTracingFlags & 1u) != 0;
+        if (bOwnsRayTracingGeometry && (rayTracingFlags & 6u) != 0)
+        {
+            Ar.SkipFixedArray(8); // SectionOpacityMicromapLinks (IndexBufferOffset, BaseLocation)
+            if ((rayTracingFlags & 2u) != 0)
+            {
+                Ar.SkipBulkArrayData(); // FOpacityMicromapArray::Data
+                Ar.SkipFixedArray(10); // FOpacityMicromapArray::Entries (ByteOffset, SubdivisionLevel, bTwoState)
+            }
+            if ((rayTracingFlags & 4u) != 0)
+                _ = new FRawStaticIndexBuffer(Ar); // OpacityMicromapIndexBuffer
+        }
 
         if (Ar.Game >= GAME_UE5_6)
             bBuffersInlined = Ar.ReadBoolean(); // always false ???

@@ -1,3 +1,4 @@
+using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
@@ -23,7 +24,36 @@ public class UDNAAsset : UObject
         base.Deserialize(Ar, validPos);
         DnaFileName = GetOrDefault<string>(nameof(DnaFileName));
 
-        if (FDNAAssetCustomVersion.Get(Ar) >= FDNAAssetCustomVersion.Type.BeforeCustomVersionWasAdded)
+        if (FDNAAssetCustomVersion.Get(Ar) < FDNAAssetCustomVersion.Type.BeforeCustomVersionWasAdded)
+            return;
+
+        // UE6 optimized cooking (bUseOptimizedCooking, on by default): an IsValid flag, then either the minimum
+        // runtime DNA inline followed by the RigLogic dump, or (FortniteMain RigLogicStreamableRuntimeDump) both
+        // stored in FByteBulkData.
+        if (Ar.Game >= GAME_UE6_0 && (Ar.IsLoadingFromCookedPackage || Ar.Owner is IoPackage) && GetOrDefault("bUseOptimizedCooking", true))
+        {
+            if (!Ar.ReadBoolean())
+                return;
+
+            var signature = Ar.ReadBytes(3);
+            Ar.Position -= 3;
+            if (!signature.SequenceEqual(_signature))
+            {
+                var minRuntimeDNA = new FByteBulkData(Ar);
+                _ = new FByteBulkData(Ar); // RigLogic runtime dump
+                if (minRuntimeDNA.Data is not { Length: > 0 } dnaBytes)
+                    return;
+
+                ReadDNA(new FByteArchive("MinRuntimeDNA", dnaBytes, Ar.Versions), dnaBytes.Length);
+                return;
+            }
+        }
+
+        ReadDNA(Ar, validPos);
+    }
+
+    private void ReadDNA(FArchive Ar, long validPos)
+    {
         {
             dnaStartPos = Ar.Position;
             DNAData = new Lazy<byte[]>(() =>

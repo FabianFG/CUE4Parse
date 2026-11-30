@@ -383,6 +383,18 @@ public static class FUE5MainStreamObjectVersion
         // Skeletal mesh section now contains a bool for whether it contains a unified bone map.
         SkeletalMeshUnifiedBoneMap,
 
+        // Preserve explicit Filmic post-process overrides after adding Project Default
+        PostProcessProjectDefaultTonemappingMethod,
+
+        // FMovieSceneMarkedFrame stores its position as a start/end range instead of a single FrameNumber
+        MarkedFrameRangeAdded,
+
+        // Sequence slot pool serialization for ASTP instances
+        AnimSequenceTransformProviderSequenceSlots,
+
+        // UAF bindable value bindings are a reflected TInstancedStruct property
+        UAFBindableValueBindingInstancedStruct,
+
         // -----<new versions can be added above this line>-------------------------------------------------
         VersionPlusOne,
         LatestVersion = VersionPlusOne - 1

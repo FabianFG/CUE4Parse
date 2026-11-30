@@ -819,6 +819,27 @@ public static class FFortniteMainBranchObjectVersion
         // AnimSequenceTransformProviderData supports multiple layers
         AnimSequenceTransformProviderLayers,
 
+        // UAF function-reference refactor: trait, state-tree, and bindable identify functions via FAnimNextFunctionReference
+        UAFFunctionRefactor,
+
+        // Added a material usage flag for Nanite Assemblies
+        NaniteAssemblyMaterialUsage,
+
+        // Serialize root component absolute transform flags in world partition actor descs
+        WorldPartitionActorDescSerializeAbsoluteTransformFlags,
+
+        // Moved the deformable Skeletal Mesh clothing asset and model selection into an array
+        DeformableSKMClothingAssetModelArray,
+
+        // Skeleton render data can now include an optional wireframe index buffer in the editor
+        SkeletalMeshPolygonWireframe,
+
+        // Persist the world-space grid offset in PCG partition actor descriptors
+        PCGPartitionActorDescGridOffset,
+
+        // RigLogic: cooked RigLogic dump and MinRuntimeDNA live in FByteBulkData
+        RigLogicStreamableRuntimeDump,
+
         // -----<new versions can be added above this line>-------------------------------------------------
         VersionPlusOne,
         LatestVersion = VersionPlusOne - 1

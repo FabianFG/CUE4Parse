@@ -18,6 +18,8 @@ public enum EIoStoreTocVersion : byte
     ReplaceIoChunkHashWithIoHash,
     AddedSourceHashes,
     ContainerEncryptionMethod,
+    TocPatchFlags,
+    EncryptedTocSections,
 
     LatestPlusOne,
     Latest = LatestPlusOne - 1
@@ -32,6 +34,7 @@ public enum EIoContainerFlags : byte
     Signed		= (1 << 2),
     Indexed		= (1 << 3),
     OnDemand	= (1 << 4),
+    Patch		= (1 << 5),
 }
 
 public class FIoStoreTocHeader
@@ -63,8 +66,23 @@ public class FIoStoreTocHeader
     public readonly uint TocChunksWithoutPerfectHashCount;
     public readonly uint TocSourceHashCount;
     public uint EncryptionIVCount;
-    private readonly uint _reserved8;
+    public uint ChunkIdsSize;
+    public uint ChunkMetaDataSize;
+    public uint SourceHashesSize;
     private readonly ulong[] _reserved9;
+
+    public const int EncryptedTocSectionIVCount = 2;
+    public const int RuntimeBlockIVIdx = 0;
+    public const int ToolingBlockIVIdx = 1;
+
+    /// <summary>EncryptedTocSections layout: chunk ids, directory index, chunk metas and source hashes sizes are stored in the header.</summary>
+    public bool HasTocSectionsLayout => Version >= EIoStoreTocVersion.EncryptedTocSections;
+
+    /// <summary>Chunk ids + directory index (runtime block) and chunk metas + source hashes (tooling block) are AES-CTR encrypted.</summary>
+    public bool HasEncryptedTocSections => HasTocSectionsLayout && ContainerFlags.HasFlag(EIoContainerFlags.Encrypted)
+        && EncryptionMethod is not (EIoEncryptionMethod.None or EIoEncryptionMethod.AES);
+
+    public int TocSectionIVCount => HasEncryptedTocSections && EncryptionMethod == EIoEncryptionMethod.AES_CTR ? EncryptedTocSectionIVCount : 0;
 
     internal ulong[] CustomGameData;
 
@@ -108,8 +126,10 @@ public class FIoStoreTocHeader
         {
             TocSourceHashCount = Ar.Read<uint>(); // _reserved7
             EncryptionIVCount = Ar.Read<uint>(); // _reserved8[0]
-            _reserved8 = Ar.Read<uint>(); // _reserved8[0]
-            _reserved9 = Ar.ReadArray<ulong>(4);
+            ChunkIdsSize = Ar.Read<uint>(); // EncryptedTocSections
+            ChunkMetaDataSize = Ar.Read<uint>();
+            SourceHashesSize = Ar.Read<uint>();
+            _reserved9 = Ar.ReadArray<ulong>(3);
         }
 
         Ar.Position = Ar.Position.Align(4);

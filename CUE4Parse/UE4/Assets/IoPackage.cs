@@ -39,6 +39,12 @@ public sealed class IoPackage : AbstractUePackage
     public readonly FPackageObjectIndex[] ImportMap;
     public readonly FExportMapEntry[] ExportMap;
     public readonly FBulkDataMapEntry[] BulkDataMap;
+
+    /// <summary>
+    /// UE6 inline bulk data section: offset in the package chunk where the inline payloads start (they run to the end of
+    /// the chunk), -1 when the package keeps its inline payloads inside the export data.
+    /// </summary>
+    public long InlineBulkDataOffset => BaseRealm.InlineBulkDataOffset;
     public readonly Lazy<IoPackage?[]> ImportedPackages;
     public readonly Lazy<IPackage?[][]> ImportedPackagesAllVersions;
 
@@ -152,7 +158,12 @@ public sealed class IoPackage : AbstractUePackage
         int cookedHeaderSize;
         int allExportDataOffset;
 
-        if (uassetAr.Game >= GAME_UE5_0)
+        if (uassetAr.Game >= GAME_UE6_0 && FZenPackageSummary.HasOffsetTable(uassetAr))
+        {
+            ReadOffsetTableHeader(realm, uassetAr, containerHeader, provider, isOptionalSegment, out exportBundleEntries, out cookedHeaderSize, out allExportDataOffset);
+            exportBundleHeaders = null;
+        }
+        else if (uassetAr.Game >= GAME_UE5_0)
         {
             // Summary
             var summary = new FZenPackageSummary(uassetAr);
@@ -168,17 +179,11 @@ public sealed class IoPackage : AbstractUePackage
             };
 
             // Versioning info
+            FZenPackageVersioningInfo? versioningInfo = null;
             if (summary.bHasVersioningInfo != 0)
             {
-                var versioningInfo = new FZenPackageVersioningInfo(uassetAr);
-                realm.Summary.FileVersionUE = versioningInfo.PackageVersion;
-                realm.Summary.FileVersionLicenseeUE = (EUnrealEngineObjectLicenseeUEVersion) versioningInfo.LicenseeVersion;
-                realm.Summary.CustomVersionContainer = versioningInfo.CustomVersions;
-                if (!uassetAr.Versions.bExplicitVer)
-                {
-                    uassetAr.Versions.Ver = versioningInfo.PackageVersion;
-                    uassetAr.Versions.CustomVersions = versioningInfo.CustomVersions;
-                }
+                versioningInfo = new FZenPackageVersioningInfo(uassetAr);
+                ApplyVersioningInfo(realm, uassetAr, versioningInfo.Value);
             }
             else
             {
@@ -203,7 +208,17 @@ public sealed class IoPackage : AbstractUePackage
             realm.PackageId = FPackageId.FromName(realm.Name);
 
             realm.BulkDataMap = [];
-            if (uassetAr.Ver >= EUnrealEngineObjectUE5Version.DATA_RESOURCES || uassetAr.Game == GAME_TheFirstDescendant)
+            // UE6 (EZenPackageVersion.InlineBulkDataSection): the bulk data lookup table moved after the export data.
+            // Unversioned packages can't be told apart by version, but the old layout always had the table
+            // (and its size) between the name map and the imported public export hashes.
+            var hasInlineBulkDataSection = versioningInfo is { } vi
+                ? vi.ZenVersion >= EZenPackageVersion.InlineBulkDataSection
+                : uassetAr.Game >= GAME_UE6_0 && uassetAr.Position.Align(sizeof(ulong)) == summary.ImportedPublicExportHashesOffset;
+            if (hasInlineBulkDataSection)
+            {
+                realm.Archive.InlineBulkDataSection = true;
+            }
+            else if (uassetAr.Ver >= EUnrealEngineObjectUE5Version.DATA_RESOURCES || uassetAr.Game == GAME_TheFirstDescendant)
             {
                 if (uassetAr.Game >= GAME_UE5_4)
                 {
@@ -233,6 +248,15 @@ public sealed class IoPackage : AbstractUePackage
             // Export map
             uassetAr.Position = summary.ExportMapOffset;
             realm.ExportMap = uasset.ReadArray(realm.Summary.ExportCount, () => new FExportMapEntry(uassetAr));
+
+            if (hasInlineBulkDataSection)
+            {
+                // [Header][Exports][Pad to 8][int64 LookupTableSize][LookupTable][Inline payloads]
+                var cellExportCount = (summary.ExportBundleEntriesOffset - cellOffsets.CellExportMapOffset) / FCellExportMapEntry.Size;
+                uassetAr.Position = cellOffsets.CellExportMapOffset;
+                var cellExports = cellExportCount > 0 ? uassetAr.ReadArray<FCellExportMapEntry>(cellExportCount) : [];
+                realm.BulkDataMap = ReadTrailingBulkDataLookupTable(uassetAr, summary.HeaderSize, realm.ExportMap, cellExports, out realm.InlineBulkDataOffset);
+            }
 
             // Export bundle entries
             uassetAr.Position = cellOffsets.CellImportMapOffset;
@@ -353,6 +377,134 @@ public sealed class IoPackage : AbstractUePackage
         return realm;
 
         bool IsSelfReference(FPackageId packageId) => packageId.Equals(realm.PackageId);
+    }
+
+    private static void ApplyVersioningInfo(RealmData realm, FAssetArchive uassetAr, FZenPackageVersioningInfo versioningInfo)
+    {
+        realm.Summary.FileVersionUE = versioningInfo.PackageVersion;
+        realm.Summary.FileVersionLicenseeUE = (EUnrealEngineObjectLicenseeUEVersion) versioningInfo.LicenseeVersion;
+        realm.Summary.CustomVersionContainer = versioningInfo.CustomVersions;
+        if (!uassetAr.Versions.bExplicitVer)
+        {
+            uassetAr.Versions.Ver = versioningInfo.PackageVersion;
+            uassetAr.Versions.CustomVersions = versioningInfo.CustomVersions;
+        }
+    }
+
+    private static FBulkDataMapEntry[] ReadTrailingBulkDataLookupTable(FAssetArchive uassetAr, uint headerSize, FExportMapEntry[] exportMap, FCellExportMapEntry[] cellExportMap, out long inlineBulkDataOffset)
+    {
+        inlineBulkDataOffset = -1;
+        ulong lastExportEnd = 0;
+        foreach (var export in exportMap)
+            lastExportEnd = Math.Max(lastExportEnd, export.CookedSerialOffset + export.CookedSerialSize);
+        foreach (var cellExport in cellExportMap)
+            lastExportEnd = Math.Max(lastExportEnd, cellExport.CookedSerialOffset + cellExport.CookedSerialSize);
+
+        var tableOffset = ((long) (headerSize + lastExportEnd)).Align(sizeof(ulong));
+        if (tableOffset + sizeof(long) > uassetAr.Length)
+            return []; // header-only chunk
+
+        uassetAr.Position = tableOffset;
+        var tableSize = uassetAr.Read<long>();
+        if (tableSize < 0 || tableSize % FBulkDataMapEntry.Size != 0 || uassetAr.Position + tableSize > uassetAr.Length)
+            return [];
+        inlineBulkDataOffset = uassetAr.Position + tableSize;
+        return tableSize == 0 ? [] : uassetAr.ReadArray<FBulkDataMapEntry>((int) (tableSize / FBulkDataMapEntry.Size));
+    }
+
+    /// <summary>
+    /// UE6 WITH_OFFSET_TABLE Zen header: a 16 byte summary followed by a SPOT offset table whose rows locate every
+    /// header section. The bulk data lookup table and the inline payloads follow the export data.
+    /// </summary>
+    private void ReadOffsetTableHeader(RealmData realm, FAssetArchive uassetAr, FIoContainerHeader? containerHeader, IVfsFileProvider? provider, bool isOptionalSegment,
+        out FExportBundleEntry[] exportBundleEntries, out int cookedHeaderSize, out int allExportDataOffset)
+    {
+        uassetAr.Position = 0;
+        var headerSize = uassetAr.Read<uint>();
+        var mappedName = uassetAr.Read<FMappedName>();
+        var packageFlags = uassetAr.Read<EPackageFlags>();
+        uassetAr.Position = FZenPackageSummary.OffsetTableSummarySize;
+        if (!FPackageOffsetTable.TryRead(uassetAr, out var table))
+            throw new ParserException(uassetAr, "Invalid Zen package offset table");
+
+        FPackageOffsetTable.FSpan Require(string fourCc)
+        {
+            var span = table.Find(fourCc);
+            if (!span.IsValid || span.Offset + span.Size > uassetAr.Length)
+                throw new ParserException(uassetAr, $"Missing or malformed Zen package header row '{fourCc}'");
+            return span;
+        }
+
+        var exportSpan = Require("zexp");
+        var importSpan = Require("zimp");
+        var nameSpan = Require("znam");
+
+        realm.Summary = new FPackageFileSummary
+        {
+            PackageFlags = packageFlags,
+            TotalHeaderSize = (int) headerSize,
+            NameOffset = (int) nameSpan.Offset,
+            ExportCount = (int) (exportSpan.Size / FExportMapEntry.Size),
+            ExportOffset = (int) exportSpan.Offset,
+            ImportCount = (int) (importSpan.Size / FPackageObjectIndex.Size),
+            ImportOffset = (int) importSpan.Offset,
+        };
+
+        // Versioning info
+        var versioningSpan = table.Find("zver");
+        if (versioningSpan.IsValid && versioningSpan.Size > 0)
+        {
+            uassetAr.Position = versioningSpan.Offset;
+            ApplyVersioningInfo(realm, uassetAr, new FZenPackageVersioningInfo(uassetAr));
+        }
+        else
+        {
+            realm.Summary.bUnversioned = true;
+        }
+
+        // Name map
+        uassetAr.Position = nameSpan.Offset;
+        realm.NameMap = FNameEntrySerialized.LoadNameBatch(uassetAr);
+        realm.Summary.NameCount = realm.NameMap.Length;
+        realm.Name = CreateFNameFromMappedName(mappedName, realm).Text;
+        realm.PackageId = FPackageId.FromName(realm.Name);
+
+        // Imported public export hashes
+        var hashesSpan = Require("zieh");
+        uassetAr.Position = hashesSpan.Offset;
+        realm.ImportedPublicExportHashes = uassetAr.ReadArray<ulong>((int) (hashesSpan.Size / sizeof(ulong)));
+
+        // Import map
+        uassetAr.Position = importSpan.Offset;
+        realm.ImportMap = uassetAr.ReadArray<FPackageObjectIndex>(realm.Summary.ImportCount);
+
+        // Export map
+        uassetAr.Position = exportSpan.Offset;
+        realm.ExportMap = uassetAr.ReadArray(realm.Summary.ExportCount, () => new FExportMapEntry(uassetAr));
+
+        // Export bundle entries, cell exports have local export indices past the export map
+        var bundleSpan = Require("zebe");
+        uassetAr.Position = bundleSpan.Offset;
+        exportBundleEntries = uassetAr.ReadArray<FExportBundleEntry>((int) (bundleSpan.Size / 8))
+            .Where(entry => entry.LocalExportIndex < (uint) realm.ExportMap.Length).ToArray();
+
+        // Bulk data lookup table, its offsets (and the inline payload offsets) are relative to the chunk
+        realm.BulkDataMap = [];
+        var bulkSpan = table.Find("zbdm");
+        if (bulkSpan.IsValid && bulkSpan.Size > 0 && bulkSpan.Offset + bulkSpan.Size <= uassetAr.Length)
+        {
+            uassetAr.Position = bulkSpan.Offset;
+            realm.BulkDataMap = uassetAr.ReadArray<FBulkDataMapEntry>((int) (bulkSpan.Size / FBulkDataMapEntry.Size));
+        }
+        var inlineSpan = table.Find("zibd");
+        realm.InlineBulkDataOffset = inlineSpan.IsValid ? inlineSpan.Offset
+            : bulkSpan.IsValid ? bulkSpan.Offset + bulkSpan.Size : uassetAr.Length;
+        realm.Archive.InlineBulkDataSection = true;
+
+        (_, realm.ImportedPackageIds) = GetStoreEntryAndImportedPackageIds(realm, containerHeader, provider, isOptionalSegment);
+
+        cookedHeaderSize = (int) headerSize;
+        allExportDataOffset = (int) headerSize;
     }
 
     private (FFilePackageStoreEntry? storeEntry, FPackageId[] importedPackageIds) GetStoreEntryAndImportedPackageIds(
@@ -758,6 +910,7 @@ public sealed class IoPackage : AbstractUePackage
         public int CookedHeaderSize;
         public int AllExportDataOffset;
         public int ExportBaseIndex;
+        public long InlineBulkDataOffset = -1;
         public Lazy<IoPackage?[]> ImportedPackages = null!;
         public Lazy<IPackage?[][]> ImportedPackagesAllVersions = null!;
     }
@@ -809,6 +962,18 @@ public sealed class IoPackage : AbstractUePackage
     public static string GetIoPackageName(FArchive uasset)
     {
         var uassetAr = new FAssetArchive(uasset, null);
+        if (uassetAr.Game >= GAME_UE6_0 && FZenPackageSummary.HasOffsetTable(uassetAr))
+        {
+            uassetAr.Position = sizeof(uint);
+            var mappedName = uassetAr.Read<FMappedName>();
+            uassetAr.Position = FZenPackageSummary.OffsetTableSummarySize;
+            if (FPackageOffsetTable.TryRead(uassetAr, out var table) && table.Find("znam") is { IsValid: true } nameSpan)
+            {
+                uassetAr.Position = nameSpan.Offset;
+                return new FName(mappedName, FNameEntrySerialized.LoadNameBatch(uassetAr)).Text[1..];
+            }
+        }
+
         var summary = new FZenPackageSummary(uassetAr);
         var nameMap = FNameEntrySerialized.LoadNameBatch(uassetAr);
         return new FName(summary.Name, nameMap).Text[1..];

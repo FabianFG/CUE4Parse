@@ -12,6 +12,7 @@ public enum EZenPackageVersion : uint
     DataResourceTable,
     ImportedPackageNames,
     ExportDependencies,
+    InlineBulkDataSection, // UE6: bulk data lookup table and inline payloads follow the export data
 
     LatestPlusOne,
     Latest = LatestPlusOne - 1
@@ -40,8 +41,41 @@ public struct FZenPackageCellOffsets
     public int CellExportMapOffset;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+public readonly struct FCellExportMapEntry
+{
+    public const int Size = 40;
+
+    public readonly ulong CookedSerialOffset;
+    public readonly ulong CookedSerialLayoutSize;
+    public readonly ulong CookedSerialSize;
+    public readonly FMappedName CppClassInfo;
+    public readonly ulong PublicExportHash;
+}
+
 public readonly struct FZenPackageSummary
 {
+    /// <summary>Size of the summary when the package has a UE6 offset table (HeaderSize, Name, PackageFlags)</summary>
+    public const int OffsetTableSummarySize = 16;
+
+    /// <summary>
+    /// UE6 WITH_OFFSET_TABLE packages have a 16 byte summary directly followed by a "SPOT" offset table
+    /// instead of the section offsets. Doesn't move the archive.
+    /// </summary>
+    public static bool HasOffsetTable(FArchive Ar)
+    {
+        var pos = Ar.Position;
+        try
+        {
+            Ar.Position = OffsetTableSummarySize;
+            return FPackageOffsetTable.IsPresent(Ar);
+        }
+        finally
+        {
+            Ar.Position = pos;
+        }
+    }
+
     public readonly uint bHasVersioningInfo;
     public readonly uint HeaderSize;
     public readonly FMappedName Name;

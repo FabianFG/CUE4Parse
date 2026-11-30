@@ -62,6 +62,24 @@ public static class FFortniteReleaseBranchCustomObjectVersion
         // Add automatic platform naming fix up for CommonUI input action data tables
         CommonUIPlatformNamingUpgradeOption,
 
+        // Chaos Cloth - Added fictitious forces on full velocity scale simulations
+        ChaosClothAddNewFictitiousForcesModes,
+
+        // Fix non-linear blend space playback when blending samples of differing play rates
+        BlendSpaceUpdatedSamplePointAnimationLengthDerivation,
+
+        // Fix to make the override option to "Use Half Precision" work in Material Editor
+        MaterialHalfPrecisionFixup,
+
+        // UAF: per-variable scope (Input/Internal/Local) replaces the binary public/private access specifier
+        UAFVariableScopeAdded,
+
+        // FTriMeshCollisionData no longer serializes its vertex array twice
+        TriMeshCollisionDataSingleVertexSerialization,
+
+        // Added the per-LOD cross cloth collections to the Chaos Outfit
+        ChaosOutfitCrossClothCollections,
+
         // -----<new versions can be added above this line>-------------------------------------------------
         VersionPlusOne,
         LatestVersion = VersionPlusOne - 1

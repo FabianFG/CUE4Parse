@@ -48,6 +48,8 @@ public class FNaniteResources
     public uint NumClusters = 0;
 
     public uint NumInputCurves;
+    public uint[] AssemblyPartFirstClusters = [];
+    public uint[] AssemblyPartFirstTransforms = [];
     [JsonConverter(typeof(StringEnumConverter))]
     public NaniteConstants.NANITE_RESOURCE_FLAG ResourceFlags = 0;
 
@@ -105,6 +107,12 @@ public class FNaniteResources
             if (Ar.Game >= GAME_UE5_1) NumClusters = Ar.Read<uint>();
             if (Ar.Game >= GAME_UE5_7) VoxelMaterialsMask = Ar.Read<ulong>();
             if (Ar.Game >= GAME_UE5_8) NumInputCurves = Ar.Read<uint>();
+            // UE6: NANITE_RESOURCE_FLAG_HAS_ASSEMBLY_PART_LAYOUT (0x2)
+            if (Ar.Game >= GAME_UE6_0 && ((uint) ResourceFlags & 0x2u) != 0)
+            {
+                AssemblyPartFirstClusters = Ar.ReadArray<uint>();
+                AssemblyPartFirstTransforms = Ar.ReadArray<uint>();
+            }
         }
     }
 
