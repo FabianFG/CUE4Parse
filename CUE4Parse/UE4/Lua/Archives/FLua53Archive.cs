@@ -7,6 +7,8 @@ namespace CUE4Parse.UE4.Lua.Archives;
 
 public class FLua53Archive(string name, byte[] data, VersionContainer? versions = null) : FByteArchive(name, data, versions)
 {
+    internal byte SizeTSize { get; set; } = sizeof(uint);
+
     public virtual string ReadLuaString() => Encoding.UTF8.GetString(ReadLuaStringBytes());
 
     public virtual byte[] ReadLuaStringBytes()
@@ -15,7 +17,10 @@ public class FLua53Archive(string name, byte[] data, VersionContainer? versions 
         if (sizeByte == 0)
             return [];
 
-        int size = sizeByte == 0xFF ? Read<int>() : sizeByte;
+        var size = (int) sizeByte;
+        if (sizeByte == byte.MaxValue)
+            size = SizeTSize == sizeof(ulong) ? (int) Read<ulong>() : Read<int>();
+
         int length = size - 1;
         if (length == 0)
             return [];

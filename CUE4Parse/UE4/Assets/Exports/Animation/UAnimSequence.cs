@@ -333,7 +333,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation
             var numCurveBytes = Ar.Read<int>();
             CompressedCurveByteStream = Ar.ReadBytes(numCurveBytes);
 
-            var boneCompressionCodec = BoneCompressionSettings?.Load<UAnimBoneCompressionSettings>()?.GetCodec(BoneCodecDDCHandle);
+            var boneCompressionCodec = BoneCompressionSettings?.Load<UAnimBoneCompressionSettings>()?.GetCodec(BoneCodecDDCHandle, Ar.Game);
             if (boneCompressionCodec != null)
             {
                 CompressedDataStructure = boneCompressionCodec.AllocateAnimData();

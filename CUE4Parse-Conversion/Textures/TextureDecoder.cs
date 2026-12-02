@@ -321,6 +321,7 @@ public static class TextureDecoder
             case EPixelFormat.PF_ASTC_8x8:
             case EPixelFormat.PF_ASTC_10x10:
             case EPixelFormat.PF_ASTC_12x12:
+            case EPixelFormat.PF_ASTC_5x5:
             case EPixelFormat.PF_ASTC_8x5:
             case EPixelFormat.PF_ASTC_8x6:
             case EPixelFormat.PF_ASTC_10x8:

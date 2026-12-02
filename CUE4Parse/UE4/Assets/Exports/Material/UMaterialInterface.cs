@@ -1,3 +1,4 @@
+using CUE4Parse.GameTypes.DFHO.Mobile.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Readers;
@@ -38,7 +39,7 @@ public class UMaterialInterface : UUnrealMaterial
         MobileMaskTexture = GetOrDefault<FPackageIndex?>(nameof(MobileMaskTexture));
         TextureStreamingData = GetOrDefault(nameof(TextureStreamingData), Array.Empty<FMaterialTextureInfo>());
 
-        var bSavedCachedExpressionData = FUE5ReleaseStreamObjectVersion.Get(Ar) >= FUE5ReleaseStreamObjectVersion.Type.MaterialInterfaceSavedCachedData && Ar.ReadBoolean();
+        var bSavedCachedExpressionData = (Ar.Game is GAME_DeltaForceMobile || FUE5ReleaseStreamObjectVersion.Get(Ar) >= FUE5ReleaseStreamObjectVersion.Type.MaterialInterfaceSavedCachedData) && Ar.ReadBoolean();
         if (bSavedCachedExpressionData)
         {
             CachedExpressionData = new FStructFallback(Ar, "MaterialCachedExpressionData");
@@ -169,11 +170,17 @@ public class UMaterialInterface : UUnrealMaterial
         }
     }
 
-    protected void DeserializeInlineShaderMaps(FAssetArchive Ar)
+    protected void DeserializeInlineShaderMaps(FAssetArchive Ar, long validPos)
     {
         var numLoadedResources = Ar.Read<int>();
         if (numLoadedResources > 0)
         {
+            if (Ar.Game is GAME_DeltaForceMobile)
+            {
+                LoadedMaterialResources = new FDeltaForceMobileMaterialResources(Ar, validPos, numLoadedResources).Resources;
+                return;
+            }
+
             FMaterialResourceProxyReader resourceAr;
             if (Ar.Game is GAME_Stalker2)
             {

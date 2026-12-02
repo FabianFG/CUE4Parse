@@ -53,6 +53,7 @@ public class UScriptSet
                 GAME_NeedForSpeedMobile when tagData.Name is "ReferencedAssetsPath" or "ReferencedMeshMergeAssets" or "FilterWhiteList" or "Paths"=> new FPropertyTagData("SoftObjectPath"),
                 GAME_DuneAwakening => DAStructs.ResolveSetPropertyInnerTypeData(tagData),
                 GAME_DeadIsland2 => new FPropertyTag(Ar, false).TagData,
+                GAME_DeltaForceMobile when tagData.Name is "ClientSupportInstantBulletBP" => new FPropertyTagData("SoftObjectPath"),
                 _ => tagData.InnerTypeData
             };
         }

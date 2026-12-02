@@ -6,29 +6,40 @@ namespace CUE4Parse.UE4.Lua.Readers;
 // Standard Lua 5.3 bytecode reader
 public class FLua53Reader
 {
-    public static LuaBytecode ReadLuaBytecode(FLua53Archive Ar, Dictionary<byte, byte>? opcodeMapping = null) => new()
+    private static readonly FLua53Reader _reader = new();
+
+    public static LuaBytecode ReadLuaBytecode(FLua53Archive Ar, Dictionary<byte, byte>? opcodeMapping = null) => _reader.ReadChunk(Ar, opcodeMapping);
+
+    public LuaBytecode ReadChunk(FLua53Archive Ar, Dictionary<byte, byte>? opcodeMapping = null) => new()
     {
         Header = ReadHeader(Ar),
         SizeUpvalues = Ar.Read<byte>(),
-        MainFunc = ReadFunction(Ar, null, opcodeMapping)
+        MainFunc = ReadFunctionPrototype(Ar, null, opcodeMapping)
     };
 
-    public static LuaHeader ReadHeader(FLua53Archive Ar) => new()
+    public static LuaHeader ReadHeader(FLua53Archive Ar)
     {
-        Signature = Ar.ReadBytes(4),
-        Version = Ar.Read<byte>(),
-        Format = Ar.Read<byte>(),
-        LuacData = Ar.ReadBytes(6),
-        CintSize = Ar.Read<byte>(),
-        SizeTSize = Ar.Read<byte>(),
-        InstructionSize = Ar.Read<byte>(),
-        IntegerSize = Ar.Read<byte>(),
-        NumberSize = Ar.Read<byte>(),
-        LuacInt = Ar.ReadBytes(8),
-        LuacNum = Ar.ReadBytes(8)
-    };
+        var header = new LuaHeader
+        {
+            Signature = Ar.ReadBytes(4),
+            Version = Ar.Read<byte>(),
+            Format = Ar.Read<byte>(),
+            LuacData = Ar.ReadBytes(6),
+            CintSize = Ar.Read<byte>(),
+            SizeTSize = Ar.Read<byte>(),
+            InstructionSize = Ar.Read<byte>(),
+            IntegerSize = Ar.Read<byte>(),
+            NumberSize = Ar.Read<byte>(),
+            LuacInt = Ar.ReadBytes(8),
+            LuacNum = Ar.ReadBytes(8)
+        };
+        Ar.SizeTSize = header.SizeTSize;
+        return header;
+    }
 
-    public static LuaFunction ReadFunction(FLua53Archive Ar, string? parentSource, Dictionary<byte, byte>? opcodeMapping = null)
+    public static LuaFunction ReadFunction(FLua53Archive Ar, string? parentSource, Dictionary<byte, byte>? opcodeMapping = null) => _reader.ReadFunctionPrototype(Ar, parentSource, opcodeMapping);
+
+    private LuaFunction ReadFunctionPrototype(FLua53Archive Ar, string? parentSource, Dictionary<byte, byte>? opcodeMapping)
     {
         var sourceString = Ar.ReadLuaString();
         if (string.IsNullOrEmpty(sourceString))
@@ -44,7 +55,7 @@ public class FLua53Reader
             MaxStackSize = Ar.Read<byte>()
         };
 
-        ReadCode(Ar, func, opcodeMapping);
+        ReadInstructions(Ar, func, opcodeMapping);
         ReadConstants(Ar, func);
         ReadUpvalues(Ar, func);
         ReadProtos(Ar, func, opcodeMapping);
@@ -52,6 +63,8 @@ public class FLua53Reader
 
         return func;
     }
+
+    protected virtual void ReadInstructions(FLua53Archive Ar, LuaFunction func, Dictionary<byte, byte>? opcodeMapping) => ReadCode(Ar, func, opcodeMapping);
 
     public static void ReadCode(FLua53Archive Ar, LuaFunction func, Dictionary<byte, byte>? opcodeMapping = null)
     {
@@ -131,12 +144,12 @@ public class FLua53Reader
         }
     }
 
-    private static void ReadProtos(FLua53Archive Ar, LuaFunction func, Dictionary<byte, byte>? opcodeMapping = null)
+    private void ReadProtos(FLua53Archive Ar, LuaFunction func, Dictionary<byte, byte>? opcodeMapping)
     {
         var sizeP = Ar.Read<int>();
         func.Protos = new LuaFunction[sizeP];
         for (int i = 0; i < sizeP; i++)
-            func.Protos[i] = ReadFunction(Ar, func.SourceName, opcodeMapping);
+            func.Protos[i] = ReadFunctionPrototype(Ar, func.SourceName, opcodeMapping);
     }
 
     private static void ReadDebug(FLua53Archive Ar, LuaFunction func)

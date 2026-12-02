@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Objects.Core.Serialization;
-using static CUE4Parse.UE4.Versions.EGame;
 
 namespace CUE4Parse.UE4.Versions
 {
@@ -122,13 +121,6 @@ namespace CUE4Parse.UE4.Versions
                 ? new KeyValuePair<string, string>("Guid", "MovieSceneTrackIdentifiers")
                 : new KeyValuePair<string, string>("Guid", "MovieSceneTrackIdentifier");
             MapStructTypes["UserParameterRedirects"] = new KeyValuePair<string, string>("NiagaraVariable", "NiagaraVariable");
-
-            if (Game is GAME_DeltaForceMobile)
-            {
-                MapStructTypes["LocalLightGroupBakeBuildIDMap"] = new KeyValuePair<string, string>(null, "Guid");
-                // stock UE, scoped here because it was only tested on this game
-                MapStructTypes["SubTemplateSerialNumbers"] = new KeyValuePair<string, string>("MovieSceneSequenceID", null);
-            }
 
             if (_mapStructTypesOverrides == null) return;
             foreach (var (key, value) in _mapStructTypesOverrides)

@@ -58,9 +58,10 @@ public class UMaterialInstance : UMaterialInterface
                         CustomGameData = new FSHAHash(Ar);
                         return;
                     }
+
                     try
                     {
-                        DeserializeInlineShaderMaps(Ar);
+                        DeserializeInlineShaderMaps(Ar, validPos);
                     }
                     catch (Exception e)
                     {
