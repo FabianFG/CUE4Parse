@@ -3,7 +3,6 @@ using CUE4Parse.Encryption.Aes;
 using CUE4Parse.GameTypes.Aion2.Objects;
 using CUE4Parse.UE4.Exceptions;
 using GenericReader;
-using K4os.Compression.LZ4;
 
 namespace CUE4Parse.GameTypes.Aion2.Encryption.Aes;
 
@@ -34,12 +33,7 @@ public sealed partial class Aion2DatFileEncryption
             throw new ParserException("AION2 L10N payload is not backed by an array");
 
         var decrypted = encrypted.Decrypt(key);
-        var output = new byte[header.RawSize];
-        var written = LZ4Codec.Decode(decrypted.AsSpan(0x20, header.PackedSize), output);
-        if (written != output.Length)
-            throw new ParserException($"AION2 L10N LZ4 decode failed ({written}/{output.Length})");
-
-        return output;
+        return DecodeLz4Payload(decrypted, header.PackedSize, header.RawSize, "L10N");
     }
 
     private static string GetL10NLocale(string filePath)

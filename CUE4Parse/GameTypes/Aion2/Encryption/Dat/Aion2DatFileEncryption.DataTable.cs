@@ -31,7 +31,7 @@ public sealed partial class Aion2DatFileEncryption
         return header.EncryptionType switch
         {
             EEncryptionType.CompressedAES => DecryptCompressedDataTable(Ar, header, key),
-            EEncryptionType.XorAES => DecryptStreamDataTable(Ar, header, key),
+            EEncryptionType.XorAES or EEncryptionType.XorAES2 => DecryptStreamDataTable(Ar, header, key),
             _ => throw new ParserException($"Unsupported AION2 data table encryption type '{header.EncryptionType}'"),
         };
     }
@@ -78,12 +78,23 @@ public sealed partial class Aion2DatFileEncryption
             throw new ParserException("AION2 data table payload is not backed by an array");
 
         var decrypted = encrypted.Decrypt(key);
-        var output = new byte[header.RawSize];
-        var written = LZ4Codec.Decode(decrypted.AsSpan(0x20, header.PackedSize), output);
-        if (written != output.Length)
-            throw new ParserException($"AION2 data table LZ4 decode failed ({written}/{output.Length})");
+        return DecodeLz4Payload(decrypted, header.PackedSize, header.RawSize, "data table");
+    }
 
-        return output;
+    private static readonly int[] _payloadOffsets = [0x20, 0x30];
+
+    private static byte[] DecodeLz4Payload(byte[] decrypted, int packedSize, int rawSize, string what)
+    {
+        var output = new byte[rawSize];
+        var written = -1;
+        foreach (var offset in _payloadOffsets)
+        {
+            if (offset + packedSize > decrypted.Length) continue;
+            written = LZ4Codec.Decode(decrypted.AsSpan(offset, packedSize), output);
+            if (written == output.Length) return output;
+        }
+
+        throw new ParserException($"AION2 {what} LZ4 decode failed ({written}/{output.Length})");
     }
 
     private readonly struct FDataTableHeader
@@ -113,8 +124,12 @@ public sealed partial class Aion2DatFileEncryption
 
             var streamBytes = Ar.ReadArray<byte>(8);
             FAion2DatFileArchive.DecryptData(streamBytes, DeriveHeaderKey(seed, EHeaderType.StreamDataTable));
-            OutputSize = BinaryPrimitives.ReadInt32LittleEndian(streamBytes);
-            EncryptionType = (EEncryptionType) BinaryPrimitives.ReadInt32LittleEndian(streamBytes.AsSpan(4));
+            var first = BinaryPrimitives.ReadInt32LittleEndian(streamBytes);
+            var second = BinaryPrimitives.ReadInt32LittleEndian(streamBytes.AsSpan(4));
+            var remaining = Ar.Length - Ar.Position;
+            var swapped = second == remaining && first != remaining;
+            OutputSize = swapped ? second : first;
+            EncryptionType = (EEncryptionType) (swapped ? first : second);
         }
     }
 }
