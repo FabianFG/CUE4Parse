@@ -29,7 +29,6 @@ public class UDataTable : UObject
             else
             {
                 Log.Warning("Can't find or load RowStruct type to serialize DataTable");
-                return;
             }
         }
 
