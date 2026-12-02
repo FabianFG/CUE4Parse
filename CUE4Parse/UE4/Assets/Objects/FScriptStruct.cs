@@ -373,7 +373,7 @@ public class FScriptStruct
             "VoyagePackedLocalTransform" => new VoyagePackedLocalTransform(Ar),
             "VoyageFloat16" => Ar.Read<FRawStruct<Half>>(),
 
-            "EncVector" when Ar.Game is GAME_DeltaForce => Ar.Read<FVector>(),
+            "EncVector" when Ar.Game is GAME_DeltaForce or GAME_DeltaForceMobile => Ar.Read<FVector>(),
 
             "MercunaUsageSpec" => new FStructFallback(Ar, structName, FRawHeader.FullRead, ReadType.RAW),
             "MercunaUsageTypes" when Ar.Game is GAME_PUBGBlackBudget => type == ReadType.ZERO ? new FRawUIntStruct() : Ar.Read<FRawUIntStruct>(),

@@ -173,6 +173,7 @@ public enum EGame : uint
         GAME_GangstarMirageCity = GAME_UE4_27 + 39,
         GAME_ArcheAgeWar = GAME_UE4_27 + 40,
         GAME_GhostwireTokyo = GAME_UE4_27 + 41,
+        GAME_DeltaForceMobile = GAME_UE4_27 + 42,
     GAME_UE4_28 = GameUtils.GameUe4Base + (28 << 16),
 
     GAME_UE4_LATEST = GAME_UE4_28,

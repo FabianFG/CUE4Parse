@@ -170,7 +170,7 @@ namespace CUE4Parse.UE4.Objects.UObject
                 legacyFileVersion = (short)legacyFileVersion;
                 Ar.Position += 4;
             }
-            if (Ar.Game == GAME_DeltaForce) legacyFileVersion /= 659;
+            if (Ar.Game is GAME_DeltaForce or GAME_DeltaForceMobile) legacyFileVersion /= 659;
 
             if (legacyFileVersion < 0) // means we have modern version numbers
             {
@@ -352,7 +352,7 @@ namespace CUE4Parse.UE4.Objects.UObject
                 ThumbnailTableOffset = Ar.Read<int>();
             }
 
-            if (FileVersionUE >= EUnrealEngineObjectUE5Version.IMPORT_TYPE_HIERARCHIES || Ar.Game is GAME_DeltaForce)
+            if (FileVersionUE >= EUnrealEngineObjectUE5Version.IMPORT_TYPE_HIERARCHIES || Ar.Game is GAME_DeltaForce or GAME_DeltaForceMobile)
             {
                 ImportTypeHierarchiesCount = Ar.Read<int>();
                 ImportTypeHierarchiesOffset = Ar.Read<int>();

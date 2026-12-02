@@ -442,7 +442,7 @@ public abstract class FTextHistory : IUStruct
                 }
             }
 
-            if (Ar.Game is GAME_DeltaForce) Ar.Position += 4;
+            if (Ar.Game is GAME_DeltaForce or GAME_DeltaForceMobile) Ar.Position += 4;
         }
     }
 

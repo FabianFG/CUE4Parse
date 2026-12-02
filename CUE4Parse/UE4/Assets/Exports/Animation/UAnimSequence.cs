@@ -70,6 +70,11 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation
                 BoneCompressionSettings = new ResolvedLoadedObject(Owner!.Provider!.LoadPackageObject("/Game/Animation/KSAnimBoneCompressionSettings.KSAnimBoneCompressionSettings"));
             }
 
+            if (CurveCompressionSettings == null && Ar.Game == GAME_DeltaForceMobile && Owner!.Provider!.TryLoadPackageObject("/Engine/Animation/DefaultAnimCurveCompressionSettings.DefaultAnimCurveCompressionSettings", out var curveSettings))
+            {
+                CurveCompressionSettings = new ResolvedLoadedObject(curveSettings);
+            }
+
             if (Ar.Game is GAME_SuicideSquad) return; // custom format
             if (Ar.Game == GAME_DaysGone)
             {
@@ -316,6 +321,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation
         private void SerializeCompressedData3(FAssetArchive Ar)
         {
             CompressedRawDataSize = Ar.Read<int>();
+            if (Ar.Game is GAME_DeltaForceMobile && CompressedRawDataSize < 0) CompressedRawDataSize = Ar.Read<int>(); // newer cooks lead with a -2 marker
             CompressedTrackToSkeletonMapTable = Ar.ReadArray<FTrackToSkeletonMap>();
             CompressedCurveNames = Ar.ReadArray(() => new FSmartName(Ar));
 
@@ -327,7 +333,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation
             var numCurveBytes = Ar.Read<int>();
             CompressedCurveByteStream = Ar.ReadBytes(numCurveBytes);
 
-            var boneCompressionCodec = BoneCompressionSettings?.Load<UAnimBoneCompressionSettings>()?.GetCodec(BoneCodecDDCHandle);
+            var boneCompressionCodec = BoneCompressionSettings?.Load<UAnimBoneCompressionSettings>()?.GetCodec(BoneCodecDDCHandle, Ar.Game);
             if (boneCompressionCodec != null)
             {
                 CompressedDataStructure = boneCompressionCodec.AllocateAnimData();

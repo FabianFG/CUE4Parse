@@ -129,7 +129,7 @@ public class UTexture : UUnrealMaterial, IAssetUserData
 
                 PlatformData = new FTexturePlatformData(Ar, this, bSerializeMipData);
 
-                if (Ar.Game is GAME_SeaOfThieves or GAME_DeltaForce or GAME_PUBGLite) Ar.Position += 4;
+                if (Ar.Game is GAME_SeaOfThieves or GAME_DeltaForce or GAME_DeltaForceMobile or GAME_PUBGLite) Ar.Position += 4;
 
                 if (Ar.AbsolutePosition != skipOffset)
                 {

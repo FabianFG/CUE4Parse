@@ -9,6 +9,7 @@ using CUE4Parse.GameTypes.BB3.Encryption.Aes;
 using CUE4Parse.GameTypes.ChasingKaleidoRIDER.Encryption;
 using CUE4Parse.GameTypes.DBD.Encryption.Aes;
 using CUE4Parse.GameTypes.DFHO.Encryption.Aes;
+using CUE4Parse.GameTypes.DFHO.Mobile.Encryption.Aes;
 using CUE4Parse.GameTypes.DragonSword.Encryption.Aes;
 using CUE4Parse.GameTypes.DreamStar.Encryption.Aes;
 using CUE4Parse.GameTypes.Embark.Encryption.Aes;
@@ -86,6 +87,7 @@ namespace CUE4Parse.FileProvider.Vfs
                 GAME_DeadByDaylight or GAME_DeadByDaylight_Old => DBDAes.DbDDecrypt,
                 GAME_DreamStar => DreamStarAes.DreamStarDecrypt,
                 GAME_DeltaForce => DeltaForceAes.DeltaForceDecrypt,
+                GAME_DeltaForceMobile => DeltaForceMobileAes.DeltaForceMobileDecrypt,
                 GAME_PromiseMascotAgency => PMAAes.PMADecrypt,
                 GAME_Rennsport => RennsportAes.RennsportDecrypt,
                 GAME_TonyHawkProSkater12 or GAME_TonyHawkProSkater34 => THPS12Aes.THPS12Decrypt,

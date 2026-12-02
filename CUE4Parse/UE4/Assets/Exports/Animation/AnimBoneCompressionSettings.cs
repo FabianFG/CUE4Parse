@@ -1,36 +1,37 @@
-﻿using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.UObject;
+using CUE4Parse.UE4.Versions;
 
-namespace CUE4Parse.UE4.Assets.Exports.Animation
+namespace CUE4Parse.UE4.Assets.Exports.Animation;
+
+public class UAnimBoneCompressionSettings : UObject
 {
-    public class UAnimBoneCompressionSettings : UObject
+    public FPackageIndex[] Codecs; // UAnimBoneCompressionCodec[]
+
+    public override void Deserialize(FAssetArchive Ar, long validPos)
     {
-        public FPackageIndex[] Codecs; // UAnimBoneCompressionCodec[]
+        base.Deserialize(Ar, validPos);
+        Codecs = Get<FPackageIndex[]>(nameof(Codecs));
+    }
 
-        public override void Deserialize(FAssetArchive Ar, long validPos)
+    public UAnimBoneCompressionCodec? GetCodec(string ddcHandle, EGame game)
+    {
+        var codecMatch = GetCodec(ddcHandle);
+
+        if (codecMatch == null && game is EGame.GAME_DeltaForceMobile && ddcHandle == "AnimBoneCompressionCodec_ACLCustom_1")
+            codecMatch = GetCodec("AnimBoneCompressionCodec_ACLCustom_0");
+
+        return codecMatch;
+    }
+
+    public UAnimBoneCompressionCodec? GetCodec(string ddcHandle)
+    {
+        foreach (var codec in Codecs)
         {
-            base.Deserialize(Ar, validPos);
-            Codecs = Get<FPackageIndex[]>(nameof(Codecs));
+            if (codec.Load<UAnimBoneCompressionCodec>()?.GetCodec(ddcHandle) is { } match)
+                return match;
         }
 
-        public UAnimBoneCompressionCodec? GetCodec(string ddcHandle)
-        {
-            UAnimBoneCompressionCodec? codecMatch = null;
-            foreach (var codec_ in Codecs)
-            {
-                var codec = codec_.Load<UAnimBoneCompressionCodec>();
-                if (codec != null)
-                {
-                    codecMatch = codec.GetCodec(ddcHandle);
-
-                    if (codecMatch != null)
-                    {
-                        break; // Found our match
-                    }
-                }
-            }
-
-            return codecMatch;
-        }
+        return null;
     }
 }

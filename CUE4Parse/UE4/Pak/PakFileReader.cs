@@ -7,6 +7,7 @@ using CUE4Parse.Compression;
 using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.GameTypes.ABI.Encryption.SM4;
+using CUE4Parse.GameTypes.DFHO.Mobile.Lua;
 using CUE4Parse.GameTypes.LordOfMysteries.UE4.Lua;
 using CUE4Parse.GameTypes.NetEase.RacingMaster.Lua;
 using CUE4Parse.GameTypes.Netmarble.NiNoKuni.UE4.Encryption;
@@ -225,6 +226,7 @@ public partial class PakFileReader : AbstractAesVfsReader
         (GAME_ValorantSource, "lua") => ValorantSourceLua.DecryptLuaBytecode(entry.Name, data),
         (GAME_LordOfMysteries, "luac") => LoMLua.DecryptLuaJITBytecode(entry.Path, data),
         (GAME_RacingMaster, "lua") => RacingMasterLua.DecryptLuaBytecode(entry.Path, data),
+        (GAME_DeltaForceMobile, "lua" or "luac") => DeltaForceMobileLua.RestoreLuaBytecode(entry.Path, data),
 
         (GAME_NevernessToEverness, "ini") => NevernessToEvernessIniEncryption.DecryptIni(data, data.Length),
         (GAME_GameForPeace, "ini") => DecryptGameForPeaceIni(data),
@@ -352,7 +354,7 @@ public partial class PakFileReader : AbstractAesVfsReader
         var fileCount = 0;
         EncryptedFileCount = 0;
 
-        if (Ar.Game is GAME_DreamStar or GAME_DeltaForce)
+        if (Ar.Game is GAME_DreamStar or GAME_DeltaForce or GAME_DeltaForceMobile)
         {
             primaryIndex.Position += 8; // PathHashSeed
             fileCount = primaryIndex.Read<int>();
@@ -371,7 +373,7 @@ public partial class PakFileReader : AbstractAesVfsReader
         ValidateMountPoint(ref mountPoint);
         MountPoint = mountPoint;
 
-        if (Ar.Game is not (GAME_DreamStar or GAME_DeltaForce))
+        if (Ar.Game is not (GAME_DreamStar or GAME_DeltaForce or GAME_DeltaForceMobile))
         {
             fileCount = primaryIndex.Read<int>();
             primaryIndex.Position += 8; // PathHashSeed

@@ -245,6 +245,7 @@ public class UStaticMesh : UObject
                         Ar.SkipBulkArrayData();
                         break;
                     case GAME_ArenaBreakoutMobile:
+                    case GAME_DeltaForceMobile:
                     case GAME_ValorantSource:
                         Ar.SkipMultipleBulkArrayData(2);
                         break;

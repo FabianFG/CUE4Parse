@@ -35,7 +35,7 @@ public class UStringTable : UObject
         base.Deserialize(Ar, validPos);
 
         StringTable = new FStringTable(Ar);
-        if (Ar.Game is GAME_DeltaForce && StringTable.KeysToEntries.Count == 0 &&
+        if (Ar.Game is GAME_DeltaForce or GAME_DeltaForceMobile && StringTable.KeysToEntries.Count == 0 &&
             Ar.Owner?.Provider is IVfsFileProvider provider && provider.TryCreateReader(Path.ChangeExtension(Ar.Name, "ustbin"), out var reader))
         {
             var deltaStringTable = new FDeltaStringTable(reader);

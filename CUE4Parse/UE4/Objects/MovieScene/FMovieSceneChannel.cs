@@ -39,7 +39,7 @@ public readonly struct FMovieSceneChannel<T> : IUStruct
             return;
         }
 
-        if (Ar.Game == GAME_DeltaForce)
+        if (Ar.Game is GAME_DeltaForce or GAME_DeltaForceMobile)
         {
             StructFallback = new FStructFallback(Ar, "MovieSceneChannel");
             return;
