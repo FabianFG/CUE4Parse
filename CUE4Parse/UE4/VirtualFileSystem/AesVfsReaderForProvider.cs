@@ -2,25 +2,24 @@
 using CUE4Parse.FileProvider.Vfs;
 using CUE4Parse.UE4.IO;
 
-namespace CUE4Parse.UE4.VirtualFileSystem
-{
-    public abstract partial class AbstractVfsReader
-    {
-        public void MountTo(FileProviderDictionary files, StringComparer pathComparer, EventHandler<int>? vfsMounted = null)
-        {
-            Mount(pathComparer);
+namespace CUE4Parse.UE4.VirtualFileSystem;
 
-            var ioStoreReader = this as IoStoreReader;
-            files.AddFiles(Files, ReadOrder, ioStoreReader?.PackageIdIndex, ioStoreReader?.OptionalSegmentPackageIdIndex);
-            vfsMounted?.Invoke(this, files.Count);
-        }
-    }
-    public abstract partial class AbstractAesVfsReader
+public abstract partial class AbstractVfsReader
+{
+    public void MountTo(FileProviderDictionary files, StringComparer pathComparer, EventHandler<int>? vfsMounted = null)
     {
-        public void MountTo(FileProviderDictionary files, StringComparer pathComparer, FAesKey? key, EventHandler<int>? vfsMounted = null)
-        {
-            AesKey = key;
-            MountTo(files, pathComparer, vfsMounted);
-        }
+        Mount(pathComparer);
+
+        var ioStoreReader = this as IoStoreReader;
+        files.AddFiles(Files, ReadOrder, ioStoreReader?.PackageIdIndex, ioStoreReader?.OptionalSegmentPackageIdIndex);
+        vfsMounted?.Invoke(this, files.Count);
+    }
+}
+public abstract partial class AbstractAesVfsReader
+{
+    public void MountTo(FileProviderDictionary files, StringComparer pathComparer, FAesKey? key, EventHandler<int>? vfsMounted = null)
+    {
+        AesKey = key;
+        MountTo(files, pathComparer, vfsMounted);
     }
 }

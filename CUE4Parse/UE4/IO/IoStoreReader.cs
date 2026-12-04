@@ -1,9 +1,6 @@
-using System.Buffers;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
-using System.Text;
 using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider.Objects;
+using CUE4Parse.GameTypes.FF7.Assets.Exports;
 using CUE4Parse.GameTypes.ProSpi.Encryption.Aes;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Exceptions;
@@ -16,6 +13,10 @@ using CUE4Parse.UE4.VirtualFileSystem;
 using CUE4Parse.Utils;
 using GenericReader;
 using OffiUtils;
+using System.Buffers;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace CUE4Parse.UE4.IO;
 
@@ -454,6 +455,8 @@ public partial class IoStoreReader : AbstractAesVfsReader
         var watch = new Stopwatch();
         watch.Start();
 
+        TocResource.DecryptSections(AesKey);
+
         ProcessIndex(pathComparer);
         InitializeContainerHeader();
 
@@ -515,7 +518,7 @@ public partial class IoStoreReader : AbstractAesVfsReader
         if (!isIndex)
             throw new InvalidOperationException("AES-CTR IoStore data requires a compression-block IV.");
 
-        var directoryIndexIv = TocResource.EncryptionIVs[^1];
+        var directoryIndexIv = TocResource.Header.Version >= EIoStoreTocVersion.EncryptedTocSections ? TocResource.TocSectionsIVs[FIoStoreTocHeader.RuntimeBlockIVIdx] : TocResource.EncryptionIVs[^1]; ;
         return bytes.CryptCtr(beginOffset, count, key, directoryIndexIv.Bytes);
     }
 
