@@ -244,6 +244,9 @@ public class FIoStoreTocResource
         if (bDecryptedSections || Header.ContainerFlags.HasFlag(EIoContainerFlags.Encrypted))
             return;
 
+        if (!Header.HasEncryptedTocSections())
+            return;
+
         var tocSectionIVCount = Header.GetTocSectionIVCount();
         if (TocSectionsIVs.Length != tocSectionIVCount)
             throw new ParserException("TocSectionsIVs.Length != tocSectionIVCount");
@@ -257,7 +260,7 @@ public class FIoStoreTocResource
 
         using var archive = new FByteArchive("Decrypted chunkIds", _encryptedChunkIds);
         ChunkIds = archive.ReadArray<FIoChunkId>((int) Header.TocEntryCount);
-
+        
         bDecryptedSections = true;
     }
 }
