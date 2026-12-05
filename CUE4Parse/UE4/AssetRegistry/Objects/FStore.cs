@@ -1,4 +1,4 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 using System.Text;
 using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.UObject;
@@ -36,9 +36,28 @@ namespace CUE4Parse.UE4.AssetRegistry.Objects
 
             if (order == ELoadOrder.TextFirst)
             {
-                Ar.Position += 4;
-                Ar.AlignPosInArchive();
-                Texts = Ar.ReadArray(nums[4], Ar.ReadFString);
+                if (Ar.Header.Version >= Versions.FAssetRegistryVersionType.MarshalledTextAsBlob)
+                {
+                    var textDataBytes = Ar.Read<int>();
+                    Ar.AlignPosInArchive();
+                    var textOffsets = Ar.ReadArray<int>(nums[4]);
+                    Ar.AlignPosInArchive();
+                    var textData = Ar.ReadBytes(textDataBytes);
+
+                    Texts = new string[nums[4]];
+                    for (var i = 0; i < Texts.Length; i++)
+                    {
+                        var span = textData.AsSpan(textOffsets[i]);
+                        var length = span.IndexOf((byte) 0);
+                        Texts[i] = Encoding.UTF8.GetString(length < 0 ? span : span[..length]);
+                    }
+                }
+                else
+                {
+                    Ar.Position += 4;
+                    Ar.AlignPosInArchive();
+                    Texts = Ar.ReadArray(nums[4], Ar.ReadFString);
+                }
             }
 
             if (order == ELoadOrder.TextFirst) Ar.AlignPosInArchive();
