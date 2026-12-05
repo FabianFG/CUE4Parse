@@ -2,6 +2,7 @@
 using System.Text;
 using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.UObject;
+using CUE4Parse.UE4.Versions;
 
 namespace CUE4Parse.UE4.AssetRegistry.Objects
 {
@@ -34,7 +35,22 @@ namespace CUE4Parse.UE4.AssetRegistry.Objects
             var order = GetLoadOrder(magic);
             var nums = Ar.ReadArray<int>(11);
 
-            if (order == ELoadOrder.TextFirst)
+            if (order == ELoadOrder.TextFirst && Ar.Header.Version >= FAssetRegistryVersionType.TextsAsOffsetsAndBlob)
+            {
+                var textBytes = Ar.Read<uint>();
+                Ar.AlignPosInArchive();
+                var textOffsets = Ar.ReadArray(nums[4], Ar.Read<uint>);
+                Ar.AlignPosInArchive();
+                var textBlob = Ar.ReadBytes((int) textBytes);
+                Texts = new string[nums[4]];
+                for (var i = 0; i < Texts.Length; i++)
+                {
+                    var start = (int) textOffsets[i];
+                    var end = Array.IndexOf(textBlob, (byte) 0, start);
+                    Texts[i] = Encoding.UTF8.GetString(textBlob, start, (end < 0 ? textBlob.Length : end) - start);
+                }
+            }
+            else if (order == ELoadOrder.TextFirst)
             {
                 Ar.Position += 4;
                 Ar.AlignPosInArchive();

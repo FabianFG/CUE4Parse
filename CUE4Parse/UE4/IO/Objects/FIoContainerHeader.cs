@@ -53,6 +53,8 @@ namespace CUE4Parse.UE4.IO.Objects
         NoExportInfo = 3,
         SoftPackageReferences = 4,
         SoftPackageReferencesOffset  = 5,
+        Unknown6 = 6, // not seen in shipped data; layout unknown, read like 5
+        PackageCountAndStoreSizeFirst = 7, // Fortnite 44.00 (UE6): u32 package count + u32 store-entries size, THEN the ids and entries
 
         LatestPlusOne,
         Latest = LatestPlusOne - 1
@@ -111,9 +113,24 @@ namespace CUE4Parse.UE4.IO.Objects
             {
                 ReadPackageIdsAndEntries(Ar, out OptionalSegmentPackageIds, out OptionalSegmentStoreEntries);
             }
+            ReadTail(Ar);
+        }
+
+        private void ReadTail(FArchive Ar)
+        {
             if (Version >= EIoContainerHeaderVersion.Initial)
             {
                 ContainerNameMap = FNameEntrySerialized.LoadNameBatch(Ar);
+            }
+            if (Version >= EIoContainerHeaderVersion.PackageCountAndStoreSizeFirst)
+            {
+                // v7 (Fortnite 44.00) changed the localized-package / redirect tail (4-byte aligned, a
+                // 20-byte prefix, then 16-byte {FPackageId, FMappedName} records) and it isn't fully
+                // decoded yet. Nothing in CUE4Parse reads these fields (package loading only needs the
+                // ids + store entries above), so leave them empty instead of misreading them.
+                LocalizedPackages = [];
+                PackageRedirects = [];
+                return;
             }
             if (Version >= EIoContainerHeaderVersion.LocalizedPackages)
             {
@@ -132,6 +149,18 @@ namespace CUE4Parse.UE4.IO.Objects
 
         private void ReadPackageIdsAndEntries(FArchive Ar, out FPackageId[] packageIds, out FFilePackageStoreEntry[] storeEntries)
         {
+            if (Version >= EIoContainerHeaderVersion.PackageCountAndStoreSizeFirst)
+            {
+                // reverse-engineered from Fortnite 44.00: the count and size moved ahead of the ids
+                var count = Ar.Read<int>();
+                var size = Ar.Read<int>();
+                packageIds = Ar.ReadArray<FPackageId>(count);
+                var end = Ar.Position + size;
+                storeEntries = Ar.ReadArray(count, () => new FFilePackageStoreEntry(Ar, Version));
+                Ar.Position = end;
+                return;
+            }
+
             packageIds = Ar.ReadArray<FPackageId>();
             var storeEntriesSize = Ar.Read<int>();
             var storeEntriesEnd = Ar.Position + storeEntriesSize;

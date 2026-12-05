@@ -42,6 +42,7 @@ public enum FAssetRegistryVersionType
     ManageDependenciesCookRule,			// CookRule property added to EDependencyProperties for EDependencyCategory::Manage
     TagSetMapSupports64BitStringNum,	// 64-bit arrays for strings
     MemoryMappedTagDataStore,			// Tag data store is now memory mapped
+    TextsAsOffsetsAndBlob,				// Fortnite 44.00 (reverse-engineered): FStore texts are a u32 offset table + a blob of NUL-terminated UTF-8, like the ansi strings
 
     // -----<new versions can be added above this line>-------------------------------------------------
     VersionPlusOne,
