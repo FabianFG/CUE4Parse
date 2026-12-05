@@ -210,7 +210,7 @@ public sealed class IoPackage : AbstractUePackage
             realm.PackageId = FPackageId.FromName(realm.Name);
             realm.BulkDataLookupTable = [];
 
-            var bHasInlineBulkDataSection = (!realm.Summary.bUnversioned && realm.ZenVersion >= EZenPackageVersion.InlineBulkDataSection) || (uassetAr.Game >= GAME_UE6_0 && AlignUtils.Align(uassetAr.Position, 8) == summary.ImportedPublicExportHashesOffset);
+            var bHasInlineBulkDataSection = (!realm.Summary.bUnversioned && realm.ZenVersion >= EZenPackageVersion.InlineBulkDataSection) || (uassetAr.Game >= GAME_UE6_0 && summary.ImportedPublicExportHashesOffset - uassetAr.Position < sizeof(long));
             realm.bHasInlineBulkDataSection = bHasInlineBulkDataSection;
 
             if ((!bHasInlineBulkDataSection && uassetAr.Ver >= EUnrealEngineObjectUE5Version.DATA_RESOURCES) || uassetAr.Game == GAME_TheFirstDescendant)
