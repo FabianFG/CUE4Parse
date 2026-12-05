@@ -211,9 +211,9 @@ public sealed class IoPackage : AbstractUePackage
             // UE6 (EZenPackageVersion.InlineBulkDataSection): the bulk data lookup table moved after the export data.
             // Unversioned packages can't be told apart by version, but the old layout always had the table
             // (and its size) between the name map and the imported public export hashes.
-            var hasInlineBulkDataSection = versioningInfo is { } vi
-                ? vi.ZenVersion >= EZenPackageVersion.InlineBulkDataSection
-                : uassetAr.Game >= GAME_UE6_0 && uassetAr.Position.Align(sizeof(ulong)) == summary.ImportedPublicExportHashesOffset;
+            // (upstream FabianFG/CUE4Parse#493)
+            var hasInlineBulkDataSection = (versioningInfo is { } vi && vi.ZenVersion >= EZenPackageVersion.InlineBulkDataSection)
+                || (uassetAr.Game >= GAME_UE6_0 && summary.ImportedPublicExportHashesOffset - uassetAr.Position < sizeof(long));
             if (hasInlineBulkDataSection)
             {
                 realm.Archive.InlineBulkDataSection = true;
