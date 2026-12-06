@@ -18,7 +18,7 @@ public class UDataTable : UObject
         base.Deserialize(Ar, validPos);
         // UObject Properties
 
-        if (Ar.Game == GAME_UE5_8 &&
+        if (Ar.Game == GAME_CinderCity &&
             Ar.Name.EndsWith("LLL/Content/Data/AssetList/AssetPathList.uasset", StringComparison.OrdinalIgnoreCase) &&
             GetOrDefault<FPackageIndex?>("RowStruct") is { IsNull: true })
         {
