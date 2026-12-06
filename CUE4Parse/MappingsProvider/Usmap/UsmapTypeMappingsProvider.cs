@@ -1,3 +1,5 @@
+using CUE4Parse.GameTypes.CinderCity.Mappings;
+
 namespace CUE4Parse.MappingsProvider.Usmap;
 
 public abstract class UsmapTypeMappingsProvider : AbstractTypeMappingsProvider
@@ -8,11 +10,13 @@ public abstract class UsmapTypeMappingsProvider : AbstractTypeMappingsProvider
     {
         var usmap = new UsmapParser(path, comparer: comparer);
         MappingsForGame = usmap.Mappings;
+        CinderCityMappingFixes.Apply(MappingsForGame);
     }
 
     public override void Load(byte[] bytes, StringComparer? comparer = null)
     {
         var usmap = new UsmapParser(bytes, comparer: comparer);
         MappingsForGame = usmap.Mappings;
+        CinderCityMappingFixes.Apply(MappingsForGame);
     }
 }
