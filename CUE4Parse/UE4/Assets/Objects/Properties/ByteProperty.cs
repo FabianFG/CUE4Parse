@@ -1,4 +1,5 @@
 using CUE4Parse.UE4.Readers;
+using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
 
 namespace CUE4Parse.UE4.Assets.Objects.Properties;
@@ -6,10 +7,13 @@ namespace CUE4Parse.UE4.Assets.Objects.Properties;
 [JsonConverter(typeof(BytePropertyConverter))]
 public class ByteProperty : FPropertyTagType<byte>
 {
+    internal EGame? SourceGame { get; }
+
     public ByteProperty(byte value) => Value = value;
 
     public ByteProperty(FArchive Ar, ReadType type)
     {
+        SourceGame = Ar.Game;
         Value = type switch
         {
             ReadType.ZERO => 0,
