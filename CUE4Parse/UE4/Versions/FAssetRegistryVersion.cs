@@ -1,4 +1,4 @@
-﻿using CUE4Parse.UE4.Objects.Core.Misc;
+using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Readers;
 
 namespace CUE4Parse.UE4.Versions;
@@ -41,7 +41,8 @@ public enum FAssetRegistryVersionType
     ExternalActorToWorldIsEditorOnly,   // FPackageDependencyData::LoadDependenciesFromPackageHeader changed how it calculates PackageDependencies
     ManageDependenciesCookRule,			// CookRule property added to EDependencyProperties for EDependencyCategory::Manage
     TagSetMapSupports64BitStringNum,	// 64-bit arrays for strings
-    MemoryMappedTagDataStore,			// Tag data store is now memory mapped
+    MemoryMappedTagDataStore,           // Tag data store is now memory mapped
+    MarshalledTextAsBlob,				// LocalizedText tag values stored as an offset-indexed UTF8 blob instead of per-value strings
 
     // -----<new versions can be added above this line>-------------------------------------------------
     VersionPlusOne,

@@ -3,9 +3,9 @@
 namespace CUE4Parse.UE4.IO.Objects
 {
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
-    public readonly struct FBulkDataMapEntry
+    public readonly struct FZenBulkDataLookupTableEntry
     {
-        public const uint Size = 32;
+        public const int Size = 32;
 
         public readonly ulong SerialOffset;
         public readonly ulong DuplicateSerialOffset;

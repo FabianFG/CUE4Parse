@@ -18,6 +18,8 @@ public enum EIoStoreTocVersion : byte
     ReplaceIoChunkHashWithIoHash,
     AddedSourceHashes,
     ContainerEncryptionMethod,
+    TocPatchFlags,
+    EncryptedTocSections,
 
     LatestPlusOne,
     Latest = LatestPlusOne - 1
@@ -32,6 +34,7 @@ public enum EIoContainerFlags : byte
     Signed		= (1 << 2),
     Indexed		= (1 << 3),
     OnDemand	= (1 << 4),
+    Patch       = (1 << 5),
 }
 
 public class FIoStoreTocHeader
@@ -63,10 +66,16 @@ public class FIoStoreTocHeader
     public readonly uint TocChunksWithoutPerfectHashCount;
     public readonly uint TocSourceHashCount;
     public uint EncryptionIVCount;
-    private readonly uint _reserved8;
+    public uint ChunkIdsSize;
+    public uint ChunkMetaDataSize;
+    public uint SourceHashesSize;
     private readonly ulong[] _reserved9;
 
     internal ulong[] CustomGameData;
+
+    public const uint EncryptedTocSectionIVCount = 2;
+    public const uint RuntimeBlockIVIdx = 0;
+    public const uint ToolingBlockIVIdx = 1;
 
     public FIoStoreTocHeader(FArchive Ar)
     {
@@ -108,10 +117,18 @@ public class FIoStoreTocHeader
         {
             TocSourceHashCount = Ar.Read<uint>(); // _reserved7
             EncryptionIVCount = Ar.Read<uint>(); // _reserved8[0]
-            _reserved8 = Ar.Read<uint>(); // _reserved8[0]
-            _reserved9 = Ar.ReadArray<ulong>(4);
+            ChunkIdsSize = Ar.Read<uint>(); // _reserved8[1]
+            ChunkMetaDataSize = Ar.Read<uint>();
+            SourceHashesSize = Ar.Read<uint>();
+            _reserved9 = Ar.ReadArray<ulong>(3);
         }
 
         Ar.Position = Ar.Position.Align(4);
     }
+
+    public bool HasEncryptedTocSections() => Version >= EIoStoreTocVersion.EncryptedTocSections && ContainerFlags.HasFlag(EIoContainerFlags.Encrypted) && !EncryptionMethodExcludesStoredIVs();
+    public uint GetTocSectionIVCount() => HasEncryptedTocSections() && EncryptionMethodNeedsStoredIVs() ? EncryptedTocSectionIVCount : 0;
+
+    public bool EncryptionMethodNeedsStoredIVs() => EncryptionMethod == EIoEncryptionMethod.AES_CTR;
+    private bool EncryptionMethodExcludesStoredIVs() => EncryptionMethod == EIoEncryptionMethod.None || EncryptionMethod == EIoEncryptionMethod.AES;
 }
