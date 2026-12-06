@@ -20,7 +20,7 @@ namespace CUE4Parse.UE4.Assets.Readers
         public int AbsoluteOffset;
 
         // Bulk data map of the save realm this archive was created from. Only set for optional segments
-        internal FBulkDataMapEntry[]? BulkDataMap;
+        internal FZenBulkDataLookupTableEntry[]? BulkDataMap;
 
         // Name map of the save realm this archive was created from. Only set for optional segments
         internal FNameEntrySerialized[]? RealmNameMap;

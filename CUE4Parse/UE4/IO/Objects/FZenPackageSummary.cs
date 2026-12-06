@@ -12,6 +12,7 @@ public enum EZenPackageVersion : uint
     DataResourceTable,
     ImportedPackageNames,
     ExportDependencies,
+    InlineBulkDataSection,
 
     LatestPlusOne,
     Latest = LatestPlusOne - 1
