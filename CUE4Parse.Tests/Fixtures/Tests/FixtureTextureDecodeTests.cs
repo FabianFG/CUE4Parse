@@ -426,6 +426,15 @@ public class FixtureTextureDecodeTests
                     reference.SetPixel(x, y, new SKColor(value, 0, 0, 255));
                 }
         }
+        else if (expectation.Asset is "T_BC4")
+        {
+            for (var y = 0; y < reference.Height; y++)
+            for (var x = 0; x < reference.Width; x++)
+            {
+                var source = reference.GetPixel(x, y);
+                reference.SetPixel(x, y, new SKColor(source.Red,0, 0, 255));
+            }
+        }
         else if (expectation.Asset is "T_BC5" or "T_EAC_RG11")
         {
             for (var y = 0; y < reference.Height; y++)

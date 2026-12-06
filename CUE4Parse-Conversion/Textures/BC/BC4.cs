@@ -1,5 +1,3 @@
-﻿using CommunityToolkit.HighPerformance;
-
 namespace CUE4Parse_Conversion.Textures.BC;
 
 public static partial class BCDecoder
@@ -32,54 +30,74 @@ public static partial class BCDecoder
         }
     }
 
-    public static void BC4(ReadOnlySpan<byte> input, int sizeX, int sizeY, Span<byte> output)
+    public static unsafe void BC4(ReadOnlySpan<byte> input, int sizeX, int sizeY, Span<byte> output)
     {
-        var (inputLayerSize, outputLayerSize) = ValidateAndGetLayerSizes(input, sizeX, sizeY, 1, output, BC4BlockSize);
+        ValidateBuffers(input, sizeX, sizeY, 1, output, BC4BlockSize);
 
-        var inputSpan = input[..inputLayerSize].Cast<byte, ulong>();
-        var outputSpan = output[..outputLayerSize].Cast<byte, uint>();
-
-        Span<byte> bytes = stackalloc byte[16];
+        Span<uint> colors = stackalloc uint[8];
         var incompleteBlocks = (sizeX & 3) != 0 || (sizeY & 3) != 0;
 
-        var index = 0;
-        var yPixelOffset = 0;
-        for (int y = 0; y < sizeY; y += 4)
+        fixed (byte* inputPtr = input)
+        fixed (byte* outputPtr = output)
         {
-            var xPixelOffset = yPixelOffset;
-            for (int x = 0; x < sizeX; x += 4)
+            ulong* src = (ulong*)inputPtr;
+            uint* dst = (uint*)outputPtr;
+
+            for (int y = 0; y < sizeY; y += 4)
             {
-                DecodeBCBlock(inputSpan[index++], bytes);
-
-                if (incompleteBlocks && (x + 4 > sizeX || y + 4 > sizeY))
+                for (int x = 0; x < sizeX; x += 4)
                 {
-                    int width = Math.Min(4, sizeX - x);
-                    int height = Math.Min(4, sizeY - y);
+                    var data = *src++;
+                    DecodeBC4Block(data, colors);
 
-                    var offset = xPixelOffset;
-                    for (int row = 0; row < height; row++)
+                    uint* blockDst = dst + x;
+                    if (incompleteBlocks && (x + 4 > sizeX || y + 4 > sizeY))
                     {
-                        for (int col = 0; col < width; col++)
+                        int width = Math.Min(4, sizeX - x);
+                        int height = Math.Min(4, sizeY - y);
+
+                        var bits = data >> 16;
+                        for (int row = 0; row < height; row++)
                         {
-                            byte gray = bytes[(row << 2) + col];
-                            outputSpan[offset + col] = (uint)(gray | gray << 8 | gray << 16 | 0xFFu << 24);
+                            for (int col = 0; col < width; col++)
+                            {
+                                var shift = row * 4 + col;
+                                var alphaIndex = (int) ((bits >> (shift * 3)) & 7);
+                                blockDst[col] = colors[alphaIndex];
+                            }
+                            blockDst += sizeX;
                         }
-                        offset += sizeX;
                     }
-                }
-                else
-                {
-                    for (int i = 0; i < 16; i++)
+                    else
                     {
-                        byte gray = bytes[i];
-                        int pixelLoc = xPixelOffset + (i >> 2) * sizeX + (i & 3);
+                        var bits = (int)(data >> 16);
+                        blockDst[0] = colors[bits & 7]; bits >>= 3;
+                        blockDst[1] = colors[bits & 7]; bits >>= 3;
+                        blockDst[2] = colors[bits & 7]; bits >>= 3;
+                        blockDst[3] = colors[bits & 7]; bits >>= 3;
 
-                        outputSpan[pixelLoc] = (uint)(gray | gray << 8 | gray << 16 | 0xFFu << 24);
+                        blockDst += sizeX;
+                        blockDst[0] = colors[bits & 7]; bits >>= 3;
+                        blockDst[1] = colors[bits & 7]; bits >>= 3;
+                        blockDst[2] = colors[bits & 7]; bits >>= 3;
+                        blockDst[3] = colors[bits & 7];
+
+                        bits = (int) (data >> 40);
+                        blockDst += sizeX;
+                        blockDst[0] = colors[bits & 7]; bits >>= 3;
+                        blockDst[1] = colors[bits & 7]; bits >>= 3;
+                        blockDst[2] = colors[bits & 7]; bits >>= 3;
+                        blockDst[3] = colors[bits & 7]; bits >>= 3;
+
+                        blockDst += sizeX;
+                        blockDst[0] = colors[bits & 7]; bits >>= 3;
+                        blockDst[1] = colors[bits & 7]; bits >>= 3;
+                        blockDst[2] = colors[bits & 7]; bits >>= 3;
+                        blockDst[3] = colors[bits & 7];
                     }
                 }
-                xPixelOffset += 4;
+                dst += sizeX * 4;
             }
-            yPixelOffset += 4 * sizeX;
         }
     }
 }

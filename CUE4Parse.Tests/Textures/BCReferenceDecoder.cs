@@ -37,26 +37,19 @@ internal static class BCReferenceDecoder
                 AssertChannels(actual, expected, pixels, label, (0, 2), (1, 2), (2, 2), (3, 1));
                 break;
             case EPixelFormat.PF_BC4:
-                // AssetRipper only writes red, CUE4Parse writes the value as grey
                 actual = BCDecoder.BC4(data, width, height, 1);
-                Bc4.Decompress<ColorBGRA<byte>, byte>(data, width, height, out expected);
-                AssertChannels(actual, expected, pixels, label, (2, 1));
-                for (var i = 0; i < pixels; i++)
-                {
-                    var value = actual[i * 4 + 2];
-                    if (actual[i * 4] != value || actual[i * 4 + 1] != value || actual[i * 4 + 3] != byte.MaxValue)
-                        Assert.Fail($"{label}: BC4 pixel {i} is {Format(actual, i)}, expected grey {value} with opaque alpha.");
-                }
+                Bc4.Decompress<ColorRGBA<byte>, byte>(data, width, height, out expected);
+                AssertChannels(actual, expected, pixels, label, (0, 1), (3, 0));
                 break;
             case EPixelFormat.PF_BC5:
                 actual = BCDecoder.BC5(data, width, height, 1);
-                Bc5.Decompress<ColorBGRA<byte>, byte>(data, width, height, out expected);
-                AssertChannels(actual, expected, pixels, label, (2, 1), (1, 1));
+                Bc5.Decompress<ColorRGBA<byte>, byte>(data, width, height, out expected);
+                AssertChannels(actual, expected, pixels, label, (0, 1), (1, 1), (3, 0));
                 for (var i = 0; i < pixels; i++)
                 {
-                    var z = GetZNormal(actual[i * 4 + 2], actual[i * 4 + 1]);
-                    if (actual[i * 4] != z || actual[i * 4 + 3] != byte.MaxValue)
-                        Assert.Fail($"{label}: BC5 pixel {i} is {Format(actual, i)}, expected Z {z} with opaque alpha.");
+                    var z = GetZNormal(actual[i * 4], actual[i * 4 + 1]);
+                    if (actual[i * 4 + 2] != z)
+                        Assert.Fail($"{label}: BC5 pixel {i} is {Format(actual, i)}, expected Z {z}.");
                 }
                 break;
             case EPixelFormat.PF_BC6H:

@@ -338,12 +338,12 @@ public static class TextureDecoder
                 break;
             case EPixelFormat.PF_BC4:
                 data = BCDecoder.BC4(bytes, sizeX, sizeY, sizeZ);
-                colorType = EPixelFormat.PF_B8G8R8A8;
+                colorType = EPixelFormat.PF_R8G8B8A8;
                 break;
             case EPixelFormat.PF_BC5:
                 // Blue channel is already restored in BCDecoder.BC5
                 data = BCDecoder.BC5(bytes, sizeX, sizeY, sizeZ);
-                colorType = EPixelFormat.PF_B8G8R8A8;
+                colorType = EPixelFormat.PF_R8G8B8A8;
                 break;
             case EPixelFormat.PF_BC6H:
                 data = BCDecoder.BC6H(bytes, sizeX, sizeY, sizeZ);

@@ -1,5 +1,3 @@
-using CommunityToolkit.HighPerformance;
-
 namespace CUE4Parse_Conversion.Textures.BC;
 
 public static partial class BCDecoder
@@ -32,69 +30,70 @@ public static partial class BCDecoder
         }
     }
 
-    public static void BC1(ReadOnlySpan<byte> input, int sizeX, int sizeY, Span<byte> output)
+    public static unsafe void BC1(ReadOnlySpan<byte> input, int sizeX, int sizeY, Span<byte> output)
     {
-        var (inputLayerSize, outputLayerSize) = ValidateAndGetLayerSizes(input, sizeX, sizeY, 1, output, BC1BlockSize);
-
-        var inputSpan = input[..inputLayerSize].Cast<byte, ulong>();
-        var outputSpan = output[..outputLayerSize].Cast<byte, uint>();
-
+        ValidateBuffers(input, sizeX, sizeY, 1, output, BC1BlockSize);
         Span<uint> colors = stackalloc uint[4];
         var incompleteBlocks = (sizeX & 3) != 0 || (sizeY & 3) != 0;
 
-        var index = 0;
-        var yPixelOffset = 0;
-        for (int y = 0; y < sizeY; y += 4)
+        fixed (byte* inputPtr = input)
+        fixed (byte* outputPtr = output)
+        fixed (uint* colorsPtr = colors)
         {
-            var xPixelOffset = yPixelOffset;
-            for (int x = 0; x < sizeX; x += 4)
+            ulong* src = (ulong*)inputPtr;
+            uint* dst = (uint*)outputPtr;
+
+            for (int y = 0; y < sizeY; y += 4)
             {
-                var data = inputSpan[index++];
-                ReadColorsBC1((uint)data, colors);
-                uint bitmask = (uint)(data >> 32);
-
-                if (incompleteBlocks && (x + 4 > sizeX || y + 4 > sizeY))
+                for (int x = 0; x < sizeX; x += 4)
                 {
-                    var offset = xPixelOffset;
-                    int width = Math.Min(4, sizeX - x);
-                    int height = Math.Min(4, sizeY - y);
+                    var data = *src++;
+                    ReadColorsBC1(data, colors);
 
-                    for (int row = 0; row < height; row++)
+                    uint bitmask = (uint)(data >> 32);
+                    uint* blockDst = dst + x;
+                    if (incompleteBlocks && (x + 4 > sizeX || y + 4 > sizeY))
                     {
-                        int shift = row * 8;
-                        for (int col = 0; col < width; col++)
+                        int width = Math.Min(4, sizeX - x);
+                        int height = Math.Min(4, sizeY - y);
+
+                        for (int row = 0; row < height; row++)
                         {
-                            outputSpan[offset + col] = colors[(int)((bitmask >> (shift + col * 2)) & 3)];
+                            int shift = row * 8;
+                            for (int col = 0; col < width; col++)
+                                blockDst[col] = colorsPtr[(bitmask >> (shift + col * 2)) & 3];
+
+                            blockDst += sizeX;
                         }
-                        offset += sizeX;
+                    }
+                    else
+                    {
+                        blockDst[0] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[1] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[2] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[3] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+
+                        blockDst += sizeX;
+                        blockDst[0] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[1] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[2] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[3] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+
+                        blockDst += sizeX;
+                        blockDst[0] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[1] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[2] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[3] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+
+                        blockDst += sizeX;
+                        blockDst[0] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[1] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[2] = colorsPtr[bitmask & 3]; bitmask >>= 2;
+                        blockDst[3] = colorsPtr[bitmask & 3];
                     }
                 }
-                else
-                {
-                    var offset = xPixelOffset;
-                    outputSpan[offset    ] = colors[(int)((bitmask >>  0) & 3)];
-                    outputSpan[offset + 1] = colors[(int)((bitmask >>  2) & 3)];
-                    outputSpan[offset + 2] = colors[(int)((bitmask >>  4) & 3)];
-                    outputSpan[offset + 3] = colors[(int)((bitmask >>  6) & 3)];
-                    offset += sizeX;
-                    outputSpan[offset    ] = colors[(int)((bitmask >>  8) & 3)];
-                    outputSpan[offset + 1] = colors[(int)((bitmask >> 10) & 3)];
-                    outputSpan[offset + 2] = colors[(int)((bitmask >> 12) & 3)];
-                    outputSpan[offset + 3] = colors[(int)((bitmask >> 14) & 3)];
-                    offset += sizeX;
-                    outputSpan[offset    ] = colors[(int)((bitmask >> 16) & 3)];
-                    outputSpan[offset + 1] = colors[(int)((bitmask >> 18) & 3)];
-                    outputSpan[offset + 2] = colors[(int)((bitmask >> 20) & 3)];
-                    outputSpan[offset + 3] = colors[(int)((bitmask >> 22) & 3)];
-                    offset += sizeX;
-                    outputSpan[offset    ] = colors[(int)((bitmask >> 24) & 3)];
-                    outputSpan[offset + 1] = colors[(int)((bitmask >> 26) & 3)];
-                    outputSpan[offset + 2] = colors[(int)((bitmask >> 28) & 3)];
-                    outputSpan[offset + 3] = colors[(int)((bitmask >> 30) & 3)];
-                }
-                xPixelOffset += 4;
+                dst += sizeX * 4;
             }
-            yPixelOffset += sizeX * 4;
         }
     }
 }

@@ -1,5 +1,3 @@
-﻿using CommunityToolkit.HighPerformance;
-
 namespace CUE4Parse_Conversion.Textures.BC;
 
 public static partial class BCDecoder
@@ -32,54 +30,98 @@ public static partial class BCDecoder
         }
     }
 
-    public static void BC5(ReadOnlySpan<byte> input, int sizeX, int sizeY, Span<byte> output)
+    public static unsafe void BC5(ReadOnlySpan<byte> input, int sizeX, int sizeY, Span<byte> output)
     {
-        var (inputLayerSize, outputLayerSize) = ValidateAndGetLayerSizes(input, sizeX, sizeY, 1, output, BC5BlockSize);
+        ValidateBuffers(input, sizeX, sizeY, 1, output, BC5BlockSize);
 
-        var inputSpan = input[..inputLayerSize].Cast<byte, ulong>();
-        var outputSpan = output[..outputLayerSize].Cast<byte, uint>();
-
-        Span<byte> r_bytes = stackalloc byte[16];
-        Span<byte> g_bytes = stackalloc byte[16];
+        Span<uint> r = stackalloc uint[8];
+        Span<uint> g = stackalloc uint[8];
         var incompleteBlocks = (sizeX & 3) != 0 || (sizeY & 3) != 0;
 
-        var index = 0;
-        var yPixelOffset = 0;
-        for (int y = 0; y < sizeY; y += 4)
+        fixed (byte* inputPtr = input)
+        fixed (byte* outputPtr = output)
         {
-            var xPixelOffset = yPixelOffset;
-            for (int x = 0; x < sizeX; x += 4)
+            ulong* src = (ulong*)inputPtr;
+            uint* dst = (uint*)outputPtr;
+
+            for (int y = 0; y < sizeY; y += 4)
             {
-                DecodeBCBlock(inputSpan[index++], r_bytes);
-                DecodeBCBlock(inputSpan[index++], g_bytes);
-
-                if (incompleteBlocks && (x + 4 > sizeX || y + 4 > sizeY))
+                for (int x = 0; x < sizeX; x += 4)
                 {
-                    int width = Math.Min(4, sizeX - x);
-                    int height = Math.Min(4, sizeY - y);
+                    var data = *src++;
+                    var data2 = *src++;
+                    DecodeBC4Block(data, r);
+                    DecodeBC5G(data2, g);
 
-                    var offset = xPixelOffset;
-                    for (int row = 0; row < height; row++)
+                    uint* blockDst = dst + x;
+                    if (incompleteBlocks && (x + 4 > sizeX || y + 4 > sizeY))
                     {
-                        for (int col = 0; col < width; col++)
+                        int width = Math.Min(4, sizeX - x);
+                        int height = Math.Min(4, sizeY - y);
+
+                        var rbits = data >> 16;
+                        var gbits = data2 >> 16;
+                        for (int row = 0; row < height; row++)
                         {
-                            int i = (row << 2) + col;
-                            outputSpan[offset + col] = (uint)(GetZNormal(r_bytes[i], g_bytes[i]) | g_bytes[i] << 8 | r_bytes[i] << 16 | 0xFF << 24);
+                            for (int col = 0; col < width; col++)
+                            {
+                                var shift = row * 4 + col;
+                                var rIndex = (int) ((rbits >> (shift * 3)) & 7);
+                                var gIndex = (int) ((gbits >> (shift * 3)) & 7);
+                                var rg = r[rIndex] | g[gIndex];
+                                blockDst[col] = RestoreBlueChannel(rg);
+                            }
+                            blockDst += sizeX;
                         }
-                        offset += sizeX;
                     }
-                }
-                else
-                {
-                    for (int i = 0; i < 16; i++)
+                    else
                     {
-                        int pixelOffset = xPixelOffset + (i >> 2) * sizeX + (i & 3);
-                        outputSpan[pixelOffset] = (uint)(GetZNormal(r_bytes[i], g_bytes[i]) | g_bytes[i] << 8 | r_bytes[i] << 16 | 0xFF << 24);
+                        var rbits = (int)(data >> 16);
+                        var gbits = (int)(data2 >> 16);
+                        var rg0 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        var rg1 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        var rg2 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        var rg3 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        blockDst[0] = RestoreBlueChannel(rg0);
+                        blockDst[1] = RestoreBlueChannel(rg1);
+                        blockDst[2] = RestoreBlueChannel(rg2);
+                        blockDst[3] = RestoreBlueChannel(rg3);
+
+                        blockDst += sizeX;
+                        rg0 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg1 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg2 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg3 = r[rbits & 7] | g[gbits & 7];
+                        blockDst[0] = RestoreBlueChannel(rg0);
+                        blockDst[1] = RestoreBlueChannel(rg1);
+                        blockDst[2] = RestoreBlueChannel(rg2);
+                        blockDst[3] = RestoreBlueChannel(rg3);
+
+                        rbits = (int) (data >> 40);
+                        gbits = (int) (data2 >> 40);
+                        blockDst += sizeX;
+                        rg0 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg1 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg2 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg3 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        blockDst[0] = RestoreBlueChannel(rg0);
+                        blockDst[1] = RestoreBlueChannel(rg1);
+                        blockDst[2] = RestoreBlueChannel(rg2);
+                        blockDst[3] = RestoreBlueChannel(rg3);
+
+                        blockDst += sizeX;
+                        rg0 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg1 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg2 = r[rbits & 7] | g[gbits & 7]; rbits >>= 3; gbits >>= 3;
+                        rg3 = r[rbits & 7] | g[gbits & 7];
+                        blockDst[0] = RestoreBlueChannel(rg0);
+                        blockDst[1] = RestoreBlueChannel(rg1);
+                        blockDst[2] = RestoreBlueChannel(rg2);
+                        blockDst[3] = RestoreBlueChannel(rg3);
                     }
                 }
-                xPixelOffset += 4;
+                dst += sizeX * 4;
             }
-            yPixelOffset += 4 * sizeX;
         }
     }
 }

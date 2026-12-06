@@ -42,8 +42,8 @@ internal static class FixtureTestUtilities
     [
         new("T_BC1", "rgb.png", 64, 64, EPixelFormat.PF_DXT1, EPixelFormat.PF_R8G8B8A8, SKColorType.Rgba8888, 1, 1.5, 8),
         new("T_BC3", "rgba.png", 64, 64, EPixelFormat.PF_DXT5, EPixelFormat.PF_R8G8B8A8, SKColorType.Rgba8888, 1, 1.5, 20),
-        new("T_BC4", "grayscale.png", 64, 64, EPixelFormat.PF_BC4, EPixelFormat.PF_B8G8R8A8, SKColorType.Bgra8888, 1, 1.5, 12),
-        new("T_BC5", "normal.png", 64, 64, EPixelFormat.PF_BC5, EPixelFormat.PF_B8G8R8A8, SKColorType.Bgra8888, 1, 1.0, 4),
+        new("T_BC4", "grayscale.png", 64, 64, EPixelFormat.PF_BC4, EPixelFormat.PF_R8G8B8A8, SKColorType.Rgba8888, 1, 1.5, 12),
+        new("T_BC5", "normal.png", 64, 64, EPixelFormat.PF_BC5, EPixelFormat.PF_R8G8B8A8, SKColorType.Rgba8888, 1, 1.0, 4),
         new("T_BC6H", "hdr.exr", 64, 64, EPixelFormat.PF_BC6H, EPixelFormat.PF_R8G8B8A8, SKColorType.Rgba8888, 1, 2.0, 80),
         new("T_BC7", "rgba.png", 64, 64, EPixelFormat.PF_BC7, EPixelFormat.PF_R8G8B8A8, SKColorType.Rgba8888, 1, 1.0, 20),
         new("T_BGRA8", "rgba.png", 64, 64, EPixelFormat.PF_B8G8R8A8, EPixelFormat.PF_B8G8R8A8, SKColorType.Bgra8888, 1, 1.0, 20),
