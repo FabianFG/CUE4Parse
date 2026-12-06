@@ -1,3 +1,4 @@
+using CUE4Parse.GameTypes.CinderCity.Assets;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.UObject;
@@ -16,6 +17,14 @@ public class UDataTable : UObject
     {
         base.Deserialize(Ar, validPos);
         // UObject Properties
+
+        if (Ar.Game == GAME_UE5_8 &&
+            Ar.Name.EndsWith("LLL/Content/Data/AssetList/AssetPathList.uasset", StringComparison.OrdinalIgnoreCase) &&
+            GetOrDefault<FPackageIndex?>("RowStruct") is { IsNull: true })
+        {
+            RowMap = FCinderCityAssetPathList.ReadRows(Ar);
+            return;
+        }
 
         UStruct? rowStruct = null;
         if (string.IsNullOrEmpty(RowStructName))
