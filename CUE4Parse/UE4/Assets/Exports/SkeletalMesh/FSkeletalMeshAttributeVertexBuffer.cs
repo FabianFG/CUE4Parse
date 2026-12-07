@@ -23,10 +23,13 @@ namespace CUE4Parse.UE4.Assets.Exports.SkeletalMesh
     public class FSkeletalMeshVertexAttributeData
     {
         public readonly int Stride;
+        public readonly byte[] Data;
 
         public FSkeletalMeshVertexAttributeData(FArchive Ar)
         {
             Stride = Ar.Read<int>();
+            var count = Ar.Read<int>();
+            Data = Ar.ReadBytes(Stride * count);
         }
     }
 
