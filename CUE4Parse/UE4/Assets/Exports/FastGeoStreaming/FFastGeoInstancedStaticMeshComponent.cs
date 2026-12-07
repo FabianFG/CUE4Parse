@@ -38,6 +38,11 @@ public class FFastGeoInstancedStaticMeshComponent : FFastGeoStaticMeshComponentB
         {
             PerInstanceSMData = Ar.ReadBulkArray(() => new FInstancedStaticMeshInstanceData(Ar));
         }
+        else if (Ar.Game is GAME_CinderCity)
+        {
+            Ar.Position += 4; // wrong size for bulk
+            PerInstanceSMData = Ar.ReadArray(() => new FInstancedStaticMeshInstanceData(Ar.Read<FTransform>()));
+        }
         else
         {
             PerInstanceSMData = Ar.ReadBulkArray(() => new FInstancedStaticMeshInstanceData(Ar.Read<FTransform>()));
@@ -56,6 +61,13 @@ public class FFastGeoInstancedStaticMeshComponent : FFastGeoStaticMeshComponentB
         NavigationBounds = new FBox(Ar);
         SceneProxyDesc.InstancedStaticMeshSceneProxyDesc = new FInstancedStaticMeshSceneProxyDesc(Ar);
         if (Ar.Game is GAME_PhantomBladeZero) Ar.Position += 4;
+        if (Ar.Game is GAME_CinderCity)
+        {
+            Ar.Position += 4; // wrong size for bulk
+            SpatialHashes = Ar.ReadArray(() => new FCompressedSpatialHashItem(Ar));
+            PerInstanceRandomIDs = Ar.ReadBulkArray<float>();
+            return;
+        }
         SpatialHashes = Ar.Game >= GAME_UE5_8 ? Ar.ReadBulkArray(() => new FCompressedSpatialHashItem(Ar)) : [];
         PerInstanceRandomIDs = Ar.Game >= GAME_UE5_8 ? Ar.ReadBulkArray<float>() : [] ;
     }
