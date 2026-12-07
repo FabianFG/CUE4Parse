@@ -739,6 +739,8 @@ public class FUniformExpressionSet
     public FMaterialExternalTextureParameterInfo[] UniformExternalTextureParameters;
     public FMaterialTextureCollectionParameterInfo[] UniformTextureCollectionParameters;
     public uint UniformPreshaderBufferSize;
+    public ushort UniformPreshaderHalfHead;
+    public ushort UniformPreshaderHalfTail;
     public FMaterialPreshaderData UniformPreshaderData;
     public byte[]? DefaultValues;
     public FMaterialVirtualTextureStack[] VTStacks;
@@ -760,7 +762,8 @@ public class FUniformExpressionSet
         UniformTextureParameters = new FMaterialTextureParameterInfo[materialTextureParameterTypeCount][];
         if (Ar.Game >= GAME_UE5_0)
         {
-            if (Ar.Game >= GAME_UE5_6 && Ar.Game != GAME_GearsofWarEDay) UniformParameterEvaluations = Ar.ReadArray<FMaterialUniformParameterEvaluation>();
+            if (Ar.Game >= GAME_UE5_8) UniformParameterEvaluations = Ar.ReadArray<FMaterialUniformParameterEvaluation>();
+            else if (Ar.Game >= GAME_UE5_6 && Ar.Game != GAME_GearsofWarEDay) UniformParameterEvaluations = Ar.ReadArray<FMaterialUniformParameterEvaluation56>().Select(evaluation => new FMaterialUniformParameterEvaluation { ParameterIndex = evaluation.ParameterIndex, BufferOffset = evaluation.BufferOffset }).ToArray();
 
             if (Ar.Game is GAME_Aion2) _ = Ar.ReadArray(() => new FMaterialNumericParameterInfo(Ar)); // additional parameters
             UniformPreshaders = Ar.ReadArray(Ar.ReadMaterialUniformPreshaderHeader);
@@ -772,6 +775,11 @@ public class FUniformExpressionSet
             if (Ar.Game >= GAME_UE5_5 && Ar.Game is not GAME_FateTrigger) UniformTextureCollectionParameters = Ar.ReadArray(() => new FMaterialTextureCollectionParameterInfo(Ar));
             if (Ar.Game is GAME_LordOfMysteries) Ar.Position += 120;
             UniformPreshaderBufferSize = Ar.Read<uint>();
+            if (Ar.Game >= GAME_UE5_9)
+            {
+                UniformPreshaderHalfHead = Ar.Read<ushort>();
+                UniformPreshaderHalfTail = Ar.Read<ushort>();
+            }
             Ar.Position = Ar.Position.Align(8);
             UniformPreshaderData = new FMaterialPreshaderData(Ar);
             DefaultValues = Ar.ReadArray<byte>();
@@ -840,8 +848,16 @@ public struct FMaterialCacheTagStack
     public FGuid TagGuid;
 }
 
-[StructLayout(LayoutKind.Sequential, Size = 4)]
+[StructLayout(LayoutKind.Sequential, Size = 6)]
 public struct FMaterialUniformParameterEvaluation
+{
+    public ushort ParameterIndex;
+    public ushort BufferOffset;
+    public ushort ComponentCount;
+}
+
+[StructLayout(LayoutKind.Sequential, Size = 4)]
+public struct FMaterialUniformParameterEvaluation56
 {
     public ushort ParameterIndex;
     public ushort BufferOffset;
@@ -1126,6 +1142,7 @@ public class FMaterialPreshaderData
     public bool bPreshader2;
     public bool bPreFixup;
     public ushort Preshader2TemporarySize;
+    public bool bQuantizePreshaderToHalf;
 
     public FMaterialPreshaderData(FMemoryImageArchive Ar)
     {
@@ -1136,6 +1153,7 @@ public class FMaterialPreshaderData
             bPreshader2 = Ar.ReadFlag();
             bPreFixup = Ar.ReadFlag();
             Preshader2TemporarySize = Ar.Read<ushort>();
+            if (Ar.Game >= GAME_UE5_9) bQuantizePreshaderToHalf = Ar.ReadFlag();
             Ar.Position = Ar.Position.Align(8);
         }
 
