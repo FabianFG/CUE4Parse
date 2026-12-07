@@ -25,6 +25,8 @@ public partial class MeshLodDto<TVertex> where TVertex : struct, IMeshVertex
     private MeshLodDto(MeshDto<TVertex> owner, ExportOptions options, uint sourceLodIndex, uint[] indices, TVertex[] vertices, MeshSectionDto[] sections, FMeshUVFloat[][] extraUvs, MeshVertexColorDto[]? vertexColors = null, float screenSize = 0.0f, bool isTwoSided = false, bool isNanite = false)
     {
         var rules = new MeshExportRules(owner.Game, owner.Materials);
+        // If there's only disabled sections and nothing else then don't skip them
+        var includeDisabledSections = options.IncludeDisabledMeshSections || sections.All(section => section.IsDisabled);
         var visibleSections = new List<MeshSectionDto>(sections.Length);
         foreach (var section in sections)
         {
@@ -36,7 +38,7 @@ public partial class MeshLodDto<TVertex> where TVertex : struct, IMeshVertex
                 materialSection = new MeshSectionDto(materialIndex, section);
             }
 
-            if (!rules.ShouldExportSection(materialSection, options))
+            if (!rules.ShouldExportSection(materialSection, includeDisabledSections))
             {
                 Log.Information("Skipping section {Section} of LOD {Lod} in {Path} due to export rules", materialSection.MaterialIndex, sourceLodIndex, owner.Path);
                 continue;

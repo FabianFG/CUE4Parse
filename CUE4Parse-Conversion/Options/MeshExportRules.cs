@@ -10,11 +10,9 @@ public sealed class MeshExportRules(EGame? game, MeshMaterialDto[] materials)
 
     public bool UseDiffuseColor => game is not EGame.GAME_DeadByDaylight;
 
-    public bool ShouldExportSection(MeshSectionDto section, ExportOptions options)
+    public bool ShouldExportSection(MeshSectionDto section, bool includeDisabledSections)
     {
-        if (options.IncludeDisabledMeshSections)
-            return true;
-        if (section.IsDisabled)
+        if (section.IsDisabled && !includeDisabledSections)
             return false;
 
         // Lambert sections in DBD are for cloth physics

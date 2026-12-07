@@ -43,7 +43,7 @@ public sealed class MeshPreviewDto
             _localUVDensities[i] = materials[i].UVChannelData is { bInitialized: true } uv ? uv.LocalUVDensities : null;
         }
 
-        Sections = BuildSections(lod.Sections, mesh.Game, options, static section => new MeshSectionDto(section));
+        Sections = BuildSections(lod.Sections, mesh.Game, static section => new MeshSectionDto(section));
     }
 
     public MeshPreviewDto(USkinnedAsset mesh, float screenSize, ExportOptions options)
@@ -92,7 +92,7 @@ public sealed class MeshPreviewDto
             _localUVDensities[i] = materials[i].UVChannelData is { bInitialized: true } uv ? uv.LocalUVDensities : null;
         }
 
-        Sections = BuildSections(lod.Sections, mesh.Game, options, static section => new MeshSectionDto(section));
+        Sections = BuildSections(lod.Sections, mesh.Game, static section => new MeshSectionDto(section));
     }
 
     public MeshPreviewDto(MeshLodDto<MeshVertex> lod)
@@ -111,7 +111,7 @@ public sealed class MeshPreviewDto
 
     private static MeshVertex CreatePreviewVertex(FSkelMeshVertexBase vertex) => new(vertex.Pos, (FVector4) vertex.Normal[2], FVector4.ZeroVector, vertex.UVs[0]);
 
-    private MeshSectionDto[] BuildSections<TSection>(TSection[] source, EGame? game, ExportOptions options, Func<TSection, MeshSectionDto> createSection)
+    private MeshSectionDto[] BuildSections<TSection>(TSection[] source, EGame? game, Func<TSection, MeshSectionDto> createSection)
     {
         if (source.Length == 0)
             return [];
@@ -125,7 +125,7 @@ public sealed class MeshPreviewDto
             var section = createSection(item);
             if (lastMaterialIndex >= 0 && (uint) section.MaterialIndex > (uint) lastMaterialIndex)
                 section = new MeshSectionDto(Math.Clamp(section.MaterialIndex, 0, lastMaterialIndex), section);
-            if (rules.ShouldExportSection(section, options))
+            if (rules.ShouldExportSection(section, false)) // Don't include disabled sections in preview
                 sections[count++] = section;
         }
 
