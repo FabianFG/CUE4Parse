@@ -10,6 +10,9 @@ public class FFastGeoComponentCluster
     public FFastGeoInstancedSkinnedMeshComponent[] InstancedSkinnedMeshComponents = [];
     public FFastGeoProceduralISMComponent[] ProceduralISMComponents = [];
     public FFastGeoDecalComponent[] DecalComponents = [];
+    public FFastGeoRectLightComponent[] RectLightComponents = [];
+    public FFastGeoSpotLightComponent[] SpotLightComponents = [];
+    public FFastGeoPointLightComponent[] PointLightComponents = [];
 
     public FFastGeoComponentCluster(FFastGeoArchive Ar)
     {
@@ -30,5 +33,13 @@ public class FFastGeoComponentCluster
         ProceduralISMComponents = Ar.Game >= GAME_UE5_7 ? Ar.ReadArray(() => new FFastGeoProceduralISMComponent(Ar)) : [];
 
         if (Ar.Game is GAME_PhantomBladeZero) DecalComponents = Ar.ReadArray(() => new FFastGeoDecalComponent(Ar));
+
+        if (Ar.Game >= GAME_UE5_8)
+        {
+            DecalComponents = Ar.ReadArray(() => new FFastGeoDecalComponent(Ar));
+            RectLightComponents = Ar.ReadArray(() => new FFastGeoRectLightComponent(Ar));
+            SpotLightComponents = Ar.ReadArray(() => new FFastGeoSpotLightComponent(Ar));
+            PointLightComponents = Ar.ReadArray(() => new FFastGeoPointLightComponent(Ar));
+        }
     }
 }
