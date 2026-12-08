@@ -34,7 +34,11 @@ namespace CUE4Parse.UE4.Objects.Engine
             pVertex = Ar.Read<int>();
             iSide = Ar.Read<int>();
             ShadowTexCoord = new FVector2D(Ar);
-            if (Ar.Ver >= EUnrealEngineObjectUE3Version.BACKFACESHADOWTEXCOORD && (Ar.Game >= GAME_UE4_0 || !(Ar.Versions["Platform.IOS"] || Ar.Versions["Platform.Android"]))) // TODO: needs more platform hmmm
+            if (Ar.Game is GAME_Mars) Ar.Position += 8;
+            bool Console = Ar.Versions["UE3Platform.IOS"] || Ar.Versions["UE3Platform.Android"] || Ar.Versions["UE3Platform.Console"];
+
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.BACKFACESHADOWTEXCOORD &&
+                (Ar.Game >= GAME_UE4_0 || !Console))
             {
                 BackfaceShadowTexCoord = new FVector2D(Ar);
             }
@@ -260,6 +264,16 @@ namespace CUE4Parse.UE4.Objects.Engine
         public FVector2D TexCoord;
         public FVector2D ShadowTexCoord;
 
+        public FDeprecatedModelVertex(FArchive Ar)
+        {
+            Position = Ar.Read<FVector>();
+            TangentX = Ar.Read<FDeprecatedSerializedPackedNormal>();
+            TangentZ = Ar.Read<FDeprecatedSerializedPackedNormal>();
+            TexCoord = Ar.Read<FVector2D>();
+            ShadowTexCoord = Ar.Read<FVector2D>();
+            if (Ar.Game is GAME_Mars) Ar.Position += 8;
+        }
+
         public static implicit operator FModelVertex(FDeprecatedModelVertex v) => new()
         {
             Position = v.Position,
@@ -279,7 +293,7 @@ namespace CUE4Parse.UE4.Objects.Engine
         {
             if (FRenderingObjectVersion.Get(Ar) < FRenderingObjectVersion.Type.IncreaseNormalPrecision)
             {
-                var deprecatedVertices = Ar.ReadBulkArray<FDeprecatedModelVertex>();
+                var deprecatedVertices = Ar.ReadBulkArray(() => new FDeprecatedModelVertex(Ar));
                 Vertices = new FModelVertex[deprecatedVertices.Length];
                 for (int i = 0; i < Vertices.Length; i++)
                 {
@@ -374,7 +388,7 @@ namespace CUE4Parse.UE4.Objects.Engine
 
             if (Ar.Ver < EUnrealEngineObjectUE3Version.REMOVED_SHADOW_VOLUMES)
             {
-                Ar.SkipFixedArray(16); // Edges
+                Ar.SkipBulkArrayData(); // Edges
             }
 
             if (Ar.Ver > EUnrealEngineObjectUE3Version.USE_UMA_RESOURCE_ARRAY_MESH_DATA)

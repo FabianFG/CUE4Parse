@@ -94,8 +94,10 @@ namespace CUE4Parse.UE4.Versions
             Options["ByteProperty.TMap8Bit"] = false;
 
             // UE3 Platform Overrides
-            Options["Platform.IOS"] = false;
-            Options["Platform.Android"] = false;
+            Options["UE3Platform.IOS"] = false;
+            Options["UE3Platform.Android"] = false;
+            //PLATFORM_Xbox360|PLATFORM_PS3|PLATFORM_IPhone|PLATFORM_Android|PLATFORM_NGP|PLATFORM_WiiU|PLATFORM_Flash,
+            Options["UE3Platform.Console"] = false;
 
             // defaults
             Options["StripAdditiveRefPose"] = false;

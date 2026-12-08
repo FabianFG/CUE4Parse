@@ -17,6 +17,19 @@ namespace CUE4Parse.UE4.Objects.UObject
             base.Deserialize(Ar, validPos);
             ArrayDim = Ar.Read<int>();
             PropertyFlags = Ar.Ver >= EUnrealEngineObjectUE3Version.PropertyFlagsSizeExpandedTo64Bits ? Ar.Read<EPropertyFlags>() : (EPropertyFlags)Ar.Read<uint>();
+
+            if ((Ar.Ver >= EUnrealEngineObjectUE3Version.CONTENT_RESAVE_AUGUST_2007_QA_BUILD && !Ar.Versions["UE3Platform.Console"]) ||
+                Ar.Ver < EUnrealEngineObjectUE3Version.CONTENT_RESAVE_AUGUST_2007_QA_BUILD)
+            {
+                var category = Ar.ReadFName();
+                var arraySizeEnum = new FPackageIndex(Ar);
+            }
+
+            if(PropertyFlags.HasFlag(EPropertyFlags.Net))
+            {
+                var repOffset = Ar.Read<ushort>();
+            }
+
             if (Ar.Game >= GAME_UE4_0)
             {
                 RepNotifyFunc = Ar.ReadFName();
@@ -29,7 +42,6 @@ namespace CUE4Parse.UE4.Objects.UObject
 
             if (Ar.Game is GAME_RocketLeague)
             {
-                if (Ar.LicenseeVer >= 34) Ar.Position += 12; // Name??
                 if (Ar.LicenseeVer > 10)  Ar.SkipFString(); // ObjectName
             }
 

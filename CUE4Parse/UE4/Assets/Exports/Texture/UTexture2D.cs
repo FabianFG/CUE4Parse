@@ -87,7 +87,7 @@ public class UTexture2D : UTexture
                  * Todo: add the extra android stuff needed
                  * Todo: there are other mips that aren't used such as "CachedETCMips" and TextureFileCacheName needs prefixes appended
                 */
-                if (Ar.Versions["Platform.IOS"])
+                if (Ar.Versions["UE3Platform.IOS"])
                 {
                     if (Format == EPixelFormat.PF_DXT1)
                     {
@@ -98,7 +98,7 @@ public class UTexture2D : UTexture
                         Format = EPixelFormat.PF_PVRTC4;
                     }
                 }
-                else if (Ar.Versions["Platform.Android"])
+                else if (Ar.Versions["UE3Platform.Android"])
                 {
                     if (Format == EPixelFormat.PF_DXT1)
                     {
