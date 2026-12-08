@@ -27,7 +27,7 @@ public class UFont : UObject
             Pages = [new FFontPage(textures, characters)];
         }
 
-        if (Ar.Ver >= EUnrealEngineObjectUE3Version.Release119 && Ar.Ver < EUnrealEngineObjectUE3Version.FIXED_FONTS_SERIALIZATION)
+        if (Ar.Ver >= EUnrealEngineObjectUE3Version.KerningAddedToUFont && Ar.Ver < EUnrealEngineObjectUE3Version.FIXED_FONTS_SERIALIZATION)
         {
             Ar.Read<int>(); // Kerning
         }

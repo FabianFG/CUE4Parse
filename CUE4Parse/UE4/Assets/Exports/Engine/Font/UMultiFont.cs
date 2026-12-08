@@ -13,5 +13,7 @@ public class UMultiFont : UFont
         {
             Ar.SkipFixedArray(sizeof(int)); // ResolutionTestTable
         }
+
+        if (Ar.Game is GAME_MirrorEdge) CustomGameData = Ar.ReadMap(() => (Ar.Read<ushort>(),Ar.Read<ushort>()), Ar.Read<float>);
     }
 }

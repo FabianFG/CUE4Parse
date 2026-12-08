@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using CUE4Parse.GameTypes.DeadIsland2.Assets.Objects;
 using CUE4Parse.GameTypes.FF7.Assets.Objects;
 using CUE4Parse.GameTypes.MK1.Assets.Objects;
@@ -820,14 +821,7 @@ public class FStaticLODModel
 
     public struct FBoneIndexPair
     {
-        public int[] BoneIdx;
-
-        public FBoneIndexPair(FArchive Ar)
-        {
-            BoneIdx = new int[2];
-            BoneIdx[0] = Ar.Read<int>();
-            BoneIdx[1] = Ar.Read<int>();
-        }
+        public InlineArray2<int> BoneIdx;
     }
 
     public class FSkeletalMeshVertexInfluences
@@ -847,7 +841,7 @@ public class FStaticLODModel
             {
                 if (Ar.Ver >= EUnrealEngineObjectUE3Version.DWORD_SKELETAL_MESH_INDICES_FIXUP)
                 {
-                    VertexInfluenceMapping = Ar.ReadMap(() => new FBoneIndexPair(Ar), Ar.ReadArray<int>);
+                    VertexInfluenceMapping = Ar.ReadMap(Ar.Read<FBoneIndexPair>, Ar.ReadArray<int>);
                 }
                 else
                 {
@@ -856,7 +850,7 @@ public class FStaticLODModel
                         Ar.Read<byte>(); // IndexSize
                     }
 
-                    Ar.ReadMap(() => new FBoneIndexPair(Ar), Ar.ReadArray<short>); // VertexInfluenceMapping
+                    VertexInfluenceMapping = Ar.ReadMap(Ar.Read<FBoneIndexPair>, () => Ar.ReadArray(() => (int)Ar.Read<short>()));
                 }
             }
 

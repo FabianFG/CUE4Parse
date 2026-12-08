@@ -952,7 +952,8 @@ public enum EUnrealEngineObjectUE3Version
     AddedHideCategoriesToUClass = 99,
     LightMapIndexRemovedFromPoly = 101,
     LightMapScaleAddedToPoly = 106,
-    Release119 = 119,
+    SerializeStructTags = 118,
+    KerningAddedToUFont = 119,
     AddedCppTextToUStruct = 120,
     // only comments exist for these three
     // Merge in skeletal collision stuff for SVehicle support.

@@ -162,6 +162,7 @@ public abstract class FPropertyTagType
                 ? (FPropertyTagType?) new EnumProperty(Ar, tagData, type)
                 : new ByteProperty(Ar, type),
             "ClassProperty" => new ClassProperty(Ar, type),
+            "ComponentProperty" => new ClassProperty(Ar, type),
             "DelegateProperty" => new DelegateProperty(Ar, type),
             "DoubleProperty" => new DoubleProperty(Ar, type),
             "EnumProperty" => new EnumProperty(Ar, tagData, type),

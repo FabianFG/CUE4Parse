@@ -23,13 +23,7 @@ public class UPhysicsAsset : Assets.Exports.UObject
 
         if (Ar.Game >= GAME_UE4_0)
         {
-            var numRows = Ar.Read<int>();
-            CollisionDisableTable = new Dictionary<FRigidBodyIndexPair, bool>(numRows);
-            for (var i = 0; i < numRows; i++)
-            {
-                var rowKey = new FRigidBodyIndexPair(Ar);
-                CollisionDisableTable[rowKey] = Ar.ReadBoolean();
-            }
+            CollisionDisableTable = Ar.ReadMap(() => new FRigidBodyIndexPair(Ar), Ar.ReadBoolean);
         }
     }
 
@@ -37,7 +31,7 @@ public class UPhysicsAsset : Assets.Exports.UObject
     {
         base.WriteJson(writer, serializer);
 
-        writer.WritePropertyName("CollisionDisableTable");
+        writer.WritePropertyName(nameof(CollisionDisableTable));
         writer.WriteStartArray();
 
         foreach (var Table in CollisionDisableTable)

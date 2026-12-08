@@ -30,7 +30,7 @@ public class FPoly
     public float LightMapScale;
     public FLightmassPrimitiveSettings LightmassSettings;
     public FName RulesetVariation;
-    
+
     public FPoly(FAssetArchive Ar)
     {
         if (Ar.Ver < EUnrealEngineObjectUE3Version.FPOLYVERTEXARRAY)
@@ -51,6 +51,7 @@ public class FPoly
         }
         PolyFlags = Ar.Read<uint>();
         Actor = new FPackageIndex(Ar);
+
         if (Ar.Ver < EUnrealEngineObjectUE3Version.TextureDeprecatedFromPoly)
         {
             Material = new FPackageIndex(Ar);
@@ -91,14 +92,11 @@ public class FPoly
 
         if (Ar.Ver >= EUnrealEngineObjectUE3Version.ADD_FPOLY_PBRULESET_POINTER)
         {
-            if (Ar.Ver < EUnrealEngineObjectUE3Version.FPOLY_RULESET_VARIATIONNAME)
-            {
-                new FPackageIndex(Ar); // Ruleset
-            }
-            else
-            {
-                RulesetVariation = Ar.ReadFName();
-            }
+            new FPackageIndex(Ar); // Ruleset
+        }
+        else if (Ar.Ver >= EUnrealEngineObjectUE3Version.FPOLY_RULESET_VARIATIONNAME)
+        {
+            RulesetVariation = Ar.ReadFName();
         }
     }
 }

@@ -222,7 +222,9 @@ public partial class FStaticMeshLODResources
                 PositionVertexBuffer = FPositionVertexBuffer.FromLegacyVertices(VertexBuffer.UV);
             }
 
-            if (Ar.Ver < EUnrealEngineObjectUE3Version.SEPARATED_STATIC_MESH_POSITIONS || Ar.Ver >= EUnrealEngineObjectUE3Version.SEPARATED_STATIC_MESH_POSITIONS && Ar.Ver < EUnrealEngineObjectUE3Version.MovedColorFromUVItem) goto skipStreams;
+            if (Ar.Ver < EUnrealEngineObjectUE3Version.SEPARATED_STATIC_MESH_POSITIONS ||
+                Ar.Ver >= EUnrealEngineObjectUE3Version.SEPARATED_STATIC_MESH_POSITIONS &&
+                Ar.Ver < EUnrealEngineObjectUE3Version.MovedColorFromUVItem) goto skipStreams;
 
             if (Ar.Game == GAME_Borderlands3)
             {
@@ -248,8 +250,8 @@ public partial class FStaticMeshLODResources
             if (Ar.Ver < EUnrealEngineObjectUE3Version.REMOVED_SHADOW_VOLUMES)
             {
                 // FStaticMeshShadowVolumeStream - ShadowExtrusionVertexBuffer (FColorVertexBuffer but uses floats)
-                Ar.Position += sizeof(int); // int - Stride
-                if (Ar.Read<int>() > 0) Ar.SkipBulkArrayData(sizeof(float)); // NumVertices, VertexData
+                Ar.Position += 2 * sizeof(int); // int - Stride
+                Ar.SkipBulkArrayData(sizeof(float)); // NumVertices, VertexData
             }
 
             skipStreams:

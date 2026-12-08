@@ -1,3 +1,4 @@
+using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
@@ -13,18 +14,22 @@ public enum EStateFlags : uint
     Simulated   = 1 << 2,
 }
 
+[SkipObjectRegistration]
 public class UState : UStruct
 {
     public ulong ProbeMask;
     public ulong IgnoreMask;
-    public short LabelTableOffset;
     [JsonConverter(typeof(StringEnumConverter))]
     public EStateFlags StateFlags;
-    public Dictionary<FName, FPackageIndex /*UFunction*/> FuncMap;
+    public short LabelTableOffset;
+    private ushort _isUE3;
+    public Dictionary<FName, FPackageIndex /*UFunction*/> FuncMapLegacy;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
+        if (Ar.Game >= GAME_UE4_0) return;
+        _isUE3 = 1;
 
         if (Ar.Ver < EUnrealEngineObjectUE3Version.REDUCED_PROBEMASK_REMOVED_IGNOREMASK)
         {
@@ -40,7 +45,12 @@ public class UState : UStruct
         StateFlags = Ar.Read<EStateFlags>();
         if (Ar.Ver > EUnrealEngineObjectUE3Version.MovedFriendlyNameToUFunction)
         {
-            FuncMap = Ar.ReadMap(Ar.ReadFName, () => new FPackageIndex(Ar));
+            FuncMapLegacy = Ar.ReadMap(Ar.ReadFName, () => new FPackageIndex(Ar));
+        }
+
+        if (Ar.Game is GAME_Mars)
+        {
+            CustomGameData = Ar.ReadMap(Ar.Read<uint>, () => new FPackageIndex(Ar));
         }
     }
 
@@ -48,22 +58,24 @@ public class UState : UStruct
     {
         base.WriteJson(writer, serializer);
 
-        writer.WritePropertyName("ProbeMask");
+        if (_isUE3 == 0) return;
+
+        writer.WritePropertyName(nameof(ProbeMask));
         writer.WriteValue(ProbeMask);
 
-        writer.WritePropertyName("IgnoreMask");
+        writer.WritePropertyName(nameof(IgnoreMask));
         writer.WriteValue(IgnoreMask);
 
-        writer.WritePropertyName("LabelTableOffset");
+        writer.WritePropertyName(nameof(LabelTableOffset));
         writer.WriteValue(LabelTableOffset);
 
-        writer.WritePropertyName("StateFlags");
+        writer.WritePropertyName(nameof(StateFlags));
         writer.WriteValue(StateFlags);
 
-        if (FuncMap is { Count: > 0 })
+        if (FuncMapLegacy is { Count: > 0 })
         {
-            writer.WritePropertyName("FuncMap");
-            serializer.Serialize(writer, FuncMap);
+            writer.WritePropertyName(nameof(FuncMapLegacy));
+            serializer.Serialize(writer, FuncMapLegacy);
         }
     }
 }

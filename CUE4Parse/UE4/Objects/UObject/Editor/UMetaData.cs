@@ -16,7 +16,7 @@ public class UMetaData : Assets.Exports.UObject
     {
         base.Deserialize(Ar, validPos);
 
-        if (Ar.Ver <= EUnrealEngineObjectUE3Version.UTVEHICLEFACTORY_USE_STRING_CLASS) // unknown remove date
+        if (Ar.Ver <= EUnrealEngineObjectUE3Version.FIXED_PREFAB_SEQUENCES) // unknown remove date, present in Mirror's Edge(536)
         {
             Ar.ReadMap(() => (Ar.ReadFString(), Ar.ReadMap(() => (Ar.ReadFName(), Ar.ReadFString()))));
         }
