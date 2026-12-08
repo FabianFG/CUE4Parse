@@ -392,7 +392,8 @@ public class FScriptStruct
 
             "ActorReference" when Ar.Game is GAME_DarkPicturesAnthologyHouseOfAshes or GAME_DarkPicturesAnthologyManofMedan or
                 GAME_DarkPicturesAnthologyLittleHope or GAME_DarkPicturesAnthologyTheDevilinMe or
-                GAME_TheQuarry or GAME_TheCastingofFrankStone or GAME_Directive8020 or < GAME_UE4_0 => new FActorReference(Ar),
+                GAME_TheQuarry or GAME_TheCastingofFrankStone or GAME_Directive8020 or < GAME_UE4_0 => new FActorReference(Ar, struc),
+            "CoverReference" when Ar.Game < GAME_UE4_0 => new FCoverReference(Ar, struc),
 
             "ParameterWrapperArray" when Ar.Game is GAME_NevernessToEverness => new FStructFallback(Ar, structName, new FRawHeader([(0, 1)], ERawHeaderFlags.RawProperties), ReadType.RAW),
 
