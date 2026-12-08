@@ -42,6 +42,11 @@ namespace CUE4Parse.UE4.Assets.Exports.Material
         public FLinearColor DefaultValue { get; private set; } = Ar.Read<FLinearColor>();
     }
 
+    public class MaterialUniformExpressionGameVector(FAssetArchive Ar) : IUStruct
+    {
+        public int DefaultValue { get; private set; } = Ar.Read<int>();
+    }
+
     public class FMaterialUniformExpressionTextureParameter(FAssetArchive Ar) : IUStruct
     {
         public FName ParameterName { get; private set; } = Ar.ReadFName();

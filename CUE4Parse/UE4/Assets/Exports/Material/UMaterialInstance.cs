@@ -201,6 +201,7 @@ public class FStaticParameterSet
         {
             MaterialLayersParameters = Ar.ReadArray(() => new FStaticMaterialLayersParameter(Ar));
         }
+        if (Ar.Game is GAME_XMenOriginsWolverine) Ar.Position += 4;
     }
 
     public FStaticParameterSet(FStructFallback fallback)

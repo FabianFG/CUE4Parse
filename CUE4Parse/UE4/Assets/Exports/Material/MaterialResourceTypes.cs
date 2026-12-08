@@ -34,6 +34,7 @@ public class FMaterialResource : FMaterial
             bIsBlendModeOverrided = Ar.ReadBoolean();
             bIsMaskedOverrideValue = Ar.ReadBoolean();
         }
+        if (Ar.Game is GAME_XMenOriginsWolverine) Ar.Position += 36;
     }
 };
 

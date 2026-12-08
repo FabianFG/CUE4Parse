@@ -31,8 +31,10 @@ public class FMaterialUniformExpression
             "FMaterialUniformExpressionTextureParameter"         => new FMaterialUniformExpressionTextureParameter(Ar),
             "FMaterialUniformExpressionRealTime"                 => null,
             "FMaterialUniformExpressionTime"                     => null,
+            "FMaterialUniformExpressionGameVector"               => new MaterialUniformExpressionGameVector(Ar),
             _ => UnknownExpression(expressionName)
         };
+        if (Ar.Game is GAME_XMenOriginsWolverine && Expression != null) Ar.Position += 4;
     }
 
     // If an unknown Expression is executed this will be logged multiple times, kinda annoying, but we shouldn't use throw.
