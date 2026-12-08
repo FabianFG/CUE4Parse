@@ -181,7 +181,7 @@ public class UDominantPointLightComponent : UPointLightComponent;
 
 public class ULightEnvironmentComponent : UActorComponent;
 
-public class UParticleLightEnvironmentComponent : UPointLightComponent;
+public class UParticleLightEnvironmentComponent : UDynamicLightEnvironmentComponent;
 public class UDynamicLightEnvironmentComponent : ULightEnvironmentComponent;
 
 public class UPointLightComponent : ULocalLightComponent

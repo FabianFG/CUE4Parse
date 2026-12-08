@@ -1,5 +1,4 @@
 using CUE4Parse.UE4.Assets.Exports.BuildData;
-using CUE4Parse.UE4.Assets.Exports.Component.Atmosphere;
 using CUE4Parse.UE4.Assets.Exports.Component.Landscape;
 using CUE4Parse.UE4.Assets.Exports.Component.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
@@ -130,12 +129,7 @@ public class UFluidSurfaceComponent : UPrimitiveComponent
 
         if (Ar.Ver >= EUnrealEngineObjectUE3Version.ADDED_FLUID_LIGHTMAPS)
         {
-            FLightMap? lightMap = Ar.Read<ELightMapType>() switch
-            {
-                ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                _ => null
-            };
+            FLightMap? lightMap = FLightMap.ReadLightMap(Ar);
         }
     }
 }
@@ -310,45 +304,19 @@ public class USpeedTreeComponent : UPrimitiveComponent
 
         if (Ar.Ver >= EUnrealEngineObjectUE3Version.SPEEDTREE_STATICLIGHTING && Ar.Game < GAME_UE4_0)
         {
-            FLightMap? BranchAndFrondLightMap = Ar.Read<ELightMapType>() switch
-            {
-                ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                _ => null
-            };
+            FLightMap? BranchAndFrondLightMap = FLightMap.ReadLightMap(Ar);
 
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.SPEEDTREE_5_INTEGRATION)
             {
-                FLightMap? FrondLightMap = Ar.Read<ELightMapType>() switch
-                {
-                    ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                    ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                    _ => null
-                };
+                FLightMap? FrondLightMap = FLightMap.ReadLightMap(Ar);
             }
 
-            FLightMap? LeafCardLightMap = Ar.Read<ELightMapType>() switch
-            {
-                ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                _ => null
-            };
-
-            FLightMap? BillboardLightMap = Ar.Read<ELightMapType>() switch
-            {
-                ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                _ => null
-            };
+            FLightMap? LeafCardLightMap = FLightMap.ReadLightMap(Ar);
+            FLightMap? BillboardLightMap = FLightMap.ReadLightMap(Ar);
 
             if(Ar.Ver >= EUnrealEngineObjectUE3Version.SPEEDTREE_VERTEXSHADER_RENDERING)
             {
-                FLightMap? LeafMeshLightMap = Ar.Read<ELightMapType>() switch
-                {
-                    ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                    ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                    _ => null
-                };
+                FLightMap? LeafMeshLightMap = FLightMap.ReadLightMap(Ar);
             }
         }
     }

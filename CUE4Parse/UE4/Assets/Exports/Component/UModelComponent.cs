@@ -56,21 +56,12 @@ public class FModelElement
             }
             else
             {
-                LegacyMapBuildData.LightMap = Ar.Read<ELightMapType>() switch
-                {
-                    ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                    ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                    _ => null
-                };
+                LegacyMapBuildData.LightMap = FLightMap.ReadLightMap(Ar);
             }
 
             if (Ar.Ver >= EUnrealEngineObjectUE4Version.PRECOMPUTED_SHADOW_MAPS_BSP)
             {
-                LegacyMapBuildData.ShadowMap = Ar.Read<EShadowMapType>() switch
-                {
-                    EShadowMapType.SMT_2D => new FShadowMap2D(Ar),
-                    _ => null
-                };
+                LegacyMapBuildData.ShadowMap = FShadowMap.ReadShadowMap(Ar);
             }
         }
 
@@ -92,5 +83,6 @@ public class FModelElement
         {
             LegacyMapBuildData.IrrelevantLights = Ar.ReadArray<FGuid>();
         }
+        if (Ar.Game is GAME_Mars) _ = FLightMap.ReadLightMap(Ar);
     }
 }

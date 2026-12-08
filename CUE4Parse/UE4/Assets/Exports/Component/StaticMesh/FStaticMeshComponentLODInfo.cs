@@ -57,19 +57,10 @@ public class FStaticMeshComponentLODInfo
                     Ar.ReadArray(() => new FPackageIndex(Ar)); // ShadowVertexBuffers
                 }
 
-                FLightMap? lightMap = Ar.Read<ELightMapType>() switch
-                {
-                    ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                    ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                    _ => null
-                };
+                FLightMap? lightMap = FLightMap.ReadLightMap(Ar);
                 if (Ar.Ver >= EUnrealEngineObjectUE4Version.PRECOMPUTED_SHADOW_MAPS)
                 {
-                    var shadowMap = Ar.Read<EShadowMapType>() switch
-                    {
-                        EShadowMapType.SMT_2D => new FShadowMap2D(Ar),
-                        _ => null
-                    };
+                    var shadowMap = FShadowMap.ReadShadowMap(Ar);
                 }
             }
             else
@@ -102,6 +93,8 @@ public class FStaticMeshComponentLODInfo
                 OverrideVertexColors = new FColorVertexBuffer(Ar.ReadArray<FColor>());
             }
         }
+
+        if (Ar.Game is GAME_Mars) _ = FLightMap.ReadLightMap(Ar);
 
         if (Ar.Ver >= EUnrealEngineObjectUE3Version.PRESERVE_SMC_VERT_COLORS && Ar.Ver < EUnrealEngineObjectUE3Version.STATIC_MESH_SOURCE_DATA_COPY)
         {
