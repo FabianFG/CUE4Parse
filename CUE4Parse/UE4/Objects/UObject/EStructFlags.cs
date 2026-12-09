@@ -84,3 +84,31 @@ public enum EStructFlags : uint
     /** Flags that are always computed, never loaded or done with code generation */
     STRUCT_ComputedFlags = STRUCT_NetDeltaSerializeNative | STRUCT_NetSerializeNative | STRUCT_SerializeNative | STRUCT_PostSerializeNative | STRUCT_CopyNative | STRUCT_IsPlainOldData | STRUCT_NoDestructor | STRUCT_ZeroConstructor | STRUCT_IdenticalNative | STRUCT_AddStructReferencedObjects | STRUCT_ExportTextItemNative | STRUCT_ImportTextItemNative | STRUCT_SerializeFromMismatchedTag | STRUCT_PostScriptConstruct | STRUCT_NetSharedSerialization
 };
+
+[Flags]
+public enum EStructFlagsLegacy : uint
+{
+    // State flags.
+    STRUCT_Native = 0x00000001,
+    STRUCT_Export = 0x00000002,
+    STRUCT_HasComponents = 0x00000004,
+    STRUCT_Transient = 0x00000008,
+
+    /** Indicates that this struct should always be serialized as a single unit */
+    STRUCT_Atomic = 0x00000010,
+
+    /** Indicates that this struct uses binary serialization; it is unsafe to add/remove members from this struct without incrementing the package version */
+    STRUCT_Immutable = 0x00000020,
+
+    /** Indicates that only properties marked config/globalconfig within this struct can be read from .ini */
+    STRUCT_StrictConfig = 0x00000040,
+
+    /** Indicates that this struct will be considered immutable on platforms using cooked data. */
+    STRUCT_ImmutableWhenCooked = 0x00000080,
+
+    /** Indicates that this struct should always be serialized as a single unit on platforms using cooked data. */
+    STRUCT_AtomicWhenCooked = 0x00000100,
+
+    /** Struct flags that are automatically inherited */
+    STRUCT_Inherit = STRUCT_HasComponents | STRUCT_Atomic | STRUCT_AtomicWhenCooked | STRUCT_StrictConfig,
+}

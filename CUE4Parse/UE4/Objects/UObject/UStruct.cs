@@ -9,7 +9,14 @@ namespace CUE4Parse.UE4.Objects.UObject;
 [SkipObjectRegistration]
 public class UStruct : UField
 {
-    
+    public enum EStructPropertiesKind
+    {
+        UPropertyNext,
+        UProperty,
+        FProperty,
+    }
+
+    public EStructPropertiesKind PropertiesKind;
     public FPackageIndex SuperStruct;
     public FPackageIndex[] Children;
     public FField[] ChildProperties;
@@ -19,7 +26,7 @@ public class UStruct : UField
     {
         base.Deserialize(Ar, validPos);
 
-        SuperStruct = Ar.Ver >= EUnrealEngineObjectUE3Version.MOVED_SUPERFIELD_TO_USTRUCT ? new FPackageIndex(Ar) : SuperField;
+        SuperStruct = Ar.Game == GAME_BioshockInfinite || Ar.Ver >= EUnrealEngineObjectUE3Version.MOVED_SUPERFIELD_TO_USTRUCT ? new FPackageIndex(Ar) : SuperField;
 
         if (Ar.Ver < EUnrealEngineObjectUE4Version.CONSOLIDATE_HEADER_PARSER_ONLY_PROPERTIES)
         {
@@ -30,10 +37,12 @@ public class UStruct : UField
         {
             var firstChild = new FPackageIndex(Ar);
             Children = firstChild.IsNull ? [] : [firstChild];
+            PropertiesKind = EStructPropertiesKind.UPropertyNext;
         }
         else
         {
             Children = Ar.ReadArray(() => new FPackageIndex(Ar));
+            PropertiesKind = EStructPropertiesKind.UProperty;
         }
 
         if (Ar.Ver < EUnrealEngineObjectUE3Version.MovedFriendlyNameToUFunction)
@@ -54,6 +63,11 @@ public class UStruct : UField
         if (FCoreObjectVersion.Get(Ar) >= FCoreObjectVersion.Type.FProperties)
         {
             DeserializeProperties(Ar);
+            PropertiesKind = EStructPropertiesKind.FProperty;
+        }
+        else
+        {
+            ChildProperties = [];
         }
 
         var bytecodeBufferSize = Ar.Read<int>();

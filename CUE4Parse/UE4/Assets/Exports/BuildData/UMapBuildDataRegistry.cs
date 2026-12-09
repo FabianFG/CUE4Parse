@@ -229,7 +229,13 @@ public class FVolumeLightingSample
                 Lighting = Ar.ReadArray(3, () => Ar.ReadArray<float>(order * order));
             return;
         }
-        if (Ar.Ver >= EUnrealEngineObjectUE4Version.CHANGED_VOLUME_SAMPLE_FORMAT)
+        if (Ar.Ver < EUnrealEngineObjectUE4Version.CHANGED_VOLUME_SAMPLE_FORMAT)
+        {
+            Ar.Position += 4; // four bytes
+            Ar.Position += 12; // three FColors
+            Ar.Position += 1;
+        }
+        else
         {
             Lighting = Ar.ReadArray(3, () => Ar.ReadArray<float>(order*order));
         }
@@ -405,24 +411,14 @@ public class FMeshMapBuildData
 
     public FMeshMapBuildData(FAssetArchive Ar)
     {
-        LightMap = Ar.Read<ELightMapType>() switch
-        {
-            ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-            ELightMapType.LMT_2D => new FLightMap2D(Ar),
-            (ELightMapType)3 when Ar.Game is GAME_ArenaBreakoutInfinite or GAME_ArenaBreakoutMobile && Ar.ReadBytes(24).Length == 24 => null,
-            _ => null
-        };
+        LightMap = FLightMap.ReadLightMap(Ar);
 
         if (Ar.Game is GAME_ArenaBreakoutInfinite or GAME_ArenaBreakoutMobile) Ar.Position += Ar.Read<int>() == 2 ? 156 : 4; // FTransferLightMap
         if (Ar.Game == GAME_NeedForSpeedMobile) Ar.Position += 92;
         if (Ar.Game is GAME_DarkPicturesAnthologyManofMedan or GAME_DarkPicturesAnthologyLittleHope or
             GAME_TheQuarry && LightMap is not null) Ar.Position += 4;
 
-        ShadowMap = Ar.Read<EShadowMapType>() switch
-        {
-            EShadowMapType.SMT_2D => new FShadowMap2D(Ar),
-            _ => null
-        };
+        ShadowMap = FShadowMap.ReadShadowMap(Ar);
 
         if (Ar.Game == GAME_NeedForSpeedMobile)
         {
@@ -455,6 +451,34 @@ public enum ELightMapType : uint
 public class FLightMap(FAssetArchive Ar)
 {
     public FGuid[] LightGuids = Ar.ReadArray<FGuid>();
+
+    public static FLightMap? ReadLightMap(FAssetArchive Ar)
+    {
+        return Ar.Read<ELightMapType>() switch
+        {
+            ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
+            ELightMapType.LMT_2D => new FLightMap2D(Ar),
+            (ELightMapType) 3 when Ar.Game is GAME_ArenaBreakoutInfinite or GAME_ArenaBreakoutMobile && SkipABILightData(Ar) => null,
+            (ELightMapType) 3 when Ar.Game is GAME_Mars && SkipMarsLigthData(Ar) => null,
+            (ELightMapType) 4 when Ar.Game is GAME_Mars => new FLightMap2D(Ar),
+            _ => null
+        };
+
+        bool SkipABILightData(FAssetArchive Ar)
+        {
+            Ar.Position += 24;
+            return true;
+        }
+
+        bool SkipMarsLigthData(FAssetArchive Ar)
+        {
+            Ar.SkipFixedArray(16);
+            Ar.Position += 48;
+            Ar.SkipFixedArray(1);
+            Ar.Position += 4;
+            return true;
+        }
+    }
 }
 
 public class FLegacyLightMap1D : FLightMap
@@ -516,19 +540,25 @@ public class FLightMap2D : FLightMap
         VirtualTextures = new FPackageIndex[2];
         ScaleVectors = new FVector4[NUM_STORED_LIGHTMAP_COEF];
         AddVectors = new FVector4[NUM_STORED_LIGHTMAP_COEF];
-        if (Ar.Ver <= EUnrealEngineObjectUE4Version.LOW_QUALITY_DIRECTIONAL_LIGHTMAPS)
+        if (Ar.Ver < EUnrealEngineObjectUE3Version.MAXCOMPONENT_LIGHTMAP_ENCODING)
         {
-            for (var CoefficientIndex = 0; CoefficientIndex < 3; CoefficientIndex++)
-            {
-                Ar.Position += 36;
-            }
+            Ar.Position += 16 * 4;
+        }
+        else if (Ar.Ver <= EUnrealEngineObjectUE4Version.SH_LIGHTMAPS)
+        {
+            Ar.Position += 16 * 3;
+        }
+        else if (Ar.Ver <= EUnrealEngineObjectUE4Version.LIGHTMAP_COMPRESSION)
+        {
+            Ar.Position += 28 * 5;
+        }
+        else if (Ar.Ver <= EUnrealEngineObjectUE4Version.LOW_QUALITY_DIRECTIONAL_LIGHTMAPS)
+        {
+            Ar.Position += 36 *3;
         }
         else if (Ar.Ver <= EUnrealEngineObjectUE4Version.COMBINED_LIGHTMAP_TEXTURES)
         {
-            for (var CoefficientIndex = 0; CoefficientIndex < 4; CoefficientIndex++)
-            {
-                Ar.Position += 36;
-            }
+            Ar.Position += 36 * 4;
         }
         else
         {
@@ -605,6 +635,15 @@ public enum EShadowMapType : uint
 public class FShadowMap(FAssetArchive Ar)
 {
     public readonly FGuid[] LightGuids = Ar.ReadArray<FGuid>();
+
+    public static FShadowMap? ReadShadowMap(FAssetArchive Ar)
+    {
+        return Ar.Read<EShadowMapType>() switch
+        {
+            EShadowMapType.SMT_2D => new FShadowMap2D(Ar),
+            _ => null
+        };
+    }
 }
 
 public class FShadowMap2D : FShadowMap

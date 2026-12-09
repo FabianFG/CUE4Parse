@@ -1,8 +1,8 @@
 using CUE4Parse.UE4.Assets.Exports.BuildData;
-using CUE4Parse.UE4.Assets.Exports.Component.Atmosphere;
 using CUE4Parse.UE4.Assets.Exports.Component.Landscape;
 using CUE4Parse.UE4.Assets.Exports.Component.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
+using CUE4Parse.UE4.Assets.Exports.StaticMesh;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Objects.UObject;
@@ -72,7 +72,7 @@ public class UAudioOverlapComponent : UActorComponent;
 public class UCableComponent : UMeshComponent;
 public class UCameraShakeSourceComponent : USceneComponent;
 public class UCapsuleComponent : UShapeComponent;
-public class UCylinderComponent : UPrimitiveComponent;
+public class UCylinderComponent : UShapeComponent;
 public class UChaosDebugDrawComponent : UActorComponent;
 public class UChaosDestructionListener : USceneComponent;
 public class UChaosEventListenerComponent : UActorComponent;
@@ -129,12 +129,7 @@ public class UFluidSurfaceComponent : UPrimitiveComponent
 
         if (Ar.Ver >= EUnrealEngineObjectUE3Version.ADDED_FLUID_LIGHTMAPS)
         {
-            FLightMap? lightMap = Ar.Read<ELightMapType>() switch
-            {
-                ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                _ => null
-            };
+            FLightMap? lightMap = FLightMap.ReadLightMap(Ar);
         }
     }
 }
@@ -309,45 +304,19 @@ public class USpeedTreeComponent : UPrimitiveComponent
 
         if (Ar.Ver >= EUnrealEngineObjectUE3Version.SPEEDTREE_STATICLIGHTING && Ar.Game < GAME_UE4_0)
         {
-            FLightMap? BranchAndFrondLightMap = Ar.Read<ELightMapType>() switch
-            {
-                ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                _ => null
-            };
+            FLightMap? BranchAndFrondLightMap = FLightMap.ReadLightMap(Ar);
 
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.SPEEDTREE_5_INTEGRATION)
             {
-                FLightMap? FrondLightMap = Ar.Read<ELightMapType>() switch
-                {
-                    ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                    ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                    _ => null
-                };
+                FLightMap? FrondLightMap = FLightMap.ReadLightMap(Ar);
             }
 
-            FLightMap? LeafCardLightMap = Ar.Read<ELightMapType>() switch
-            {
-                ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                _ => null
-            };
-
-            FLightMap? BillboardLightMap = Ar.Read<ELightMapType>() switch
-            {
-                ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                _ => null
-            };
+            FLightMap? LeafCardLightMap = FLightMap.ReadLightMap(Ar);
+            FLightMap? BillboardLightMap = FLightMap.ReadLightMap(Ar);
 
             if(Ar.Ver >= EUnrealEngineObjectUE3Version.SPEEDTREE_VERTEXSHADER_RENDERING)
             {
-                FLightMap? LeafMeshLightMap = Ar.Read<ELightMapType>() switch
-                {
-                    ELightMapType.LMT_1D => new FLegacyLightMap1D(Ar),
-                    ELightMapType.LMT_2D => new FLightMap2D(Ar),
-                    _ => null
-                };
+                FLightMap? LeafMeshLightMap = FLightMap.ReadLightMap(Ar);
             }
         }
     }
@@ -362,7 +331,20 @@ public class USceneCaptureCubeMapComponent : UComponent;
 public class UDrawLightConeComponent : UComponent;
 public class UVisConeComponent : UComponent;
 public class UDrawLightRadiusComponent : UActorComponent;
-public class UFracturedStaticMeshComponent : UStaticMeshComponent;
+
+public class UFracturedStaticMeshComponent : UStaticMeshComponent
+{
+    public override void Deserialize(FAssetArchive Ar, long validPos)
+    {
+        base.Deserialize(Ar, validPos);
+
+        if (Ar.Ver < EUnrealEngineObjectUE3Version.FRAGMENT_INTERIOR_INDEX)
+        {
+            Ar.ReadArray(() => new FRawStaticIndexBuffer(Ar)); // Dummy
+        }
+    }
+};
+
 public class UFracturedSkinnedMeshComponent : UStaticMeshComponent;
 public class USmartNavLinkComponent : UNavLinkCustomComponent;
 public class USparseVolumeTextureViewerComponent : UPrimitiveComponent;

@@ -1,7 +1,9 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
 using CUE4Parse.Compression;
 using CUE4Parse.FileProvider;
 using CUE4Parse.GameTypes.ACE7.Encryption;
+using CUE4Parse.GameTypes.Mars.Encryption;
 using CUE4Parse.GameTypes.RL.Encryption.Aes;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Objects;
@@ -9,6 +11,7 @@ using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Assets.Utils;
 using CUE4Parse.UE4.IO.Objects;
 using CUE4Parse.UE4.Objects.Core.Misc;
+using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
@@ -71,21 +74,48 @@ namespace CUE4Parse.UE4.Assets
             FAssetArchive uassetAr;
             ACE7XORKey? xorKey = null;
             ACE7Decrypt? decryptor = null;
+            // To-Do move it to the pakreader level
             if (uasset.Game == GAME_AceCombat7)
             {
                 decryptor = new ACE7Decrypt();
                 uassetAr = new FAssetArchive(decryptor.DecryptUassetArchive(uasset, out xorKey), this);
             }
+            else if (uasset.Game == GAME_Mars)
+            {
+                uassetAr = new FAssetArchive(MarsDecrypt.DecryptUassetArchive(uasset), this);
+            }
             else uassetAr = new FAssetArchive(uasset, this);
 
             // The package has been stored in a separate endianness than the linker expected so we need to force
             // endian conversion. Latent handling allows the PC version to retrieve information about cooked packages.
-            var Tag = uassetAr.Read<uint>();
+            var Tag = uassetAr.Peek<uint>();
             if (Tag == FPackageFileSummary.PACKAGE_FILE_TAG_SWAPPED)
             {
                 uassetAr = new FAssetArchive(new FArchiveBigEndian(uasset), this);
             }
-            uassetAr.Position -= 4;
+            if (uassetAr.Game < GAME_UE4_0)
+            {
+                var possibleTag = (uint)(uassetAr.Peek<ulong>() >> 32);
+                if (possibleTag == FPackageFileSummary.PACKAGE_FILE_TAG || possibleTag == 0x20000 || possibleTag == 0x10000)
+                {
+                    uassetAr.Position = 0;
+
+                    var packageFileTag = new FArchive.FCompressedChunkInfo(uassetAr);
+                    var bWasByteSwapped = packageFileTag.CompressedSize == FPackageFileSummary.PACKAGE_FILE_TAG_SWAPPED;
+
+                    var summary = new FArchive.FCompressedChunkInfo(uassetAr);
+                    if (bWasByteSwapped)
+                    {
+                        summary.UncompressedSize = BinaryPrimitives.ReverseEndianness((uint) summary.UncompressedSize);
+                    }
+
+                    uassetAr.Position = 0;
+                    var decompressedData = new byte[summary.UncompressedSize];
+                    uassetAr.SerializeCompressedNew(decompressedData, (int) summary.UncompressedSize, nameof(CompressionMethod.Zlib), ECompressionFlags.COMPRESS_None, false, out _);
+
+                    uassetAr.SetBaseArchive(new FByteArchive(uassetAr.Name, decompressedData, uassetAr.Versions));
+                }
+            }
 
             Summary = new FPackageFileSummary(uassetAr);
 
@@ -108,26 +138,27 @@ namespace CUE4Parse.UE4.Assets
             if (Summary.ThumbnailTableOffset > 0)
             {
                 EditorThumbnails = new List<byte[]>();
+
                 uassetAr.SeekAbsolute(Summary.ThumbnailTableOffset, SeekOrigin.Begin);
                 var count = uassetAr.Read<int>();
 
-                var thumbnailOffsets = new List<int>(count);
+                var thumbnailOffsets = new int[count];
 
                 for (int i = 0; i < count; i++)
                 {
-                    uassetAr.SkipFString(); // objectShortClassName
-                    uassetAr.SkipFString(); // objectPathWithoutPackageName
-                    var thumbnailOffset = uassetAr.Read<int>();
-                    thumbnailOffsets.Add(thumbnailOffset);
+                    var thumbnail = new FThumbnailTableItem(uasset);
+                    thumbnailOffsets[i] = thumbnail.ThumbnailOffset;
                 }
 
                 foreach (var offset in thumbnailOffsets)
                 {
                     uassetAr.SeekAbsolute(offset + 8, SeekOrigin.Begin);
+
                     var totalBytes = uassetAr.Read<int>();
-                    if (totalBytes == 0) continue;
-                    var rawImage = uassetAr.ReadBytes(totalBytes);
-                    EditorThumbnails.Add(rawImage);
+                    if (totalBytes <= 0)
+                        continue;
+
+                    EditorThumbnails.Add(uassetAr.ReadBytes(totalBytes));
                 }
             }
 
@@ -208,12 +239,14 @@ namespace CUE4Parse.UE4.Assets
                     ExportsLazy[i] = new Lazy<UObject>(() =>
                     {
                         // Create
-                        var obj = ConstructObject(ResolvePackageIndex(export.ClassIndex), this, (EObjectFlags) export.ObjectFlags);
+                        var classObj = (!export?.ObjectName.IsNone ?? false) && export.ClassIndex.IsNull ? new ResolvedLoadedObject(new UScriptClass("Class")) : ResolvePackageIndex(export.ClassIndex);
+                        var obj = ConstructObject(classObj, this, (EObjectFlags) export.ObjectFlags);
                         obj.Name = export.ObjectName.Text;
                         obj.Outer = ResolvePackageIndex(export.OuterIndex) as ResolvedExportObject;
                         obj.Outer ??= new ResolvedPackageObject(this);
                         obj.Super = ResolvePackageIndex(export.SuperIndex) as ResolvedExportObject;
                         obj.Template = ResolvePackageIndex(export.TemplateIndex) as ResolvedExportObject;
+                        obj.FlagsLegacy |= (EObjectFlagsLegacy) export.ObjectFlagsLegacy;
                         obj.Flags |= (EObjectFlags) export.ObjectFlags; // We give loaded objects the RF_WasLoaded flag in ConstructObject, so don't remove it again in here
 
                         // Serialize
@@ -240,6 +273,7 @@ namespace CUE4Parse.UE4.Assets
 
         private static void DecryptAndDecompress(FAssetArchive uassetAr, FPackageFileSummary Summary)
         {
+            var customData = -1;
             if (uassetAr.Game == GAME_RocketLeague)
             {
                 var checkSumDataSize = uassetAr.Read<int>();
@@ -248,6 +282,12 @@ namespace CUE4Parse.UE4.Assets
 
                 if (Summary.CompressionFlags != ECompressionFlags.COMPRESS_None)
                 {
+                    byte[] nonce = [];
+                    if (uassetAr.LicenseeVer >= 33)
+                    {
+                        nonce = uassetAr.ReadBytes(12);
+                    }
+
                     var headerEnd = uassetAr.Position;
                     var checkSumDataOffset = (int) (Summary.TotalHeaderSize - headerEnd - checkSumDataSize);
 
@@ -255,10 +295,19 @@ namespace CUE4Parse.UE4.Assets
                     var before = uassetAr.ReadBytes(Summary.NameOffset);
 
                     var encryptedSize = (int) (Summary.TotalHeaderSize - lastBlockSize - headerEnd);
-                    if (uassetAr.Game == GAME_RocketLeague && uassetAr.LicenseeVer >= 33) encryptedSize -= encryptedSize % 16;
+                    if (uassetAr.LicenseeVer >= 33) encryptedSize -= encryptedSize % 16;
                     var encryptedData = uassetAr.ReadBytes(encryptedSize);
 
-                    RocketLeagueAes.Decrypt(encryptedData, checkSumDataOffset, lastBlockSize, true, out var decryptedData);
+                    byte[] decryptedData;
+                    if ((Summary.PackageFlags & EPackageFlags.PKG_NotExternallyReferenceable) != 0)
+                    {
+                        RocketLeagueAes.DecryptCTR(encryptedData, checkSumDataOffset, checkSumDataSize, nonce,ref customData);
+                        decryptedData = encryptedData;
+                    }
+                    else
+                    {
+                        RocketLeagueAes.Decrypt(encryptedData, checkSumDataOffset, checkSumDataSize, true, out decryptedData);
+                    }
 
                     var after = uassetAr.ReadBytes((int) (uassetAr.Length - uassetAr.Position));
 
@@ -282,23 +331,26 @@ namespace CUE4Parse.UE4.Assets
 
                 var buffer = new byte[totalSize];
                 uassetAr.Position = 0;
-                uassetAr.Read(buffer, 0, (int) uassetAr.Length);
+                uassetAr.ReadExactly(buffer, 0, (int) uassetAr.Length);
 
                 foreach (var chunk in Summary.CompressedChunks)
                 {
                     uassetAr.Position = chunk.CompressedOffset;
-                    var decompressedData = new byte[chunk.UncompressedSize];
+                    var compressedData = uassetAr.ReadBytes(chunk.CompressedSize);
 
-                    uassetAr.SerializeCompressedNew(decompressedData, chunk.UncompressedSize,
+                    if (uassetAr.Game is GAME_RocketLeague && Summary.PackageFlags.HasFlag(EPackageFlags.PKG_NotExternallyReferenceable))
+                    {
+                        RocketLeagueAes.DecryptCTR(compressedData, 0, 0,  chunk.Nonce, ref customData);
+                    }
+                    using var tempAr = new FByteArchive($"CompressedChunk", compressedData, uassetAr.Versions);
+                    tempAr.SerializeCompressedNew(buffer.AsSpan(chunk.UncompressedOffset), chunk.UncompressedSize,
                         Summary.CompressionFlags.HasFlag(ECompressionFlags.COMPRESS_ZLIB)
-                            ? CompressionMethod.Zlib.ToString()
-                            : CompressionMethod.LZO.ToString(),
+                            ? nameof(CompressionMethod.Zlib)
+                            : nameof(CompressionMethod.LZO),
                         ECompressionFlags.COMPRESS_None, false, out _);
-
-                    Array.Copy(decompressedData, 0, buffer, chunk.UncompressedOffset, decompressedData.Length);
                 }
 
-                uassetAr.SetBaseArchive(new FByteArchive("Decompressed Package", buffer, uassetAr.Versions));
+                uassetAr.SetBaseArchive(new FByteArchive(uassetAr.Name, buffer, uassetAr.Versions));
             }
 
             if (uassetAr.Game < GAME_UE4_0 && Summary.CompressionFlags.HasFlag(ECompressionFlags.COMPRESS_Custom)) throw new NotSupportedException("Custom Decompression not supported");
@@ -308,9 +360,14 @@ namespace CUE4Parse.UE4.Assets
         {
             uasset.Versions = (VersionContainer) uasset.Versions.Clone();
             var uassetAr = new FAssetArchive(uasset, null);
-            var Summary = new FPackageFileSummary(uassetAr);
 
-            DecryptAndDecompress(uassetAr, Summary);
+            if (uasset.Game == GAME_Mars)
+            {
+                uassetAr = new FAssetArchive(MarsDecrypt.DecryptUassetArchive(uasset), null);
+            }
+
+            var summary = new FPackageFileSummary(uassetAr);
+            DecryptAndDecompress(uassetAr, summary);
 
             uassetAr.Position = 0;
             return uassetAr.ReadBytes((int) uassetAr.Length);
@@ -343,6 +400,12 @@ namespace CUE4Parse.UE4.Assets
         private ResolvedObject? ResolveImport(FPackageIndex importIndex)
         {
             var import = ImportMap[-importIndex.Index - 1];
+            var className = import.ClassName.Text;
+
+            if (className is "Class" or "SharpClass" or "PythonClass" or "ASClass" or "ScriptStruct")
+            {
+                return new ResolvedImportObject(import, this);
+            }
             if (Provider?.Versions.Game is GAME_MarchofGiants && import.OuterIndex is null or { IsNull: true })
                 return new ResolvedImportObject(import, this);
 
@@ -390,6 +453,10 @@ namespace CUE4Parse.UE4.Assets
             }
             if (importPackage == null)
             {
+                if (import.ClassName.IsNone)
+                {
+                    return new ResolvedImportObject(import, this);
+                }
 #if DEBUG
                 Log.Error("Missing native package ({0}) for import of {1} in {2}.", outerMostImport.ObjectName, import.ObjectName, Name);
 #endif
@@ -437,7 +504,7 @@ namespace CUE4Parse.UE4.Assets
 
             public override FName Name => _export?.ObjectName ?? "None";
             public override ResolvedObject Outer => Package.ResolvePackageIndex(_export.OuterIndex) ?? new ResolvedPackageObject(Package);
-            public override ResolvedObject? Class => Package.ResolvePackageIndex(_export.ClassIndex);
+            public override ResolvedObject? Class => (!_export?.ObjectName.IsNone ?? false) && _export.ClassIndex.IsNull ? new ResolvedLoadedObject(new UScriptClass("Class")) : Package.ResolvePackageIndex(_export.ClassIndex);
             public override ResolvedObject? Super => Package.ResolvePackageIndex(_export.SuperIndex);
         }
 
@@ -570,12 +637,16 @@ namespace CUE4Parse.UE4.Assets
             {
                 Trace.Assert(_phase == LoadPhase.Create);
                 _phase = LoadPhase.Serialize;
-                _object = _package.ConstructObject(_package.ResolvePackageIndex(_export.ClassIndex), _package, (EObjectFlags) _export.ObjectFlags);
+                var classObj = (!_export?.ObjectName.IsNone ?? false) && _export.ClassIndex.IsNull
+                    ? new ResolvedLoadedObject(new UScriptClass("Class"))
+                    : _package.ResolvePackageIndex(_export.ClassIndex);
+                _object = _package.ConstructObject(classObj, _package, (EObjectFlags) _export.ObjectFlags);
                 _object.Name = _export.ObjectName.Text;
                 _object.Outer = _package.ResolvePackageIndex(_export.OuterIndex) as ResolvedExportObject;
                 _object.Outer ??= new ResolvedPackageObject(_package);
                 _object.Super = _package.ResolvePackageIndex(_export.SuperIndex) as ResolvedExportObject;
                 _object.Template = _package.ResolvePackageIndex(_export.TemplateIndex) as ResolvedExportObject;
+                _object.FlagsLegacy |= (EObjectFlagsLegacy) _export.ObjectFlagsLegacy;
                 _object.Flags |= (EObjectFlags) _export.ObjectFlags; // We give loaded objects the RF_WasLoaded flag in ConstructObject, so don't remove it again in here
             }
 

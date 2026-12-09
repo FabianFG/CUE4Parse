@@ -51,6 +51,13 @@ public class UsdWorldFormat : IWorldExportFormat
                 }
             }
 
+            if (actor.UE3Transform is { } transform)
+            {
+                var transformPrim = UsdPrim.Def("Xform", "Transform");
+                transformPrim.Add(transform.ToTransformAttributes());
+                actorPrim.Add(transformPrim);
+            }
+
             actorPrim.Add(rootPrim);
         }
 

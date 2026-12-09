@@ -1,5 +1,8 @@
 using System.Runtime.InteropServices;
 using CUE4Parse.UE4.Assets.Exports.Niagara.NiagaraShader;
+using CUE4Parse.UE4.Assets.Exports.Texture;
+using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.Core.Compression;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Core.Misc;
@@ -14,12 +17,172 @@ using Newtonsoft.Json.Converters;
 
 namespace CUE4Parse.UE4.Assets.Exports.Material;
 
-public class FMaterialResource : FMaterial;
-
-public class FMaterial
+public class FMaterialResource : FMaterial
 {
+    [JsonConverter(typeof(StringEnumConverter))]
+    public EBlendMode BlendModeOverrideValue;
+    public bool bIsBlendModeOverrided;
+    public bool bIsMaskedOverrideValue;
 
+    public override void Deserialize(FAssetArchive Ar)
+    {
+        base.Deserialize(Ar);
+
+        if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_BLEND_OVERRIDE && Ar.Ver <= EUnrealEngineObjectUE4Version.MATERIAL_BLEND_OVERRIDE)
+        {
+            BlendModeOverrideValue = (EBlendMode)Ar.Read<int>();
+            bIsBlendModeOverrided = Ar.ReadBoolean();
+            bIsMaskedOverrideValue = Ar.ReadBoolean();
+        }
+        if (Ar.Game is GAME_XMenOriginsWolverine) Ar.Position += 36;
+    }
+};
+
+public abstract class FMaterial
+{
     public FMaterialShaderMap? LoadedShaderMap;
+    public FUE3MaterialInfo? UE3MaterialInfo;
+
+    public class FUE3MaterialInfo
+    {
+        public FGuid Id;
+        public string[]? CompileErrors;
+        public Dictionary<FPackageIndex, string>? LegacyCompileErrors;
+        public Dictionary<FPackageIndex, int>? TextureDependencyLengthMap;
+        public int MaxTextureDependencyLength;
+        public int NumUserTexCoords;
+
+        public FMaterialUniformExpression[]? PixelUniformVectorExpressions;
+        public FMaterialUniformExpression[]? PixelUniformScalarExpressions;
+        public FMaterialUniformExpression[]? PixelUniform2DTextureExpressions;
+        public FMaterialUniformExpression[]? UniformCubeTextureExpressions;
+        public FMaterialUniformExpression[]? VertexUniformVectorExpressions;
+        public FMaterialUniformExpression[]? VertexUniformScalarExpressions;
+
+        public FPackageIndex?[]? UniformExpressionTextures = [];
+        public FTextureLookup?[]? TextureLookup;
+
+        public bool bUsesSceneColor;
+        public bool bUsesSceneDepth;
+        public bool bUsesDynamicParameter;
+        public bool bUsesLightmapUVs;
+        public bool bUsesMaterialVertexPositionOffset;
+        public ECoordTransformUsage UsingTransforms;
+
+        [Flags]
+        public enum ECoordTransformUsage
+        {
+            // no transforms used
+            UsedCoord_None		=0,
+            // local to world used
+            UsedCoord_World		=1<<0,
+            // local to view used
+            UsedCoord_View		=1<<1,
+            // local to local used
+            UsedCoord_Local		=1<<2
+        };
+
+
+        public FUE3MaterialInfo(FAssetArchive Ar)
+        {
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.FMATERIAL_COMPILATION_ERRORS)
+            {
+                if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_ERROR_RESAVE)
+                {
+                    CompileErrors = Ar.ReadArray(Ar.ReadFString);
+                }
+                else
+                {
+                    LegacyCompileErrors = Ar.ReadMap(() => new FPackageIndex(Ar), Ar.ReadFString);
+                }
+            }
+
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_TEXTUREDEPENDENCYLENGTH)
+            {
+                TextureDependencyLengthMap = Ar.ReadMap(() => new FPackageIndex(Ar), Ar.Read<int>);
+                MaxTextureDependencyLength = Ar.Read<int>();
+            }
+
+            Id = Ar.Read<FGuid>();
+
+            if (Ar.Ver < EUnrealEngineObjectUE4Version.REMOVED_FMATERIAL_COMPILE_OUTPUTS)
+            {
+                NumUserTexCoords = Ar.Read<int>();
+            }
+
+            if (Ar.Ver < EUnrealEngineObjectUE3Version.UNIFORM_EXPRESSIONS_IN_SHADER_CACHE)
+            {
+                PixelUniformVectorExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                PixelUniformScalarExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                PixelUniform2DTextureExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                UniformCubeTextureExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_EDITOR_VERTEX_SHADER)
+                {
+                    VertexUniformVectorExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                    VertexUniformScalarExpressions = Ar.ReadArray(() => new FMaterialUniformExpression(Ar));
+                }
+            }
+            else
+            {
+                UniformExpressionTextures = Ar.ReadArray(() => new FPackageIndex(Ar));
+            }
+
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.RENDERING_REFACTOR)
+            {
+                if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_USES_SCENECOLOR_FLAG)
+                {
+                    bUsesSceneColor = Ar.ReadBoolean();
+                }
+
+                bUsesSceneDepth = Ar.ReadBoolean();
+                if (Ar.Ver < EUnrealEngineObjectUE4Version.REMOVED_FMATERIAL_COMPILE_OUTPUTS)
+                {
+                    if (Ar.Ver >= EUnrealEngineObjectUE3Version.DYNAMICPARAMETERS_ADDED)
+                    {
+                        bUsesDynamicParameter = Ar.ReadBoolean();
+                    }
+
+                    if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATEXP_LIGHTMAPUVS_ADDED)
+                    {
+                        bUsesLightmapUVs = Ar.ReadBoolean();
+                    }
+
+                    if (Ar.Ver >= EUnrealEngineObjectUE3Version.MATERIAL_EDITOR_VERTEX_SHADER)
+                    {
+                        bUsesMaterialVertexPositionOffset = Ar.ReadBoolean();
+                    }
+                }
+
+                UsingTransforms = Ar.Read<ECoordTransformUsage>();
+            }
+
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.TEXTUREDENSITY)
+            {
+                TextureLookup = Ar.ReadArray(() => new FTextureLookup(Ar));
+            }
+
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.FALLBACK_DROPPED_COMPONENTS_TRACKING)
+            {
+                Ar.Position += sizeof(int); // DummyDroppedFallbackComponents
+            }
+        }
+    }
+
+
+    public virtual void Deserialize(FAssetArchive Ar)
+    {
+        if (Ar.Ver < EUnrealEngineObjectUE4Version.PURGED_FMATERIAL_COMPILE_OUTPUTS)
+        {
+            UE3MaterialInfo = new FUE3MaterialInfo(Ar);
+        }
+        else
+        {
+            var shaderMaps = new FByteBulkData(Ar);
+            using var shaderMapsAr = new FByteArchive("ShaderMaps", shaderMaps.Data, Ar.Versions);
+            var resourceAr = new FMaterialResourceProxyReader(shaderMapsAr);
+            DeserializeInlineShaderMap(resourceAr);
+        }
+    }
 
     public void DeserializeInlineShaderMap(FMaterialResourceProxyReader Ar)
     {

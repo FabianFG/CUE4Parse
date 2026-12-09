@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -598,6 +599,17 @@ namespace CUE4Parse.UE4.Readers
             return Encoding.Latin1.GetString(ReadSpan(length));
         }
 
+        public string ReadNullAnsiString()
+        {
+            var bytes = new List<byte>();
+            byte b;
+            while ((b = Read<byte>()) != 0)
+            {
+                bytes.Add(b);
+            }
+            return Encoding.Latin1.GetString(bytes.ToArray());
+        }
+
         public float ReadFReal() => Ver >= EUnrealEngineObjectUE5Version.LARGE_WORLD_COORDINATES ? (float)Read<double>() : Read<float>();
 
         public virtual FName ReadFName() => new(ReadFString());
@@ -618,8 +630,6 @@ namespace CUE4Parse.UE4.Readers
             // v1 header did not store CompressionFormatToDecode
             //	assume it was CompressionFormatToDecodeOldV1Files (usually Zlib)
             var compressionFormatToDecode = compressionFormatToDecodeOldV1Files;
-
-            var bHeaderWasValid = false;
             var bWasByteSwapped = false;
             var bReadCompressionFormat = false;
 
@@ -632,31 +642,28 @@ namespace CUE4Parse.UE4.Readers
             if (packageFileTag.CompressedSize == PACKAGE_FILE_TAG || packageFileTag.CompressedSize == PACKAGE_FILE_TAG_LOS)
             {
                 // v1 header, not swapped
-                bHeaderWasValid = true;
             }
             else if (packageFileTag.CompressedSize == PACKAGE_FILE_TAG_SWAPPED ||
-                     packageFileTag.CompressedSize == (long) BYTESWAP_ORDER64(PACKAGE_FILE_TAG))
+                     packageFileTag.CompressedSize == (long) BinaryPrimitives.ReverseEndianness((ulong)PACKAGE_FILE_TAG))
             {
                 // v1 header, swapped
-                bHeaderWasValid = true;
                 bWasByteSwapped = true;
             }
             else if (packageFileTag.CompressedSize == (long) ARCHIVE_V2_HEADER_TAG ||
-                     packageFileTag.CompressedSize == (long) BYTESWAP_ORDER64(ARCHIVE_V2_HEADER_TAG))
+                     packageFileTag.CompressedSize == (long) BinaryPrimitives.ReverseEndianness(ARCHIVE_V2_HEADER_TAG))
             {
                 // v2 header
-                bHeaderWasValid = true;
                 bWasByteSwapped = (packageFileTag.CompressedSize != (long) ARCHIVE_V2_HEADER_TAG);
                 bReadCompressionFormat = true;
 
                 compressionFormatToDecode = Read<byte>() switch
                 {
                     0 => ReadFString(),
-                    1 => "None",
-                    2 => "Oodle",
-                    3 => "Zlib",
-                    4 => "Gzip",
-                    5 => "LZ4",
+                    1 => nameof(CompressionMethod.None),
+                    2 => nameof(CompressionMethod.Oodle),
+                    3 => nameof(CompressionMethod.Zlib),
+                    4 => nameof(CompressionMethod.Gzip),
+                    5 => nameof(CompressionMethod.LZ4),
                     _ => throw new ParserException(this, $"Unknown CompressionFormatToDecode value: {compressionFormatToDecode}")
                 };
             }
@@ -687,9 +694,18 @@ namespace CUE4Parse.UE4.Readers
 
             if (bWasByteSwapped)
             {
-                summary.CompressedSize = (long) BYTESWAP_ORDER64((ulong) summary.CompressedSize);
-                summary.UncompressedSize = (long) BYTESWAP_ORDER64((ulong) summary.UncompressedSize);
-                packageFileTag.UncompressedSize = (long) BYTESWAP_ORDER64((ulong) packageFileTag.UncompressedSize);
+                if (Game < GAME_UE4_0)
+                {
+                    summary.CompressedSize = BinaryPrimitives.ReverseEndianness((uint) summary.CompressedSize);
+                    summary.UncompressedSize = BinaryPrimitives.ReverseEndianness((uint) summary.UncompressedSize);
+                    packageFileTag.UncompressedSize = BinaryPrimitives.ReverseEndianness((uint)packageFileTag.UncompressedSize);
+                }
+                else
+                {
+                    summary.CompressedSize = BinaryPrimitives.ReverseEndianness(summary.CompressedSize);
+                    summary.UncompressedSize = BinaryPrimitives.ReverseEndianness(summary.UncompressedSize);
+                    packageFileTag.UncompressedSize = BinaryPrimitives.ReverseEndianness(packageFileTag.UncompressedSize);
+                }
             }
 
             // Handle change in compression chunk size in backward compatible way.
@@ -713,7 +729,6 @@ namespace CUE4Parse.UE4.Readers
 
             // Allocate compression chunk infos and serialize them, keeping track of max size of compression chunks used.
             var compressionChunks = new FCompressedChunkInfo[totalChunkCount];
-            long maxCompressedSize = 0;
             long totalChunkCompressedSize = 0;
             long totalChunkUncompressedSize = 0;
             for (var chunkIndex = 0; chunkIndex < totalChunkCount; chunkIndex++)
@@ -721,10 +736,17 @@ namespace CUE4Parse.UE4.Readers
                 compressionChunks[chunkIndex] = new FCompressedChunkInfo(this);
                 if (bWasByteSwapped)
                 {
-                    compressionChunks[chunkIndex].CompressedSize = (long) BYTESWAP_ORDER64((ulong) compressionChunks[chunkIndex].CompressedSize);
-                    compressionChunks[chunkIndex].UncompressedSize = (long) BYTESWAP_ORDER64((ulong) compressionChunks[chunkIndex].UncompressedSize);
+                    if (Game < GAME_UE4_0)
+                    {
+                        compressionChunks[chunkIndex].CompressedSize = BinaryPrimitives.ReverseEndianness((uint)compressionChunks[chunkIndex].CompressedSize);
+                        compressionChunks[chunkIndex].UncompressedSize = BinaryPrimitives.ReverseEndianness((uint)compressionChunks[chunkIndex].UncompressedSize);
+                    }
+                    else
+                    {
+                        compressionChunks[chunkIndex].CompressedSize = BinaryPrimitives.ReverseEndianness(compressionChunks[chunkIndex].CompressedSize);
+                        compressionChunks[chunkIndex].UncompressedSize = BinaryPrimitives.ReverseEndianness(compressionChunks[chunkIndex].UncompressedSize);
+                    }
                 }
-                maxCompressedSize = Math.Max(compressionChunks[chunkIndex].CompressedSize, maxCompressedSize);
 
                 totalChunkCompressedSize += compressionChunks[chunkIndex].CompressedSize;
                 totalChunkUncompressedSize += compressionChunks[chunkIndex].UncompressedSize;
@@ -737,19 +759,17 @@ namespace CUE4Parse.UE4.Readers
             // Set up destination pointer and allocate memory for compressed chunk[s] (one at a time).
             Trace.Assert(!bTreatBufferAsFileReader);
             var destPos = 0;
-            var compressedBuffer = new byte[maxCompressedSize];
 
             // Iterate over all chunks, serialize them into memory and decompress them directly into the destination pointer
             for (var chunkIndex = 0; chunkIndex < totalChunkCount; chunkIndex++)
             {
                 ref var chunk = ref compressionChunks[chunkIndex];
-                // Read compressed data.
-                Read(compressedBuffer, 0, (int) chunk.CompressedSize);
+                var compressedBuffer = ReadSpan((int) chunk.CompressedSize);
 
                 // Decompress into dest pointer directly.
                 try
                 {
-                    Decompress(compressedBuffer.AsSpan(0, (int) chunk.CompressedSize), dest[destPos..(destPos + (int) chunk.UncompressedSize)], compressionFormat);
+                    Decompress(compressedBuffer, dest[destPos..(destPos + (int) chunk.UncompressedSize)], compressionFormat);
                 }
                 catch (Exception e)
                 {
@@ -759,14 +779,6 @@ namespace CUE4Parse.UE4.Readers
                 // And advance it by read amount.
                 destPos += (int) chunk.UncompressedSize;
             }
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static ulong BYTESWAP_ORDER64(ulong value)
-        {
-            value = ((value << 8) & 0xFF00FF00FF00FF00UL) | ((value >> 8) & 0x00FF00FF00FF00FFUL);
-            value = ((value << 16) & 0xFFFF0000FFFF0000UL) | ((value >> 16) & 0x0000FFFF0000FFFFUL);
-            return (value << 32) | (value >> 32);
         }
 
         public void CheckReadSize(int length)

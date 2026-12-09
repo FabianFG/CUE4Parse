@@ -23,8 +23,8 @@ public class UMaterialInterface : UUnrealMaterial
     public FPackageIndex? MobileMaskTexture;
 
     public FStructFallback? CachedExpressionData;
-    public FMaterialTextureInfo[] TextureStreamingData = Array.Empty<FMaterialTextureInfo>();
-    public List<FMaterialResource>? LoadedMaterialResources { get; private set; }
+    public FMaterialTextureInfo[] TextureStreamingData = [];
+    public List<FMaterialResource>? LoadedMaterialResources { get; protected set; }
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

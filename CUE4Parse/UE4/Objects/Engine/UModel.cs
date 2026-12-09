@@ -34,9 +34,13 @@ namespace CUE4Parse.UE4.Objects.Engine
             pVertex = Ar.Read<int>();
             iSide = Ar.Read<int>();
             ShadowTexCoord = new FVector2D(Ar);
-            if (Ar.Ver >= EUnrealEngineObjectUE3Version.BACKFACESHADOWTEXCOORD)
+            if (Ar.Game is GAME_Mars) Ar.Position += 8;
+            bool Console = Ar.Versions["UE3Platform.IOS"] || Ar.Versions["UE3Platform.Android"] || Ar.Versions["UE3Platform.Console"];
+
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.BACKFACESHADOWTEXCOORD &&
+                (Ar.Game >= GAME_UE4_0 || !Console))
             {
-                BackfaceShadowTexCoord = new FVector2D(Ar); // why do some builds have this removed in UE3
+                BackfaceShadowTexCoord = new FVector2D(Ar);
             }
         }
     }
@@ -111,6 +115,37 @@ namespace CUE4Parse.UE4.Objects.Engine
         /**4  Leaf in back and front, INDEX_NONE=not a leaf.*/
         public readonly int iLeaf0;
         public readonly int iLeaf1;
+
+        public FBspNode(FAssetArchive Ar)
+        {
+            Plane = new FPlane(Ar);
+            if (Ar.Ver < EUnrealEngineObjectUE3Version.REMOVED_ZONEMASK)
+            {
+                Ar.Read<FZoneSet>(); // zonemask
+            }
+
+            iVertPool = Ar.Read<int>();
+            iSurf = Ar.Read<int>();
+            iVertexIndex = Ar.Read<int>();
+            ComponentIndex = Ar.Read<ushort>();
+            ComponentNodeIndex = Ar.Read<ushort>();
+
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.ADDED_COMPONENT_ELEMENT_INDEX)
+            {
+                ComponentElementIndex = Ar.Read<int>();
+            }
+
+            iBack = Ar.Read<int>();
+            iFront = Ar.Read<int>();
+            iPlane = Ar.Read<int>();
+            iCollisionBound = Ar.Read<int>();
+            iZone0 = Ar.Read<byte>();
+            iZone1 = Ar.Read<byte>();
+            NumVertices = Ar.Read<byte>();
+            NodeFlags = Ar.Read<EBspNodeFlags>();
+            iLeaf0 = Ar.Read<int>();
+            iLeaf1 = Ar.Read<int>();
+        }
     }
 
     public readonly struct FZoneSet : IUStruct
@@ -229,6 +264,16 @@ namespace CUE4Parse.UE4.Objects.Engine
         public FVector2D TexCoord;
         public FVector2D ShadowTexCoord;
 
+        public FDeprecatedModelVertex(FArchive Ar)
+        {
+            Position = Ar.Read<FVector>();
+            TangentX = Ar.Read<FDeprecatedSerializedPackedNormal>();
+            TangentZ = Ar.Read<FDeprecatedSerializedPackedNormal>();
+            TexCoord = Ar.Read<FVector2D>();
+            ShadowTexCoord = Ar.Read<FVector2D>();
+            if (Ar.Game is GAME_Mars) Ar.Position += 8;
+        }
+
         public static implicit operator FModelVertex(FDeprecatedModelVertex v) => new()
         {
             Position = v.Position,
@@ -248,7 +293,7 @@ namespace CUE4Parse.UE4.Objects.Engine
         {
             if (FRenderingObjectVersion.Get(Ar) < FRenderingObjectVersion.Type.IncreaseNormalPrecision)
             {
-                var deprecatedVertices = Ar.ReadBulkArray<FDeprecatedModelVertex>();
+                var deprecatedVertices = Ar.ReadBulkArray(() => new FDeprecatedModelVertex(Ar));
                 Vertices = new FModelVertex[deprecatedVertices.Length];
                 for (int i = 0; i < Vertices.Length; i++)
                 {
@@ -286,35 +331,51 @@ namespace CUE4Parse.UE4.Objects.Engine
             const int StripVertexBufferFlag = 1;
             var stripData = new FStripDataFlags(Ar);
 
+            if (Ar.Ver < EUnrealEngineObjectUE3Version.Release61)
+            {
+                new FPackageIndex(Ar); // Vectors
+                new FPackageIndex(Ar); // Points
+                new FPackageIndex(Ar); // Nodes
+                new FPackageIndex(Ar); // Surfs
+                new FPackageIndex(Ar); // Verts
+                new FPackageIndex(Ar); // Polys
+                return;
+            }
+
             Bounds = new FBoxSphereBounds(Ar);
+
+            if (Ar.Ver < EUnrealEngineObjectUE3Version.DeprecatedPointer)
+            {
+                new FPackageIndex(Ar); // BodySetup
+            }
 
             Vectors = Ar.ReadBulkArray<FVector>();
             Points = Ar.ReadBulkArray<FVector>();
-            Nodes = Ar.ReadBulkArray<FBspNode>();
+            Nodes = Ar.ReadBulkArray(() => new FBspNode(Ar));
 
             if (Ar.Ver < EUnrealEngineObjectUE4Version.BSP_UNDO_FIX)
             {
-                var surfsOwner = new FPackageIndex(Ar);
-                Surfs = Ar.ReadArray(() => new FBspSurf(Ar));
+                Ar.Position += sizeof(int); // surfsOwner - PackageIndex
             }
-            else
-            {
-                Surfs = Ar.ReadArray(() => new FBspSurf(Ar));
-            }
-            Verts = Ar.ReadBulkArray<FVert>();
+            Surfs = Ar.ReadArray(() => new FBspSurf(Ar));
+            Verts = Ar.ReadBulkArray(() => new FVert(Ar));
 
             NumSharedSides = Ar.Read<int>();
             if (Ar.Ver < EUnrealEngineObjectUE4Version.REMOVE_ZONES_FROM_MODEL)
             {
-                var dummyZones = Ar.ReadArray<FZoneProperties>();
+                var dummyZones = Ar.ReadArray(() => new FZoneProperties(Ar));
             }
 
             var bHasEditorOnlyData = !Ar.IsFilterEditorOnly || Ar.Ver < EUnrealEngineObjectUE4Version.REMOVE_UNUSED_UPOLYS_FROM_UMODEL;
             if (bHasEditorOnlyData)
             {
                 var dummyPolys = new FPackageIndex(Ar);
-                Ar.SkipBulkArrayData(); // DummyLeafHulls
-                Ar.SkipBulkArrayData(); // DummyLeaves
+                if (Ar.Ver < EUnrealEngineObjectUE3Version.DeprecatedPointer)
+                {
+                    Ar.ReadArray((() => new FBoxSphereBounds(Ar))); // Bounds
+                }
+                Ar.ReadBulkArray<int>(); // DummyLeafHulls
+                Ar.ReadBulkArray<int>(); // DummyLeaves
             }
 
             RootOutside = Ar.ReadBoolean();
@@ -325,11 +386,19 @@ namespace CUE4Parse.UE4.Objects.Engine
                 Ar.ReadBulkArray<int>(); // PortalNodes
             }
 
-            NumUniqueVertices = Ar.Read<uint>();
-
-            if (!stripData.IsEditorDataStripped() || !stripData.IsClassDataStripped(StripVertexBufferFlag))
+            if (Ar.Ver < EUnrealEngineObjectUE3Version.REMOVED_SHADOW_VOLUMES)
             {
-                VertexBuffer = new FModelVertexBuffer(Ar);
+                Ar.SkipBulkArrayData(16); // Edges
+            }
+
+            if (Ar.Ver > EUnrealEngineObjectUE3Version.USE_UMA_RESOURCE_ARRAY_MESH_DATA)
+            {
+                NumUniqueVertices = Ar.Read<uint>();
+
+                if (!stripData.IsEditorDataStripped() || !stripData.IsClassDataStripped(StripVertexBufferFlag))
+                {
+                    VertexBuffer = new FModelVertexBuffer(Ar);
+                }
             }
 
             if (Ar.Ver >= EUnrealEngineObjectUE3Version.INTEGRATED_LIGHTMASS)
