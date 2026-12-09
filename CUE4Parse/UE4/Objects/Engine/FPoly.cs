@@ -90,13 +90,16 @@ public class FPoly
             LightmassSettings = new FLightmassPrimitiveSettings(Ar);
         }
 
-        if (Ar.Ver >= EUnrealEngineObjectUE3Version.ADD_FPOLY_PBRULESET_POINTER)
-        {
-            new FPackageIndex(Ar); // Ruleset
-        }
-        else if (Ar.Ver >= EUnrealEngineObjectUE3Version.FPOLY_RULESET_VARIATIONNAME)
+        if (Ar.Ver >= EUnrealEngineObjectUE3Version.FPOLY_RULESET_VARIATIONNAME)
         {
             RulesetVariation = Ar.ReadFName();
+        }
+        else
+        {
+            if (Ar.Ver >= EUnrealEngineObjectUE3Version.ADD_FPOLY_PBRULESET_POINTER)
+            {
+                _ = new FPackageIndex(Ar); // Ruleset
+            }
         }
     }
 }
