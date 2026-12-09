@@ -87,6 +87,8 @@ public static class PUBGMobileSM4
         [46] = "d27f14b0749eb8cc2eff",
         [47] = "88317eb67e4a875f319e",
         [48] = "dd117e9b724625f1205a",
+        [49] = "85f00026f777565736cd",
+        [50] = "b4152499e374d740b4d8",
         [54] = "5a9b2fe21235ba44ff89"
     };
 
