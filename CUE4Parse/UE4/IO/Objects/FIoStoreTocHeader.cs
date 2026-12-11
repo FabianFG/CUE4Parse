@@ -72,6 +72,7 @@ public class FIoStoreTocHeader
     private readonly ulong[] _reserved9;
 
     internal ulong[] CustomGameData;
+    internal readonly bool IsMisaOnlineNewLayout;
 
     public const uint EncryptedTocSectionIVCount = 2;
     public const uint RuntimeBlockIVIdx = 0;
@@ -90,6 +91,54 @@ public class FIoStoreTocHeader
         Version = Ar.Read<EIoStoreTocVersion>();
         _reserved0 = Ar.Read<byte>();
         _reserved1 = Ar.Read<ushort>();
+        if (Ar.Game is GAME_MisaOnline)
+        {
+            TocHeaderSize = Ar.Read<uint>();
+            TocEntryCount = Ar.Read<uint>();
+            var firstField = Ar.Read<uint>();
+            if (firstField < 4096) // 0.5.22695 starts with PartitionCount; older clients start with a compression block size.
+            {
+                IsMisaOnlineNewLayout = true;
+                PartitionCount = firstField;
+                TocChunksWithoutPerfectHashCount = Ar.Read<uint>();
+                TocCompressedBlockEntrySize = Ar.Read<uint>();
+                CompressionBlockSize = Ar.Read<uint>();
+                TocChunkPerfectHashSeedsCount = Ar.Read<uint>();
+                DirectoryIndexSize = Ar.Read<uint>();
+                Ar.Position += sizeof(uint); // reserved
+                ContainerId = Ar.Read<FIoContainerId>();
+                EncryptionKeyGuid = Ar.Read<FGuid>();
+                ContainerFlags = Ar.Read<EIoContainerFlags>();
+                EncryptionMethod = Ar.Read<EIoEncryptionMethod>();
+                _reserved4 = Ar.Read<ushort>();
+                TocCompressedBlockEntryCount = Ar.Read<uint>();
+                PartitionSize = Ar.Read<ulong>();
+                CompressionMethodNameCount = Ar.Read<uint>();
+                CompressionMethodNameLength = Ar.Read<uint>();
+            }
+            else
+            {
+                CompressionBlockSize = firstField;
+                PartitionCount = Ar.Read<uint>();
+                TocChunkPerfectHashSeedsCount = Ar.Read<uint>();
+                TocCompressedBlockEntryCount = Ar.Read<uint>();
+                DirectoryIndexSize = Ar.Read<uint>();
+                CompressionMethodNameLength = Ar.Read<uint>();
+                TocChunksWithoutPerfectHashCount = Ar.Read<uint>();
+                PartitionSize = Ar.Read<ulong>();
+                EncryptionKeyGuid = Ar.Read<FGuid>();
+                ContainerFlags = Ar.Read<EIoContainerFlags>();
+                EncryptionMethod = Ar.Read<EIoEncryptionMethod>();
+                _reserved4 = Ar.Read<ushort>();
+                TocCompressedBlockEntrySize = Ar.Read<uint>();
+                ContainerId = Ar.Read<FIoContainerId>();
+                CompressionMethodNameCount = Ar.Read<uint>();
+                Ar.Position += sizeof(uint); // reserved
+            }
+            CustomGameData = Ar.ReadArray<ulong>(5);
+            Ar.Position = Ar.Position.Align(4);
+            return;
+        }
         if (Ar.Game is GAME_ArcheAgeChronicles) Ar.Position += 8;
         TocHeaderSize = Ar.Read<uint>();
         TocEntryCount = Ar.Read<uint>();

@@ -1,6 +1,7 @@
 using System.Text;
 using CUE4Parse.Compression;
 using CUE4Parse.Encryption.Aes;
+using CUE4Parse.GameTypes.MisaOnline.Encryption.Aes;
 using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Readers;
@@ -73,6 +74,11 @@ public class FIoStoreTocResource
         // Header
         Header = new FIoStoreTocHeader(archive);
 
+        if (archive.Game is GAME_MisaOnline && Header.IsMisaOnlineNewLayout &&
+            Header.ContainerFlags.HasFlag(EIoContainerFlags.Encrypted) &&
+            !MisaOnlineArchiveCipher.TryDecryptInPlace(streamBuffer))
+            throw new ParserException(Ar, "Unsupported Misa Online TOC seed or ciphertext");
+
         if (Header.Version < EIoStoreTocVersion.PartitionSize)
         {
             Header.PartitionCount = 1;
@@ -100,7 +106,18 @@ public class FIoStoreTocResource
         }
 
         // Chunk offsets
-        ChunkOffsetLengths = archive.ReadArray<FIoOffsetAndLength>((int) Header.TocEntryCount);
+        if (archive.Game is GAME_MisaOnline)
+        {
+            ChunkOffsetLengths = new FIoOffsetAndLength[Header.TocEntryCount];
+            for (var i = 0; i < ChunkOffsetLengths.Length; i++)
+                ChunkOffsetLengths[i] = Header.IsMisaOnlineNewLayout
+                    ? FIoOffsetAndLength.FromMisaOnlineNew(archive.ReadSpan(10))
+                    : FIoOffsetAndLength.FromMisaOnline(archive.ReadSpan(10));
+        }
+        else
+        {
+            ChunkOffsetLengths = archive.ReadArray<FIoOffsetAndLength>((int) Header.TocEntryCount);
+        }
 
         if (Ar.Game == GAME_NeedForSpeedMobile && !Ar.Name.EndsWith("global.utoc"))
         {
@@ -134,7 +151,17 @@ public class FIoStoreTocResource
 
         // Compression blocks
         var isFragPunk = archive.Game == GAME_FragPunk;
-        if (!isFragPunk)
+        if (archive.Game is GAME_MisaOnline)
+        {
+            CompressionBlocks = new FIoStoreTocCompressedBlockEntry[Header.TocCompressedBlockEntryCount];
+            for (var i = 0; i < CompressionBlocks.Length; i++)
+            {
+                CompressionBlocks[i] = Header.IsMisaOnlineNewLayout
+                    ? FIoStoreTocCompressedBlockEntry.FromMisaOnlineNew(archive)
+                    : new FIoStoreTocCompressedBlockEntry(archive);
+            }
+        }
+        else if (!isFragPunk)
         {
             CompressionBlocks = archive.ReadArray<FIoStoreTocCompressedBlockEntry>(
                 (int) Header.TocCompressedBlockEntryCount);
@@ -163,7 +190,12 @@ public class FIoStoreTocResource
 
         // Compression methods
         var nameLength = (int) Header.CompressionMethodNameLength;
-        var methodCount = (int) Header.CompressionMethodNameCount;
+        // New Misa TOCs omit this table when the container is not compressed,
+        // although the header still advertises one method name.
+        var methodCount = Header.IsMisaOnlineNewLayout &&
+                          !Header.ContainerFlags.HasFlag(EIoContainerFlags.Compressed)
+            ? 0
+            : (int) Header.CompressionMethodNameCount;
         var bufferSize = checked(nameLength * methodCount);
 
         var buffer = archive.ReadSpan(bufferSize);
