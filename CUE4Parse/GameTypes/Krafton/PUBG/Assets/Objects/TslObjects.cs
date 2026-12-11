@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using CUE4Parse.UE4;
 using CUE4Parse.UE4.Assets.Readers;
 
-namespace CUE4Parse.GameTypes.PUBG.Assets.Objects;
+namespace CUE4Parse.GameTypes.Krafton.PUBG.Assets.Objects;
 
 public class FTslSomeSKStruct : IUStruct
 {

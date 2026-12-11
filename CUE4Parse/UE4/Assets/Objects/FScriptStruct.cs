@@ -14,7 +14,7 @@ using CUE4Parse.GameTypes.NetEase.MAR.Objects;
 using CUE4Parse.GameTypes.NMZ.Assets;
 using CUE4Parse.GameTypes.OtherGames.Objects;
 using CUE4Parse.GameTypes.OuterWorlds2.Objects;
-using CUE4Parse.GameTypes.PUBG.Assets.Objects;
+using CUE4Parse.GameTypes.Krafton.PUBG.Assets.Objects;
 using CUE4Parse.GameTypes.Tencent.RocoKingdomWorld.Assets.Objects;
 using CUE4Parse.GameTypes.SG2.Objects;
 using CUE4Parse.GameTypes.SMG.UE4.Assets.Objects;

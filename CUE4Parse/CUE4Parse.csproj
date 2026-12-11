@@ -35,6 +35,8 @@
     <EmbeddedResource Include="Resources\ACE7Key.bin" />
     <None Remove="Resources\PUBGNameHashMap.json" />
     <EmbeddedResource Include="Resources\PUBGNameHashMap.json" />
+    <None Remove="Resources\PUBGNewStateNameHashMap.json" />
+    <EmbeddedResource Include="Resources\PUBGNewStateNameHashMap.json" />
     <None Remove="Resources\BL4SoundTagsMap.json" />
     <EmbeddedResource Include="Resources\BL4SoundTagsMap.json" />
     <None Remove="Resources\ProSpiDecryptor.dll" />

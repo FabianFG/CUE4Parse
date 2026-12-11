@@ -208,7 +208,7 @@ namespace CUE4Parse.UE4.Assets
                     ExportsLazy[i] = new Lazy<UObject>(() =>
                     {
                         // Create
-                        var obj = ConstructObject(ResolvePackageIndex(export.ClassIndex), this, (EObjectFlags) export.ObjectFlags);
+                        var obj = ConstructObject(ResolvePackageIndex(export.ClassIndex), this, (EObjectFlags) export.ObjectFlags, uexpAr.Game);
                         obj.Name = export.ObjectName.Text;
                         obj.Outer = ResolvePackageIndex(export.OuterIndex) as ResolvedExportObject;
                         obj.Outer ??= new ResolvedPackageObject(this);
@@ -570,7 +570,7 @@ namespace CUE4Parse.UE4.Assets
             {
                 Trace.Assert(_phase == LoadPhase.Create);
                 _phase = LoadPhase.Serialize;
-                _object = _package.ConstructObject(_package.ResolvePackageIndex(_export.ClassIndex), _package, (EObjectFlags) _export.ObjectFlags);
+                _object = _package.ConstructObject(_package.ResolvePackageIndex(_export.ClassIndex), _package, (EObjectFlags) _export.ObjectFlags, _archive.Game);
                 _object.Name = _export.ObjectName.Text;
                 _object.Outer = _package.ResolvePackageIndex(_export.OuterIndex) as ResolvedExportObject;
                 _object.Outer ??= new ResolvedPackageObject(_package);

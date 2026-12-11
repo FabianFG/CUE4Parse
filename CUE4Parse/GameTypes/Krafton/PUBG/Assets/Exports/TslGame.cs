@@ -2,7 +2,7 @@ using CUE4Parse.UE4.Assets.Exports.Component;
 using CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
 using CUE4Parse.UE4.Assets.Exports.Engine;
 
-namespace CUE4Parse.GameTypes.PUBG.Assets.Exports;
+namespace CUE4Parse.GameTypes.Krafton.PUBG.Assets.Exports;
 
 public class UTslEmoteDB : UDataTable;
 public class ULoadingScreenDataTable : UDataTable;

@@ -13,7 +13,7 @@ using CUE4Parse.GameTypes.NetEase.RacingMaster.Lua;
 using CUE4Parse.GameTypes.Netmarble.NiNoKuni.UE4.Encryption;
 using CUE4Parse.GameTypes.NFS.Mobile.Lua;
 using CUE4Parse.GameTypes.NTE.Encryption;
-using CUE4Parse.GameTypes.PUBG.UE4.Lua;
+using CUE4Parse.GameTypes.Krafton.PUBG.UE4.Lua;
 using CUE4Parse.GameTypes.Rennsport.Encryption.Aes;
 using CUE4Parse.GameTypes.Snowbreak.Encryption.Lua;
 using CUE4Parse.GameTypes.Strinova.Lua;

@@ -1,4 +1,4 @@
-﻿using CUE4Parse.UE4.Assets.Exports.Component;
+using CUE4Parse.UE4.Assets.Exports.Component;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Objects.UObject;
@@ -18,7 +18,7 @@ public class USCS_Node : UObject
         base.Deserialize(Ar, validPos);
 
         InternalVariableName = GetOrDefault<FName>(nameof(InternalVariableName));
-        VariableGuid = GetOrDefault<FGuid>(nameof(VariableGuid));
+        VariableGuid = GetOrDefault(nameof(VariableGuid), VariableGuid);
         ComponentTemplate = GetOrDefault<FPackageIndex?>(nameof(ComponentTemplate));
         ChildNodes = GetOrDefault(nameof(ChildNodes), ChildNodes);
     }
@@ -48,20 +48,9 @@ public class USCS_Node : UObject
         return null;
     }
 
-    public USceneComponent? GetComponentTemplate()
-    {
-        return GetComponentTemplateAsResolvedObject()?.Load<USceneComponent>();
-    }
-
-    public ResolvedObject? GetComponentTemplateAsResolvedObject()
-    {
-        return GetComponentTemplateAsIndex().ResolvedObject;
-    }
-
-    public FPackageIndex GetComponentTemplateAsIndex()
-    {
-        return GetOrDefault("ComponentTemplate", new FPackageIndex());
-    }
+    public USceneComponent? GetComponentTemplate() => GetComponentTemplateAsResolvedObject()?.Load<USceneComponent>();
+    public ResolvedObject? GetComponentTemplateAsResolvedObject() => GetComponentTemplateAsIndex().ResolvedObject;
+    public FPackageIndex GetComponentTemplateAsIndex() => GetOrDefault("ComponentTemplate", ComponentTemplate ?? new FPackageIndex());
 }
 
 public class USimpleConstructionScript : UObject
@@ -81,10 +70,7 @@ public class USimpleConstructionScript : UObject
         AllNodes = GetOrDefault(nameof(AllNodes), AllNodes);
     }
 
-    public USCS_Node[] GetRootNodes()
-    {
-        return GetOrDefault<USCS_Node[]>("RootNodes", []);
-    }
+    public USCS_Node[] GetRootNodes() => GetOrDefault<USCS_Node[]>("RootNodes", []);
 
     public USCS_Node[] GetAllNodesRecursive()
     {
@@ -102,7 +88,7 @@ public class USimpleConstructionScript : UObject
             AddChildren(node);
         }
 
-        return res.ToArray();
+        return [.. res];
     }
 
     public USCS_Node? FindNode(string nodeName)

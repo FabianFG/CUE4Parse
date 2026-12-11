@@ -63,6 +63,9 @@ public class UMaterial : UMaterialInterface
                 var saved = Ar.Position;
                 try
                 {
+                    if (Ar.Game is GAME_PUBGNewState)
+                        Ar.Position += 4;
+
                     DeserializeInlineShaderMaps(Ar, validPos);
                     if (!Ar.IsFilterEditorOnly)
                     {

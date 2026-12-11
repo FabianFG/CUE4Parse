@@ -71,10 +71,10 @@ public class UClass : UStruct
         if (Ar.Game == GAME_Borderlands4) _ = Ar.ReadMap(Ar.Read<ulong>, Ar.Read<int>);
     }
 
-    public Assets.Exports.UObject? ConstructObject(EObjectFlags flags)
+    public Assets.Exports.UObject? ConstructObject(EObjectFlags flags, EGame? game)
     {
         var type = ObjectTypeRegistry.Get(Name);
-        if (type is null && this is UBlueprintGeneratedClass && flags.HasFlag(EObjectFlags.RF_ClassDefaultObject))
+        if (type is null && this is UBlueprintGeneratedClass && flags.HasFlag(EObjectFlags.RF_ClassDefaultObject) && !(game is GAME_PUBGNewState && this is UWidgetBlueprintGeneratedClass))
         {
             type = typeof(Assets.Exports.UObject);
         }

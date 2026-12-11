@@ -36,7 +36,7 @@ public class USkeleton : UObject
                 BoneTree[i] = boneTree[i].GetOrDefault<EBoneTranslationRetargetingMode>("TranslationRetargetingMode");
             }
         }
-        VirtualBoneGuid = GetOrDefault<FGuid>(nameof(VirtualBoneGuid));
+        VirtualBoneGuid = GetOrDefault(nameof(VirtualBoneGuid), VirtualBoneGuid);
         Sockets = GetOrDefault(nameof(Sockets), Sockets);
         VirtualBones = GetOrDefault(nameof(VirtualBones), VirtualBones);
 

@@ -249,6 +249,10 @@ public class UStaticMesh : UObject
                     case GAME_ValorantSource:
                         Ar.SkipMultipleBulkArrayData(2);
                         break;
+                    case GAME_PUBGNewState:
+                        Ar.SkipMultipleBulkArrayData(2);
+                        Ar.Position += 4;
+                        break;
                     default:
                         Ar.SkipFixedArray(12); // Vertices
                         Ar.SkipFixedArray(2); // Indices

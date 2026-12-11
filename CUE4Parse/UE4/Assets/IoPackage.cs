@@ -530,7 +530,7 @@ public sealed class IoPackage : AbstractUePackage
             ExportsLazy[realm.ExportBaseIndex + (int) entry.LocalExportIndex] = new Lazy<UObject>(() =>
             {
                 // Create
-                var obj = ConstructObject(ResolveObjectIndex(realm, export.ClassIndex), this, export.ObjectFlags);
+                var obj = ConstructObject(ResolveObjectIndex(realm, export.ClassIndex), this, export.ObjectFlags, uassetAr.Game);
                 obj.Name = CreateFNameFromMappedName(export.ObjectName, realm).Text;
                 obj.Outer = ResolveObjectIndex(realm, export.OuterIndex) as ResolvedExportObject;
                 obj.Outer ??= new ResolvedPackageObject(this);

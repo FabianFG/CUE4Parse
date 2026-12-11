@@ -7,6 +7,7 @@ using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.UObject;
+using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
 
 namespace CUE4Parse.UE4.Assets;
@@ -47,6 +48,9 @@ public abstract class AbstractUePackage : UObject, IPackage
     /// TODO: make this protected and use <see cref="LoadableObjectExtensions.IsA{T}"/> to type check instead
     /// </summary>
     public UObject ConstructObject(ResolvedObject? struc, IPackage? owner = null, EObjectFlags flags = EObjectFlags.RF_NoFlags)
+        => ConstructObject(struc, owner, flags, owner?.Provider?.Versions.Game ?? Provider?.Versions.Game);
+
+    protected UObject ConstructObject(ResolvedObject? struc, IPackage? owner, EObjectFlags flags, EGame? game)
     {
         UObject? obj = null;
         var mappings = owner?.Mappings;
@@ -57,7 +61,7 @@ public abstract class AbstractUePackage : UObject, IPackage
             if (current is UClass scriptClass)
             {
                 // We know this is a class defined in code at this point
-                obj = scriptClass.ConstructObject(flags);
+                obj = scriptClass.ConstructObject(flags, game);
                 if (obj != null)
                     break;
             }

@@ -588,7 +588,7 @@ public class FStaticLODModel
         if (Ar.Game is GAME_GearsofWarEDay && Ar.Peek<int>() == 0) bHasVertexColors = false;
         if (Ar.Game is GAME_GangstarMirageCity) AdditionalBuffer = positionVertexBuffer;
 
-        if (bHasVertexColors)
+        if (bHasVertexColors && Ar.Game is not GAME_PUBGNewState)
         {
             var newColorVertexBuffer = new FColorVertexBuffer(Ar);
             ColorVertexBuffer = new FSkeletalMeshVertexColorBuffer(newColorVertexBuffer.Data);
@@ -603,6 +603,9 @@ public class FStaticLODModel
 
         if (HasClothData())
             ClothVertexBuffer = new FSkeletalMeshVertexClothBuffer(Ar);
+
+        if (bHasVertexColors && Ar.Game is GAME_PUBGNewState)
+            ColorVertexBuffer = new FSkeletalMeshVertexColorBuffer(new FColorVertexBuffer(Ar).Data);
 
         if (Ar.Game is GAME_InfinityNikki && Sections.Any(x => x.CustomData.HasValue && x.CustomData.Value > 0))
         {

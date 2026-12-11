@@ -18,6 +18,7 @@ public class FStringTable
         KeysToEntries = Ar.ReadMap(Ar.ReadFString, () =>
         {
             if (Ar.Game is GAME_CodeVein2) return CodeVein2StringEncryption.CodeVein2EncryptedFString(Ar, ECV2DecryptionMode.StringTable);
+            if (Ar.Game is GAME_PUBGNewState) Ar.SkipFString();
             var value = Ar.ReadFString();
             if (Ar.Game is GAME_MarvelRivals or GAME_TheBloodofDawnwalker or GAME_MarchofGiants) Ar.SkipFString();
             if (Ar.Game is GAME_LostRecordsBloomAndRage)

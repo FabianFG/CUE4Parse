@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text;
+using CUE4Parse.GameTypes.Krafton.PUBGNewState.Assets;
 using CUE4Parse.MappingsProvider;
 using CUE4Parse.UE4.Assets.Exports.Component;
 using CUE4Parse.UE4.Assets.Objects;
@@ -212,10 +213,12 @@ public class UObject : AbstractPropertyHolder
             DeserializePropertiesTagged(Properties = [], Ar, false);
         }
 
+        if (Ar.Game is GAME_PUBGNewState)
+            PUBGNewStateUObject.Serialize(this, Ar);
+
         if (Ar.Game >= GAME_UE4_0 && !Flags.HasFlag(EObjectFlags.RF_ClassDefaultObject))
         {
             var hasGuid = Ar.ReadBoolean();
-
             if (hasGuid)
             {
                 if (Ar.Position + 16 > validPos)

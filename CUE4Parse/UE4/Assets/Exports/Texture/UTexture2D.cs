@@ -11,7 +11,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Texture;
 public class UTexture2D : UTexture
 {
 
-    public FIntPoint ImportedSize { get; private set; }
+    public FIntPoint ImportedSize { get; internal set; }
     public TextureAddress AddressX { get; private set; }
     public TextureAddress AddressY { get; private set; }
     public bool bForcePVRTC4 { get; private set; }
@@ -24,7 +24,7 @@ public class UTexture2D : UTexture
     {
         if (Ar.Game == GAME_WorldofJadeDynasty) Ar.Position += 12;
         base.Deserialize(Ar, validPos);
-        ImportedSize = GetOrDefault<FIntPoint>(nameof(ImportedSize));
+        ImportedSize = GetOrDefault(nameof(ImportedSize), ImportedSize);
         AddressX = GetOrDefault<TextureAddress>(nameof(AddressX));
         AddressY = GetOrDefault<TextureAddress>(nameof(AddressY));
         bForcePVRTC4 = GetOrDefault<bool>(nameof(bForcePVRTC4));

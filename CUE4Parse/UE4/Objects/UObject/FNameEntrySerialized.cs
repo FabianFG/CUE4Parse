@@ -1,18 +1,15 @@
-using System.Reflection;
-using System.Resources;
 using System.Runtime.InteropServices;
 using System.Text;
+using CUE4Parse.GameTypes.Krafton;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
-using Newtonsoft.Json;
 
 namespace CUE4Parse.UE4.Objects.UObject
 {
     public readonly struct FNameEntrySerialized
     {
         public readonly string? Name;
-        private static Dictionary<string, string>? _pubgNameMap;
 
 #if NAME_HASHES
         public readonly ushort NonCasePreservingHash;
@@ -32,17 +29,14 @@ namespace CUE4Parse.UE4.Objects.UObject
                 // todo: add ReadAnsi
             }
 
-            if (Ar.Game == GAME_PlayerUnknownsBattlegrounds)
+            if (Name is not null)
             {
-                if (_pubgNameMap == null)
+                Name = Ar.Game switch
                 {
-                    using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("CUE4Parse.Resources.PUBGNameHashMap.json")
-                        ?? throw new MissingManifestResourceException("Couldn't find PUBGNameHashMap.json in Embedded Resources");
-                    using StreamReader reader = new(stream);
-                    _pubgNameMap = JsonConvert.DeserializeObject<Dictionary<string, string>>(reader.ReadToEnd()) ?? [];
-                }
-
-                if (Name != null && _pubgNameMap.TryGetValue(Name, out var name)) Name = name;
+                    GAME_PlayerUnknownsBattlegrounds => PUBGNames.Restore(Name),
+                    GAME_PUBGNewState => PUBGNewStateNames.Restore(Name),
+                    _ => Name
+                };
             }
 
             if (Ar.Game < GAME_UE4_0)
