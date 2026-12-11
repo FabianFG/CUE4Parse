@@ -41,8 +41,11 @@ internal sealed class GltfMaterialFormat(ExportOptions options, IExportSession s
 
         material.WithMetallicRoughness(source.GetMetallic(orm != null), source.Roughness);
 
+        // An emissive colour only means something with an emissive texture to mask it: on its own,
+        // as a glTF factor, it lights the whole surface (Fortnite keeps such colours on masked or
+        // switched-off effects).
         var hasEmission = AttachTexture(material, KnownChannel.Emissive, source.EmissiveTexture);
-        if (hasEmission != null || source.Emissive != Vector3.Zero)
+        if (hasEmission != null)
         {
             var emission = source.Emissive;
             var strength = Math.Max(1, Math.Max(emission.X, Math.Max(emission.Y, emission.Z)));
