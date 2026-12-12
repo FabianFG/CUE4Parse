@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using CUE4Parse_Conversion.Dto;
 using CUE4Parse_Conversion.Options;
 using CUE4Parse_Conversion.Writers.UEFormat.Structs;
@@ -7,7 +5,6 @@ using CUE4Parse_Conversion.Writers.UEFormat.Structs.Collision;
 using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Objects.Core.Math;
-using CUE4Parse.UE4.Objects.Meshes;
 using CUE4Parse.UE4.Objects.PhysicsEngine;
 using CUE4Parse.UE4.Objects.UObject;
 
@@ -42,7 +39,7 @@ public sealed class UEModel : UEFormatExport
             WriteLods(root, lods, (attrs, lod) =>
             {
                 WriteCommonMesh(attrs, lod);
-                WriteSkinning(attrs, lod, mesh.MorphTargets ?? []);
+                WriteSkinning(attrs, lod, mesh.MorphTargets);
             });
 
             WriteSkeleton(root, mesh);
@@ -131,9 +128,12 @@ public sealed class UEModel : UEFormatExport
 
         attrs.AddAttribute("NORMALS", attr => attr.WriteArray(lod.Vertices, (writer, vertex) =>
         {
-            writer.Write(vertex.Normal.W);
+            var tangentSign = vertex.Tangent.W;
+            writer.Write(lod.IsNanite && tangentSign != 0f ? tangentSign : vertex.Normal.W);
             var normal = (FVector) vertex.Normal;
-            normal /= MathF.Sqrt(normal | normal);
+            var lengthSquared = normal | normal;
+            if (lengthSquared > UnrealMath.SmallNumber)
+                normal /= MathF.Sqrt(lengthSquared);
             normal.Serialize(writer);
         }));
 
@@ -146,16 +146,16 @@ public sealed class UEModel : UEFormatExport
 
         attrs.AddAttribute("TEXCOORDS", attr =>
         {
-            var mainUvs = lod.Vertices.Select(v => v.Uv).ToArray();
+            attr.Write(1 + lod.ExtraUvs.Length);
 
-            var uvSets = new List<(string Name, FMeshUVFloat[] Uvs)>(1 + lod.ExtraUvs.Length) { ("UV0", mainUvs) };
-            uvSets.AddRange(lod.ExtraUvs.Select((t, i) => ($"UV{i + 1}", t)));
+            attr.WriteFString("UV0");
+            attr.WriteArray(lod.Vertices, (writer, vertex) => vertex.Uv.Serialize(writer));
 
-            attr.WriteArray(uvSets, (writer, uvSet) =>
+            for (var i = 0; i < lod.ExtraUvs.Length; i++)
             {
-                writer.WriteFString(uvSet.Name);
-                writer.WriteArray(uvSet.Uvs, (writer, uv) => uv.Serialize(writer));
-            });
+                attr.WriteFString($"UV{i + 1}");
+                attr.WriteArray(lod.ExtraUvs[i], (writer, uv) => uv.Serialize(writer));
+            }
         });
 
         attrs.AddAttribute("INDICES", attr =>
@@ -193,20 +193,27 @@ public sealed class UEModel : UEFormatExport
 
     private static void WriteSkinning(FDataAttributeSet attrs, MeshLodDto<SkinnedMeshVertex> lod, FPackageIndex[]? morphTargets)
     {
-        var weights = new List<(ushort Bone, int VertexIndex, float Weight)>();
-        for (var vertexIndex = 0; vertexIndex < lod.Vertices.Length; vertexIndex++)
+        var weightCount = 0;
+        foreach (var vertex in lod.Vertices)
         {
-            weights.AddRange(lod.Vertices[vertexIndex].Influences.Select(influence => (influence.Bone, vertexIndex, influence.Weight)));
+            weightCount += vertex.Influences.Length;
         }
 
-        if (weights.Count > 0)
+        if (weightCount > 0)
         {
-            attrs.AddAttribute("WEIGHTS", attr => attr.WriteArray(weights, (writer, weight) =>
+            attrs.AddAttribute("WEIGHTS", attr =>
             {
-                writer.Write(weight.Bone);
-                writer.Write(weight.VertexIndex);
-                writer.Write(weight.Weight);
-            }));
+                attr.Write(weightCount);
+                for (var vertexIndex = 0; vertexIndex < lod.Vertices.Length; vertexIndex++)
+                {
+                    foreach (var influence in lod.Vertices[vertexIndex].Influences)
+                    {
+                        attr.Write(influence.Bone);
+                        attr.Write(vertexIndex);
+                        attr.Write(influence.Weight);
+                    }
+                }
+            });
         }
 
         var morphList = new List<FMorphTarget>();
@@ -235,6 +242,6 @@ public sealed class UEModel : UEFormatExport
         if (predicate is null)
             return lods as List<MeshLodDto<TVertex>> ?? [..lods];
 
-        return lods.Where(predicate).ToList();
+        return [.. lods.Where(predicate)];
     }
 }
