@@ -123,7 +123,8 @@ public class UObject : AbstractPropertyHolder
             if (Class.Object?.Value is not UStruct struc)
                 throw new ParserException(Ar, "Found unversioned properties but object's class is not a struct");
 
-            DeserializePropertiesUnversioned(Properties = [], Ar, struc);
+            if (Ar.Game != GAME_MisaOnline || struc is UScriptClass || !MisaOnlineBlueprintActor.TryRead(this, struc, Ar, validPos))
+                DeserializePropertiesUnversioned(Properties = [], Ar, struc);
         }
         else
         {

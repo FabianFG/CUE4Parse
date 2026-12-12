@@ -8,6 +8,8 @@ internal static class MisaOnlineUnversionedHeaderCipher
     internal const string OptionName = "MisaOnline.NewUnversionedHeaders";
     private static readonly Lazy<Dictionary<string, ulong>> Seeds = new(LoadSeeds);
 
+    internal static bool HasSeed(string typeName) => Seeds.Value.ContainsKey(typeName);
+
     internal static ulong GetSeed(string typeName, string archiveName, long position)
     {
         if (!Seeds.Value.TryGetValue(typeName, out var seed))
