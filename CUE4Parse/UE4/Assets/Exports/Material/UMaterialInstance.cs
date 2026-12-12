@@ -13,7 +13,8 @@ using Newtonsoft.Json;
 
 namespace CUE4Parse.UE4.Assets.Exports.Material;
 
-public class UMaterialInstanceDynamic : UMaterialInstance;
+// Cooked dynamic instances can serialize the same texture, scalar and vector overrides as constant instances.
+public class UMaterialInstanceDynamic : UMaterialInstanceConstant;
 public class UMaterialInstanceTimeVarying : UMaterialInstance;
 
 public class UMaterialInstance : UMaterialInterface
