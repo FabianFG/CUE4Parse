@@ -42,7 +42,7 @@ internal sealed class GltfMaterialFormat(ExportOptions options, IExportSession s
         material.WithMetallicRoughness(source.GetMetallic(orm != null), source.Roughness);
 
         var hasEmission = AttachTexture(material, KnownChannel.Emissive, source.EmissiveTexture);
-        if (hasEmission != null || source.Emissive != Vector3.Zero)
+        if (hasEmission != null)
         {
             var emission = source.Emissive;
             var strength = Math.Max(1, Math.Max(emission.X, Math.Max(emission.Y, emission.Z)));
