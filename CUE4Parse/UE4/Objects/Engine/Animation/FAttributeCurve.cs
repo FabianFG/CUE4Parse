@@ -32,12 +32,26 @@ public struct FAttributeCurve : IUStruct
             Values = new FStructFallback[Keys.Length];
             for (var i = 0; i < Keys.Length; i++)
             {
-                Values[i] = new FStructFallback(Ar, ScriptStructType);
+                Values[i] = ScriptStructType switch
+                {
+                    // Written in its native binary form (FSoftObjectPath Annotation + float Time),
+                    // not as tagged properties, so it cannot be read as a struct fallback.
+                    "RelativeBodyAnnotationRef" => ReadRelativeBodyAnnotationRef(Ar),
+                    _ => new FStructFallback(Ar, ScriptStructType)
+                };
             }
         }
         else
         {
             throw new ParserException("Asset ScriptStruct for FAttributeCurve isn't supported yet");
         }
+    }
+
+    private static FStructFallback ReadRelativeBodyAnnotationRef(FAssetArchive Ar)
+    {
+        // The values are consumed so the rest of the asset stays aligned; they are not kept.
+        _ = new FSoftObjectPath(Ar); // Annotation
+        Ar.Position += sizeof(float); // Time
+        return new FStructFallback();
     }
 }
