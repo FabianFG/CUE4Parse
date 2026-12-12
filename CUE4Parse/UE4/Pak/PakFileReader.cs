@@ -389,12 +389,18 @@ public partial class PakFileReader : AbstractAesVfsReader
         if (!primaryIndex.ReadBoolean())
             throw new ParserException(primaryIndex, "No directory index");
 
-        if (Ar.Game == GAME_TheDivisionResurgence)
-            primaryIndex.Position += 40; // duplicate entry
-
         var directoryIndexOffset = primaryIndex.Read<long>();
         var directoryIndexSize = primaryIndex.Read<long>();
         primaryIndex.Position += 20; // Directory Index hash
+
+        // The Division Resurgence can store filenames in a second directory index.
+        long fallbackOffset = 0, fallbackSize = 0;
+        if (Ar.Game == GAME_TheDivisionResurgence && primaryIndex.ReadBoolean())
+        {
+            fallbackOffset = primaryIndex.Read<long>();
+            fallbackSize = primaryIndex.Read<long>();
+            primaryIndex.Position += 20; // Directory Index hash
+        }
         if (Ar.Game == GAME_Rennsport)
             primaryIndex.Position += 20;
         var encodedPakEntriesSize = primaryIndex.Read<int>();
@@ -426,16 +432,28 @@ public partial class PakFileReader : AbstractAesVfsReader
             _ => ReadAndDecryptIndex((int) directoryIndexSize, Info.FullDirectoryIndexIv, directoryIndexOffset),
         };
 
-        using var directoryIndex = new GenericBufferReader(data);
-
         var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        ReadDirectoryIndex(data, files, encodedPakEntries, NonEncodedEntries);
+        if (files.Count == 0 && fallbackSize > 0)
+        {
+            Ar.Position = fallbackOffset;
+            ReadDirectoryIndex(ReadAndDecryptIndex((int) fallbackSize, Info.FullDirectoryIndexIv, fallbackOffset),
+                files, encodedPakEntries, NonEncodedEntries);
+        }
+        Files = files;
+    }
+
+    private void ReadDirectoryIndex(
+        byte[] data, Dictionary<string, GameFile> files,
+        GenericBufferReader encodedPakEntries, FPakEntry[] NonEncodedEntries)
+    {
+        using var directoryIndex = new GenericBufferReader(data);
 
         if (Info.Version >= PakFile_Version_SortedDirectoryIndex &&
             data.Length >= sizeof(int) &&
             BinaryPrimitives.ReadInt32LittleEndian(data) == FlatDirectoryIndexMagic)
         {
             ReadFlatDirectoryIndex(directoryIndex, files, encodedPakEntries, NonEncodedEntries);
-            Files = files;
             return;
         }
 
@@ -487,8 +505,6 @@ public partial class PakFileReader : AbstractAesVfsReader
                 files[path] = entry;
             }
         }
-
-        Files = files;
     }
 
     private void ReadFlatDirectoryIndex(
