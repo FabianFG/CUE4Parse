@@ -1,4 +1,5 @@
 using System.Numerics;
+using CUE4Parse.Encryption.Aes;
 using CUE4Parse.GameTypes.ABI.UE4.Lua;
 using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Misc;
@@ -20,6 +21,8 @@ public static class ABIDecryption
     #region Mobile
     private static readonly byte[] _pakInfoMobileKey87 = [0x44, 0x23, 0x07, 0x67, 0x19, 0xAB, 0xBC, 0xAF, 0xFE, 0x3C, 0xB3, 0xA8, 0x71, 0x57, 0x12, 0x40];
     private static readonly byte[] _pakInfoMobileKey88 = [0xAB, 0x35, 0xA6, 0x17, 0xC7, 0x38, 0xA9, 0x1A, 0x8B, 0x3A, 0xAB, 0xDD, 0x10, 0x81, 0xF2, 0x63];
+    private static readonly byte[] _pakInfoMobileKey89 = [0x92, 0xEC, 0x5C, 0xCD, 0x7D, 0x84, 0xF5, 0xA4, 0xD7, 0x86, 0x36, 0xA7, 0xD9, 0x0C, 0x7D, 0xAF];
+    private static readonly byte[] _pakInfoMobileKey8A = [0xE2, 0xB7, 0x28, 0x99, 0xCC, 0x7B, 0xEC, 0x5D, 0x0C, 0x3F, 0xEE, 0x5F, 0xD0, 0x7F, 0xB2, 0x61];
 
     private static readonly byte[] _pakIndexMobileKey = [0xF3, 0x7F, 0x02, 0xC1, 0x8B, 0x29, 0x5E, 0x5B, 0xC9, 0x8C, 0xA3, 0xD6, 0x38, 0x97, 0x0B, 0xEC];
 
@@ -29,6 +32,12 @@ public static class ABIDecryption
     private static readonly byte[] _uassetDecryptMobileKey38 = [0x43, 0x23, 0x07, 0x67, 0x19, 0xAB, 0xAC, 0xEE, 0xFE, 0x3C, 0xB3, 0xAB, 0x71, 0x58, 0x12, 0x40];
     private static readonly byte[] _uassetDecryptMobileKey39 = [0x43, 0x23, 0x07, 0x67, 0x19, 0xAB, 0xAC, 0xF0, 0xFE, 0x3C, 0xB3, 0xAC, 0x71, 0x58, 0x12, 0x40];
     private static readonly byte[] _uassetDecryptMobileKey3A = [0xF6, 0xA5, 0xD8, 0x49, 0xF8, 0x69, 0xDA, 0x0D, 0xBC, 0x2D, 0x1B, 0x8C, 0xFD, 0x6E, 0xDE, 0x4F];
+    private static readonly byte[] _uassetDecryptMobileKey3B = [0x7C, 0x8A, 0x3A, 0xAB, 0xDD, 0x4E, 0x81, 0x30, 0xA1, 0x8F, 0x3E, 0xEE, 0x5F, 0xD0, 0x02, 0x73];
+    private static readonly byte[] _uassetDecryptMobileKey3C = [0xB7, 0x03, 0x35, 0xA6, 0x17, 0xC7, 0x38, 0xA9, 0x1A, 0x4C, 0xFB, 0x6C, 0x9F, 0x4E, 0xBF, 0x30];
+
+    private static readonly FAesKey? _uassetDecryptMobileKey10003 = null;
+    private static readonly FAesKey? _uassetDecryptMobileKey10006 = null;
+    private static readonly FAesKey? _uassetDecryptMobileKey10009 = null;
     #endregion
 
     private static readonly byte[] _uassetMagic = [0xc1, 0x83, 0x2a, 0x9e, 0xf9, 0xff, 0xff, 0xff];
@@ -73,6 +82,23 @@ public static class ABIDecryption
     public static byte[] AbiDecryptPackageSummary(byte[] bytes)
     {
         var magic = BitConverter.ToUInt32(bytes);
+        var encryptedLength = BitConverter.ToUInt16(bytes, 6);
+
+        if ((magic & 0xFFFF0000) == 0x00010000)
+        {
+            var key = magic switch
+            {
+                0x00010003 => _uassetDecryptMobileKey10003,
+                0x00010006 => _uassetDecryptMobileKey10006,
+                0x00010009 => _uassetDecryptMobileKey10009,
+                _ => null
+            } ?? throw new ParserException($"Missing package key for 0x{magic:X8} (encryption is not supported).");
+
+            var result = (byte[]) bytes.Clone();
+            result.DecryptInPlace(UassetMagicLength, encryptedLength, key);
+            _uassetMagic.CopyTo(result, 0);
+            return result;
+        }
 
         // For PC base is 0x03000000, for mobile 0x04000000
         (byte[] currentKey, SM4Mode mode, SboxMode sboxMode) = magic switch
@@ -84,10 +110,11 @@ public static class ABIDecryption
             0x04000338 => (_uassetDecryptMobileKey38, SM4Mode.C, SboxMode.Mode38Mobile),
             0x04000339 => (_uassetDecryptMobileKey39, SM4Mode.C, SboxMode.Mode39Mobile),
             0x0400033A => (_uassetDecryptMobileKey3A, SM4Mode.MobileD, SboxMode.Mode3AMobile),
+            0x0400033B => (_uassetDecryptMobileKey3B, SM4Mode.B, SboxMode.Mode37),
+            0x0400033C => (_uassetDecryptMobileKey3C, SM4Mode.MobileD, SboxMode.Mode39Mobile),
             _ => throw new ParserException($"FilePackageSummary magic is different 0x{magic:X} (encryption is not supported)")
         };
 
-        var encryptedLength = BitConverter.ToUInt16(bytes, 6);
         var unencryptedLength = encryptedLength + UassetMagicLength;
         var output = new byte[bytes.Length];
         Buffer.BlockCopy(_uassetMagic, 0, output, 0, UassetMagicLength);
@@ -144,14 +171,16 @@ public static class ABIDecryption
 
     public static void DecryptAbiMobilePakInfo(byte[] data, uint tag)
     {
-        var key = tag switch
+        var (key, sbox) = tag switch
         {
-            0x87 => _pakInfoMobileKey87,
-            0x88 => _pakInfoMobileKey88,
+            0x87 => (_pakInfoMobileKey87, SboxMode.None),
+            0x88 => (_pakInfoMobileKey88, SboxMode.None),
+            0x89 => (_pakInfoMobileKey89, SboxMode.None),
+            0x8A => (_pakInfoMobileKey8A, SboxMode.Mode3AMobile),
             _ => throw new ParserException($"Unknown Arena Breakout Mobile pak tag: 0x{tag:X}. Encryption is not supported.")
         };
 
-        Sm4Helper.Decrypt(ref data, key, SM4Mode.B, SboxMode.None);
+        Sm4Helper.Decrypt(ref data, key, SM4Mode.B, sbox);
     }
 
     public static long DecodeIndexInfo(ulong encoded, ulong finalXor)
