@@ -253,6 +253,9 @@ public partial class PakFileReader : AbstractAesVfsReader
                 case GAME_DragonSwordAwakening:
                     DragonSwordReadIndexUpdated(pathComparer);
                     break;
+                case GAME_TheDivisionResurgence:
+                    TheDivisionResurgenceReadIndexUpdated(pathComparer);
+                    break;
                 case GAME_ValorantSource:
                     ValorantSourceReadIndexUpdated(pathComparer);
                     break;
@@ -392,15 +395,6 @@ public partial class PakFileReader : AbstractAesVfsReader
         var directoryIndexOffset = primaryIndex.Read<long>();
         var directoryIndexSize = primaryIndex.Read<long>();
         primaryIndex.Position += 20; // Directory Index hash
-
-        // The Division Resurgence can store filenames in a second directory index.
-        long fallbackOffset = 0, fallbackSize = 0;
-        if (Ar.Game == GAME_TheDivisionResurgence && primaryIndex.ReadBoolean())
-        {
-            fallbackOffset = primaryIndex.Read<long>();
-            fallbackSize = primaryIndex.Read<long>();
-            primaryIndex.Position += 20; // Directory Index hash
-        }
         if (Ar.Game == GAME_Rennsport)
             primaryIndex.Position += 20;
         var encodedPakEntriesSize = primaryIndex.Read<int>();
@@ -434,18 +428,10 @@ public partial class PakFileReader : AbstractAesVfsReader
 
         var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
         ReadDirectoryIndex(data, files, encodedPakEntries, NonEncodedEntries);
-        if (files.Count == 0 && fallbackSize > 0)
-        {
-            Ar.Position = fallbackOffset;
-            ReadDirectoryIndex(ReadAndDecryptIndex((int) fallbackSize, Info.FullDirectoryIndexIv, fallbackOffset),
-                files, encodedPakEntries, NonEncodedEntries);
-        }
         Files = files;
     }
 
-    private void ReadDirectoryIndex(
-        byte[] data, Dictionary<string, GameFile> files,
-        GenericBufferReader encodedPakEntries, FPakEntry[] NonEncodedEntries)
+    private void ReadDirectoryIndex(byte[] data, Dictionary<string, GameFile> files, GenericBufferReader encodedPakEntries, FPakEntry[] nonEncodedEntries)
     {
         using var directoryIndex = new GenericBufferReader(data);
 
@@ -453,7 +439,7 @@ public partial class PakFileReader : AbstractAesVfsReader
             data.Length >= sizeof(int) &&
             BinaryPrimitives.ReadInt32LittleEndian(data) == FlatDirectoryIndexMagic)
         {
-            ReadFlatDirectoryIndex(directoryIndex, files, encodedPakEntries, NonEncodedEntries);
+            ReadFlatDirectoryIndex(directoryIndex, files, encodedPakEntries, nonEncodedEntries);
             return;
         }
 
@@ -492,13 +478,13 @@ public partial class PakFileReader : AbstractAesVfsReader
                 else
                 {
                     var index = -offset - 1;
-                    if (index < 0 || index >= NonEncodedEntries.Length)
+                    if (index < 0 || index >= nonEncodedEntries.Length)
                     {
                         Log.Warning("Invalid nonencoded pak entry with index {Index}, path {Path}", index, path);
                         continue;
                     }
 
-                    entry = NonEncodedEntries[index];
+                    entry = nonEncodedEntries[index];
                     entry.Path = path;
                 }
                 if (entry.IsEncrypted) EncryptedFileCount++;
@@ -507,10 +493,7 @@ public partial class PakFileReader : AbstractAesVfsReader
         }
     }
 
-    private void ReadFlatDirectoryIndex(
-        GenericBufferReader directoryIndex, Dictionary<string, GameFile> files,
-        GenericBufferReader encodedPakEntries, FPakEntry[] nonEncodedEntries
-    )
+    private void ReadFlatDirectoryIndex(GenericBufferReader directoryIndex, Dictionary<string, GameFile> files, GenericBufferReader encodedPakEntries, FPakEntry[] nonEncodedEntries)
     {
         if (directoryIndex.Read<int>() != FlatDirectoryIndexMagic)
             throw new ParserException("Corrupt pak FullDirectoryIndex (flat) detected");
