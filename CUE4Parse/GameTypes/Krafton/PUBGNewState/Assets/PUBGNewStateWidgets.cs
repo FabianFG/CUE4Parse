@@ -1,3 +1,5 @@
+using CUE4Parse.GameTypes.Krafton.PUBGNewState.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.MovieScene;
 using CUE4Parse.UE4.Assets.Exports.UMG;
 using CUE4Parse.UE4.Assets.Readers;
@@ -8,7 +10,7 @@ namespace CUE4Parse.GameTypes.Krafton.PUBGNewState.Assets;
 
 public static class PUBGNewStateWidgets
 {
-    public static void Read(UWidget widget, FAssetArchive Ar)
+    public static void Serialize(UWidget widget, FAssetArchive Ar)
     {
         Ar.Position += 4; // RenderOpacity
         if (widget is UTextWidget)
@@ -19,7 +21,7 @@ public static class PUBGNewStateWidgets
 
         if (widget is UUserWidget userWidget)
         {
-            ReadUserWidget(userWidget, Ar);
+            SerializeUserWidget(userWidget, Ar);
             return;
         }
 
@@ -29,18 +31,46 @@ public static class PUBGNewStateWidgets
             UEditableText => 37,
             UEditableTextBox => 53,
             UMultiLineEditableTextBox => 52,
-            UXtrmUIOpenableWidgetSwitcher or UXtrmUIImage => 8,
+            UXtrmUIOpenableWidgetSwitcher or UXtrmUIImage or UPoolWrapBox or UCustomListView => 8,
             UTileView => 20,
-            UBorder or UComboBoxString or UImage or USlider or UTextBlock => 4,
+            UBorder or UComboBoxString or UImage or USlider or UTextBlock or URichTextBlock => 4,
             _ => 0
         };
     }
 
-    private static void ReadUserWidget(UUserWidget widget, FAssetArchive Ar)
+    private static void SerializeUserWidget(UUserWidget widget, FAssetArchive Ar)
     {
         Ar.Position += 4;
         Ar.Position += widget switch
         {
+            UXtrmUICommonNumericStepper or UXtrmUIEventBingoPanel
+                or UXtrmUIEventNierCollaborationItem or UXtrmUIEvtActContentsEvtSeqItem
+                or UXtrmUIEvtRouletteRollWidget or UXtrmUIHalloween2022MsnProgress => 4,
+            UXtrmUIEventFriendMissionGauge or UXtrmUIEventValentineMissionGauge => 8,
+            UXtrmKillfeedSkinBaseWidget or UXtrmUIEvent2023FriendInvite
+                or UXtrmUIEvent2023FriendInvitedUser or UXtrmUIEventAccumulateUse
+                or UXtrmUIEventAllStarRltExchange or UXtrmUIEventFriendMission
+                or UXtrmUIEventHiker or UXtrmUIEventInviteFriends
+                or UXtrmUIEventLoginContinueTime or UXtrmUIEventMissionAchievement
+                or UXtrmUIEventNierCollaboration or UXtrmUIEventRoulette
+                or UXtrmUIEventValentine2023 or UXtrmUIEventVehicleMaster
+                or UXtrmUIEventWeekendAttend or UXtrmUIEventWeeklyMission
+                or UXtrmUIEventWeeklyRefreshMission or UXtrmUILobbyStorePageSpin
+                or UXtrmUIPopupAllStarRouletteInfo or UXtrmUIPopupEventExchange
+                or UXtrmUIPopupMarbleReward or UXtrmUIValentine2023LBHomeInterAC => 12,
+            UXtrmUIEventMarblePanel or UXtrmUIEventReturnUser => 16,
+            UDiceNumberMessageWidget or UXtrmUIEventBingo
+                or UXtrmUIEventExchange or UXtrmUIEventHalloween2022 => 20,
+            UXtrmUIEventDailyRoulette => 12,
+            UXtrmUICommonProgressBarImaged => 25,
+            UXtrmUICommonProfileIcon => 28,
+            UXtrmUIEventCommonAttendance => 12,
+            UXtrmUIEventPurchase => 12,
+            UXtrmUIEventMarble => 12,
+            UXtrmUIEvtRouletteDailyItem => 70,
+            UXtrmUICommonItem or UXtrmUICommonItemMat
+                or UXtrmUILobbySpinCoinStoreItem or UXtrmUILobbySpinStoreItem => 110,
+            UXtrmUIEvtRouletteRollSlot => 118,
             UXtrmUICommonButtonImage => 66,
             UXtrmUICommonButton => 62,
             UXtrmUICommonButtonGroup => 20,
@@ -54,6 +84,20 @@ public static class PUBGNewStateWidgets
 
         switch (widget)
         {
+            case UXtrmUIEventMarble:
+                Ar.SkipFString();
+                Ar.SkipFString();
+                break;
+            case UXtrmUIEventCommonAttendance or UXtrmUIEventPurchase:
+                Ar.SkipFString();
+                break;
+            case UXtrmUICommonEditableTextBox:
+                _ = new FText(Ar);
+                Ar.Position += 1;
+                break;
+            case UXtrmUIEventDailyRoulette:
+                _ = new FText(Ar);
+                break;
             case UXtrmTimeLimitAlarmWidget:
                 _ = new FText(Ar); // NoticeText
                 Ar.Position += sizeof(float);
@@ -67,17 +111,20 @@ public static class PUBGNewStateWidgets
         }
     }
 
-    public static void ReadAnimation(UMovieSceneSignedObject obj, FAssetArchive Ar)
+    public static void SerializeAnimation(UMovieSceneSignedObject obj, FAssetArchive Ar)
     {
         obj.Signature = Ar.Read<FGuid>();
         switch (obj)
         {
+            case UMovieSceneVectorSection:
+                Ar.Position += 40;
+                break;
             case UMovieSceneSection:
                 Ar.Position += 36;
                 break;
             case UMovieSceneTrack:
                 Ar.Position += 20;
-                if (obj is UMovieSceneColorTrack)
+                if (obj is UMovieSceneColorTrack or UMovieSceneVectorTrack)
                     Ar.Position += 4;
                 break;
             case UWidgetAnimation:
@@ -88,11 +135,19 @@ public static class PUBGNewStateWidgets
     }
 }
 
+public class UCanvasPanelSlotData : UObject;
+public class UScaleBoxSlotData : UObject;
+public class UUIParticle : UWidget;
+public class UUIParticleEmitter : UWidget;
 public class UPoolScrollBox : UScrollBox;
 public class UBasicSettingWidget : UUserWidget;
 public class USettingManualButton : UUserWidget;
 public class UMapGridWidget : UUserWidget;
 public class UMiniMapWidget : UUserWidget;
+public class UXtrmUIDownloadImage : UXtrmUIImage;
+public class UPoolWrapBox : UWidget;
+public class UCustomListView : UWidget;
+public class UXtrmUIEditableText : UEditableText;
 public class UXtrmUIImage : UImage;
 public class UXtrmUITextBlock : UTextBlock;
 public class UXtrmUIOpenableWidgetSwitcher : UWidget;

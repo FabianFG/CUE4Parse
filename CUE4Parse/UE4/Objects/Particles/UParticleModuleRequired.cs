@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 
 namespace CUE4Parse.UE4.Objects.Particles;
 
-public class UParticleModuleRequired : Assets.Exports.UObject
+public class UParticleModuleRequired : UParticleModule
 {
     // FSubUVDerivedData
     public FVector2D[]? BoundingGeometry;

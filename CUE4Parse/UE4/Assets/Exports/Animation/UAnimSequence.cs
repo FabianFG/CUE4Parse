@@ -51,7 +51,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation
         {
             base.Deserialize(Ar, validPos);
             if (Ar.Game == GAME_WorldofJadeDynasty) Ar.Position += 28;
-            NumFrames = GetOrDefault<int>(nameof(NumFrames));
+            NumFrames = GetOrDefault(nameof(NumFrames), NumFrames);
             BoneCompressionSettings = GetOrDefault<ResolvedObject>(nameof(BoneCompressionSettings));
             CurveCompressionSettings = GetOrDefault<ResolvedObject>(nameof(CurveCompressionSettings));
             AdditiveAnimType = GetOrDefault<EAdditiveAnimationType>(nameof(AdditiveAnimType));
