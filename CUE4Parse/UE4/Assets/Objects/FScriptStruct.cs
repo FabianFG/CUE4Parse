@@ -177,6 +177,7 @@ public class FScriptStruct
             "SoftObjectPath" => type == ReadType.ZERO ? new FSoftObjectPath() : new FSoftObjectPath(Ar),
             "Timespan" => type == ReadType.ZERO ? new FDateTime() : Ar.Read<FDateTime>(),
             "Transform3f" => type == ReadType.ZERO ? new FTransform() : Ar.Read<FTransform>(),
+            "Transform3d" => type == ReadType.ZERO ? new FTransform() : new FTransform(Ar),
             "TwoVectors" => type == ReadType.ZERO ? new FTwoVectors() : new FTwoVectors(Ar),
             "TypedParameter" => new FTypedParameter(Ar),
             "UniqueNetIdRepl" => new FUniqueNetIdRepl(Ar),
