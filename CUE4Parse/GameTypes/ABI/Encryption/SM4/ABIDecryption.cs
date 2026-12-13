@@ -35,9 +35,11 @@ public static class ABIDecryption
     private static readonly byte[] _uassetDecryptMobileKey3B = [0x7C, 0x8A, 0x3A, 0xAB, 0xDD, 0x4E, 0x81, 0x30, 0xA1, 0x8F, 0x3E, 0xEE, 0x5F, 0xD0, 0x02, 0x73];
     private static readonly byte[] _uassetDecryptMobileKey3C = [0xB7, 0x03, 0x35, 0xA6, 0x17, 0xC7, 0x38, 0xA9, 0x1A, 0x4C, 0xFB, 0x6C, 0x9F, 0x4E, 0xBF, 0x30];
 
-    private static readonly FAesKey? _uassetDecryptMobileKey10003 = null;
-    private static readonly FAesKey? _uassetDecryptMobileKey10006 = null;
-    private static readonly FAesKey? _uassetDecryptMobileKey10009 = null;
+    // UALauncher/PackageFileSummary.lua
+    private static readonly FAesKey _packageFileSummaryDecryptMobileKey10003 = new("0xA48636E51889BB6BDB8BBD2E9F1043B425D445B627D647B868D988BA2B71E253");
+    private static readonly FAesKey _packageFileSummaryDecryptMobileKey10006 = new("0x90654634A5D887BA2B9C4B7DEE5FD080F16211C031641346F528990A7BAD1E8F");
+    private static readonly FAesKey _packageFileSummaryDecryptMobileKey10009 = new("0x2EF7681749F92B9C0DFB6C1B8C3CAD1ECD7CED9D0E7FF061D242F2E6D4064CFB");
+    private static readonly FAesKey _packageFileSummaryDecryptMobileKey10011 = new("0xDA581485B728990AB9EC9B0C3FB021920374E455C637E7EE9D4DBE2FA04FC031");
     #endregion
 
     private static readonly byte[] _uassetMagic = [0xc1, 0x83, 0x2a, 0x9e, 0xf9, 0xff, 0xff, 0xff];
@@ -88,11 +90,12 @@ public static class ABIDecryption
         {
             var key = magic switch
             {
-                0x00010003 => _uassetDecryptMobileKey10003,
-                0x00010006 => _uassetDecryptMobileKey10006,
-                0x00010009 => _uassetDecryptMobileKey10009,
-                _ => null
-            } ?? throw new ParserException($"Missing package key for 0x{magic:X8} (encryption is not supported).");
+                0x00010003 => _packageFileSummaryDecryptMobileKey10003,
+                0x00010006 => _packageFileSummaryDecryptMobileKey10006,
+                0x00010009 => _packageFileSummaryDecryptMobileKey10009,
+                0x00010011 => _packageFileSummaryDecryptMobileKey10011,
+                _ => throw new ParserException($"Missing package key for 0x{magic:X8} (encryption is not supported).")
+            };
 
             var result = (byte[]) bytes.Clone();
             result.DecryptInPlace(UassetMagicLength, encryptedLength, key);
@@ -164,9 +167,7 @@ public static class ABIDecryption
         if (magic != 0x4d41551b)
             return bytes;
 
-        var decrypted = ABILuaReader.DecryptLuaBytecode(bytes, game is GAME_ArenaBreakoutMobile);
-
-        return decrypted;
+        return ABILuaReader.DecryptLuaBytecode(bytes, game is GAME_ArenaBreakoutMobile);
     }
 
     public static void DecryptAbiMobilePakInfo(byte[] data, uint tag)
