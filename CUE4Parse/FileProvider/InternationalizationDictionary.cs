@@ -53,8 +53,9 @@ public class InternationalizationDictionary : IReadOnlyDictionary<string, IReadO
         ini.FindPropertyInstructions("Internationalization", "CultureMappings", instructions);
         foreach (var instruction in instructions.Where(x => x.InstructionType == InstructionType.Add))
         {
-            var parts = instruction.Value.Trim('"').Split(';');
-            _cultureMappings[parts[0]] = parts[1];
+            var parts = instruction.Value.Trim('"').Split(';', StringSplitOptions.TrimEntries);
+            if (parts is [{ Length: > 0 } source, { Length: > 0 } target, ..])
+                _cultureMappings[source] = target;
         }
 
         instructions.Clear();
