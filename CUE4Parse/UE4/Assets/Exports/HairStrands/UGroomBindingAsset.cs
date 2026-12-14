@@ -77,13 +77,16 @@ public class UGroomBindingAsset : UObject
 
         public FHairGroupPlatformData(FAssetArchive Ar, EGroomClassStripFlags flags)
         {
-            SimRootBulkDatas = Ar.ReadArray(() => new FHairStrandsRootBulkData(Ar));
+            var len = Ar.Game >= GAME_UE5_4 ? Ar.Read<int>() : 1;
+            SimRootBulkDatas = Ar.ReadArray(len, () => new FHairStrandsRootBulkData(Ar));
             bool bStripped = flags.HasFlag(EGroomClassStripFlags.CDSF_StrandsStripped);
             if (!bStripped)
             {
-                RenRootBulkDatas = Ar.ReadArray(() => new FHairStrandsRootBulkData(Ar));
+                len = Ar.Game >= GAME_UE5_4 ? Ar.Read<int>() : 1;
+                RenRootBulkDatas = Ar.ReadArray(len, () => new FHairStrandsRootBulkData(Ar));
             }
-            CardsRootBulkDatas = Ar.ReadArray(() => Ar.ReadArray(() => new FHairStrandsRootBulkData(Ar)));
+            len = Ar.Game >= GAME_UE5_4 ? Ar.Read<int>() : 1;
+            CardsRootBulkDatas = Ar.ReadArray(len, () => Ar.ReadArray(() => new FHairStrandsRootBulkData(Ar)));
 
             if (Ar.Game >= GAME_UE5_6) TargetMeshMinLOD = Ar.Read<int>();
         }
@@ -102,31 +105,7 @@ public class UGroomBindingAsset : UObject
             DataFlags_HasExtraEndingPoint = 0x100 // Curve contains an extra ending control point
         }
 
-        public class FHairStrandsCommonDatas
-        {
-            public struct FHash
-            {
-                public ulong PositionHash;
-                public ulong CurveCountHash;
-                public ulong CurveOffsetHash;
 
-                public override bool Equals(object? obj)
-                {
-                    return obj is FHash other &&
-                           PositionHash == other.PositionHash &&
-                           CurveCountHash == other.CurveCountHash &&
-                           CurveOffsetHash == other.CurveOffsetHash;
-                }
-
-                public override int GetHashCode()
-                {
-                    return HashCode.Combine(PositionHash, CurveCountHash, CurveOffsetHash);
-                }
-
-                public static bool operator ==(FHash left, FHash right) => left.Equals(right);
-                public static bool operator !=(FHash left, FHash right) => !left.Equals(right);
-            }
-        }
 
         public abstract class FHairStrandsBulkCommon;
 
@@ -134,11 +113,21 @@ public class UGroomBindingAsset : UObject
         {
             public FHeader Header;
             public FData Data;
+            // UE5.3
+            public FData[] PerLodData = [];
 
             public FHairStrandsRootBulkData(FAssetArchive Ar)
             {
                 Header = new FHeader(Ar);
-                Data = new FData(Ar, Header);
+                if (Ar.Game >= GAME_UE5_4)
+                    Data = new FData(Ar, Header);
+                else
+                {
+                    PerLodData = new FData[Header.LODs.Length];
+                    for (var i = 0; i < PerLodData.Length; i++)
+                        PerLodData[i] = new FData(Ar, Header, i);
+                    Data = PerLodData.FirstOrDefault()!;
+                }
             }
 
             public uint GetRootCount() => Header.RootCount;
@@ -160,7 +149,7 @@ public class UGroomBindingAsset : UObject
                 public uint[]? UniqueSectionIndices;
                 public FStrides Strides;
 
-                public FLOD[]? LODs;
+                public FLOD[] LODs = [];
 
                 public struct FStrides
                 {
@@ -180,8 +169,8 @@ public class UGroomBindingAsset : UObject
                     public uint UniqueTriangleCount = 0;
                     public uint SampleCount = 0; // Number of samples used for the mesh interpolation
 
-                    public uint[]
-                        UniqueSectionIndices; // Store the mesh section indices which are relevant for this root LOD data
+                    // Store the mesh section indices which are relevant for this root LOD data
+                    public uint[] UniqueSectionIndices;
 
                     public FLOD(FArchive Ar)
                     {
@@ -229,14 +218,14 @@ public class UGroomBindingAsset : UObject
                 public FByteBulkData? MeshSampleIndicesAndSectionsBuffer;
                 public FByteBulkData? RestSamplePositionsBuffer;
 
-                public FData(FAssetArchive Ar, FHeader header)
+                public FData(FAssetArchive Ar, FHeader header, int index = -1)
                 {
                     RootToUniqueTriangleIndexBuffer = new FByteBulkData(Ar);
                     RootBarycentricBuffer = new FByteBulkData(Ar);
                     UniqueTriangleIndexBuffer = new FByteBulkData(Ar);
                     RestUniqueTrianglePositionBuffer = new FByteBulkData(Ar);
 
-                    if (header.SampleCount > 0)
+                    if (Ar.Game >= GAME_UE5_4 ? header.SampleCount > 0 : index >= 0  && index < header.LODs.Length && header.LODs[index].SampleCount > 0)
                     {
                         MeshInterpolationWeightsBuffer = new FByteBulkData(Ar);
                         MeshSampleIndicesAndSectionsBuffer = new FByteBulkData(Ar);
@@ -258,4 +247,30 @@ public enum EGroomClassStripFlags : uint
     CDSF_StrandsStripped = 4,
     CDSF_CardsStripped = 8,
     CDSF_MeshesStripped = 16
+}
+
+public class FHairStrandsCommonDatas
+{
+    public struct FHash
+    {
+        public ulong PositionHash;
+        public ulong CurveCountHash;
+        public ulong CurveOffsetHash;
+
+        public override bool Equals(object? obj)
+        {
+            return obj is FHash other &&
+                   PositionHash == other.PositionHash &&
+                   CurveCountHash == other.CurveCountHash &&
+                   CurveOffsetHash == other.CurveOffsetHash;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(PositionHash, CurveCountHash, CurveOffsetHash);
+        }
+
+        public static bool operator ==(FHash left, FHash right) => left.Equals(right);
+        public static bool operator !=(FHash left, FHash right) => !left.Equals(right);
+    }
 }

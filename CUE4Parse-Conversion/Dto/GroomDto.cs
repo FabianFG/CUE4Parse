@@ -100,9 +100,8 @@ public sealed class GroomDto
 
     private static FVector2D[]? ReadRootUvs(FHairStrandsBulkData.FHeader header, FHairStrandsBulkData.FData data, int curveCount, CancellationToken ct)
     {
-        const uint rootUvAttribute = 1;
         var uvOffset = header.CurveAttributeOffsets[0];
-        if ((header.ImportedAttributes & rootUvAttribute) == 0 || uvOffset == uint.MaxValue)
+        if (header.ImportedAttributes.HasFlag(EHairAttribute.RootUV) || uvOffset == uint.MaxValue)
             return null;
 
         ReadOnlySpan<byte> bytes = data.CurveAttributes.ReadDataOnce();
