@@ -42,7 +42,11 @@ public class UMapBuildDataRegistry : UObject
             if (FReflectionCaptureObjectVersion.Get(Ar) >= FReflectionCaptureObjectVersion.Type.MoveReflectionCaptureDataToMapBuildData)
             {
                 if (Ar.Game is GAME_TheFirstDescendant) return;
-                if (Ar.Game is GAME_SilverPalace) Ar.SkipFixedArray(17);
+                if (Ar.Game is GAME_SilverPalace)
+                {
+                    Ar.SkipFixedArray(17);
+                    Ar.Position += 8;
+                }
                 ReflectionCaptureBuildData = Ar.ReadMap(Ar.Read<FGuid>, () => new FReflectionCaptureMapBuildData(Ar));
             }
 
@@ -59,7 +63,7 @@ public class UMapBuildDataRegistry : UObject
                 SkyAtmosphereBuildData = Ar.ReadMap(Ar.Read<FGuid>, () => new FSkyAtmosphereMapBuildData(Ar));
             }
 
-            if (FFortniteMainBranchObjectVersion.Get(Ar) >= FFortniteMainBranchObjectVersion.Type.VolumetricLightMapGridDescSupport)
+            if (FFortniteMainBranchObjectVersion.Get(Ar) >= FFortniteMainBranchObjectVersion.Type.VolumetricLightMapGridDescSupport || Ar.Game is GAME_SilverPalace)
             {
                 var bHasGrid = Ar.ReadBoolean();
                 if (bHasGrid)

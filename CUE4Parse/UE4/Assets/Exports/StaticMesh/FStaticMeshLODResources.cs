@@ -96,7 +96,7 @@ public class FStaticMeshLODResources
 
         if (!stripDataFlags.IsAudioVisualDataStripped() && !bIsLODCookedOut)
         {
-            if (Ar.Game >= GAME_UE5_5 || Ar.Game == GAME_MetalGearSolidDelta) Ar.Position += 4; // bHasRayTracingGeometry
+            if (Ar.Game is >= GAME_UE5_5 or GAME_MetalGearSolidDelta or GAME_SilverPalace) Ar.Position += 4; // bHasRayTracingGeometry
 
             if (bInlined)
             {
@@ -156,7 +156,7 @@ public class FStaticMeshLODResources
                     Ar.Position += 2 * 4; // AdjacencyIndexBuffer
                 }
 
-                var rawDataHeaderSize = Ar.Game >= GAME_UE5_6 ? 6 * 4 : 0; // RawDataHeader = 6x uint32
+                var rawDataHeaderSize = Ar.Game is >= GAME_UE5_6 or GAME_SilverPalace ? 6 * sizeof(uint) : 0; // RawDataHeader = 6x uint32
                 Ar.Position += rawDataHeaderSize + Ar.Game switch
                 {
                     GAME_TheFinals or GAME_TheFinalsTencent or GAME_ArcRaiders => 12,
@@ -379,7 +379,7 @@ public class FStaticMeshLODResources
 
         if (Ar.Versions["StaticMesh.HasRayTracingGeometry"] && !stripDataFlags.IsClassDataStripped((byte) EClassDataStripFlag.CDSF_RayTracingResources))
         {
-            if (Ar.Game >= GAME_UE5_6)
+            if (Ar.Game is >= GAME_UE5_6 or GAME_SilverPalace)
                 Ar.Position += 6 * sizeof(uint); // RawDataHeader = 6x uint32
 
             Ar.SkipBulkArrayData(); // rayTracingGeometry

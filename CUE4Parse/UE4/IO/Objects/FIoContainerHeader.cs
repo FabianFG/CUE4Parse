@@ -136,6 +136,9 @@ namespace CUE4Parse.UE4.IO.Objects
                     RefOnlyPackages.PackageIds = Ar.ReadArray<FPackageId>();
             }
 
+            if (Ar.Game is GAME_SilverPalace)
+                Ar.Position += 8;
+
             if (Version == EIoContainerHeaderVersion.SoftPackageReferences)
             {
                 SoftPackageReferences = new FIoContainerHeaderSoftPackageReferences(Ar);

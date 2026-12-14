@@ -75,7 +75,7 @@ public class FStaticMeshRenderData
         {
             NaniteResources = new FNaniteResources(Ar);
 
-            if (Ar.Game >= GAME_UE5_5)
+            if (Ar.Game is >= GAME_UE5_5 or GAME_SilverPalace)
             {
                 var bHasRayTracingProxy = Ar.ReadBoolean();
                 if (bHasRayTracingProxy)
