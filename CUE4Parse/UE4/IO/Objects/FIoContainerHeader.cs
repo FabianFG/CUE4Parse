@@ -138,6 +138,10 @@ namespace CUE4Parse.UE4.IO.Objects
 
             if (Version == EIoContainerHeaderVersion.SoftPackageReferences)
             {
+                // The 12-byte Silver Palace Live trailer starts with the chunk number and an extra word.
+                if (Ar.Game == GAME_SilverPalace && Ar.Length - Ar.Position == 3 * sizeof(int))
+                    Ar.Position += 2 * sizeof(int);
+
                 SoftPackageReferences = new FIoContainerHeaderSoftPackageReferences(Ar);
             }
             else if (Version >= EIoContainerHeaderVersion.SoftPackageReferencesOffset)
