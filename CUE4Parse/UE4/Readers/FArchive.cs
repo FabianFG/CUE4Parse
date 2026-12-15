@@ -772,13 +772,13 @@ namespace CUE4Parse.UE4.Readers
         public void CheckReadSize(int length)
         {
             if (length < 0)
-            {
                 throw new VersionException(this, "Read size is smaller than zero.");
-            }
-            if (Position + length > Length)
-            {
+            
+            var position = Position;
+            if (position < 0)
+                throw new VersionException(this, "Archive position is smaller than zero.");
+            if (length > Length - position)
                 throw new VersionException(this, "Read size is bigger than remaining archive length.");
-            }
         }
 
         public void DumpBytesToHex(int size, int maxBytesPerLine = 16) {
