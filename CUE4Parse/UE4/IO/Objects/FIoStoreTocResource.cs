@@ -21,7 +21,7 @@ public class FIoStoreTocResource
 {
     private readonly FArchive? _tocAr;
     public readonly FIoStoreTocHeader Header;
-    public FIoChunkId[] ChunkIds;
+    public FIoChunkId[] ChunkIds = [];
     public readonly FIoOffsetAndLength[] ChunkOffsetLengths;
     public readonly int[]? ChunkPerfectHashSeeds;
     public readonly int[]? ChunkIndicesWithoutPerfectHash;
@@ -159,7 +159,7 @@ public class FIoStoreTocResource
         EncryptionIVs = Header.EncryptionIVCount > 0 ? archive.ReadArray((int)Header.EncryptionIVCount, () => new FIoStoreEncryptionIV(archive)) : [];
 
         var tocSectionIVCount = Header.GetTocSectionIVCount();
-        TocSectionsIVs = tocSectionIVCount > 0 ? archive.ReadArray(() => new FIoStoreEncryptionIV(Ar)) : [];
+        TocSectionsIVs = archive.ReadArray((int) tocSectionIVCount, () => new FIoStoreEncryptionIV(archive));
 
         // Compression methods
         var nameLength = (int) Header.CompressionMethodNameLength;
@@ -191,14 +191,14 @@ public class FIoStoreTocResource
             var hashSize = archive.Read<int>();
         
             archive.Position += hashSize + hashSize; // tocSignature and blockSignature both byte[hashSize]
-            if (bEncryptedTocSections) Ar.Position += hashSize; // IVSignature
+            if (bEncryptedTocSections) archive.Position += hashSize; // IVSignature
             archive.Position += FSHAHash.SIZE * Header.TocCompressedBlockEntryCount; // ChunkBlockSignature of FSHAHash[Header.TocCompressedBlockEntryCount]
 
             // You could verify hashes here but nah
         }
 
         if (Header.Version >= EIoStoreTocVersion.TocPatchFlags && Header.ContainerFlags.HasFlag(EIoContainerFlags.Patch))
-            PatchFlags = Ar.ReadArray<EIoStoreTocPatchFlags>((int) Header.TocEntryCount);
+            PatchFlags = archive.ReadArray<EIoStoreTocPatchFlags>((int) Header.TocEntryCount);
 
         // Directory index
         if (Header.Version >= EIoStoreTocVersion.DirectoryIndex &&
@@ -241,11 +241,11 @@ public class FIoStoreTocResource
 
     public void DecryptSections(FAesKey? key)
     {
-        if (bDecryptedSections || Header.ContainerFlags.HasFlag(EIoContainerFlags.Encrypted))
+        if (bDecryptedSections || !Header.HasEncryptedTocSections())
             return;
 
-        if (!Header.HasEncryptedTocSections())
-            return;
+        if (key == null)
+            throw new InvalidAesKeyException("Missing key for encrypted TOC sections");
 
         var tocSectionIVCount = Header.GetTocSectionIVCount();
         if (TocSectionsIVs.Length != tocSectionIVCount)

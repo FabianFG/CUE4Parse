@@ -167,7 +167,6 @@ public sealed class IoPackage : AbstractUePackage
                 PackageFlags = summary.PackageFlags,
                 TotalHeaderSize = summary.GraphDataOffset + (int) summary.HeaderSize,
                 NameOffset = (int) uassetAr.Position,
-                ExportCount = (summary.ExportBundleEntriesOffset - summary.ExportMapOffset) / FExportMapEntry.Size,
                 ExportOffset = summary.ExportMapOffset,
                 ImportCount = (summary.ExportMapOffset - summary.ImportMapOffset) / FPackageObjectIndex.Size,
                 ImportOffset = summary.ImportMapOffset,
@@ -242,6 +241,7 @@ public sealed class IoPackage : AbstractUePackage
 
             // Export map
             uassetAr.Position = summary.ExportMapOffset;
+            realm.Summary.ExportCount = (cellOffsets.CellImportMapOffset - summary.ExportMapOffset) / FExportMapEntry.Size;
             realm.ExportMap = uasset.ReadArray(realm.Summary.ExportCount, () => new FExportMapEntry(uassetAr));
 
             // Cell Import Map
@@ -257,7 +257,7 @@ public sealed class IoPackage : AbstractUePackage
                 var lastExportEnd = 0L;
                 void AddExport(long serialOffset, long serialSize)
                 {
-                    if (serialSize > uasset.Length || serialOffset > uasset.Length - serialSize)
+                    if (serialOffset < 0 || serialSize < 0 || serialOffset > uasset.Length - serialSize)
                         throw new ParserException("Corrupt Zen Header. An export is outside of package data");
 
                     lastExportEnd = Math.Max(lastExportEnd, serialOffset + serialSize);
@@ -271,12 +271,13 @@ public sealed class IoPackage : AbstractUePackage
 
                 uasset.Position = AlignUtils.Align(summary.HeaderSize + lastExportEnd, sizeof(long));
                 var bulkDataLookupTableSize = uasset.Read<long>();
-                realm.BulkDataLookupTable = uasset.ReadArray<FZenBulkDataLookupTableEntry>((int)bulkDataLookupTableSize / FZenBulkDataLookupTableEntry.Size);
+                realm.BulkDataLookupTable = uasset.ReadArray<FZenBulkDataLookupTableEntry>((int) (bulkDataLookupTableSize / FZenBulkDataLookupTableEntry.Size));
             }
 
             // Export bundle entries
-            uassetAr.Position = cellOffsets.CellImportMapOffset;
-            exportBundleEntries = uassetAr.ReadArray<FExportBundleEntry>(realm.Summary.ExportCount * 2);
+            uassetAr.Position = summary.ExportBundleEntriesOffset;
+            var bundleEntryCount = (realm.Summary.ExportCount + realm.CellExportMap.Length) * (int) EExportCommandType.ExportCommandType_Count;
+            exportBundleEntries = uassetAr.ReadArray<FExportBundleEntry>(bundleEntryCount);
 
             (var storeEntry, realm.ImportedPackageIds) = GetStoreEntryAndImportedPackageIds(realm, containerHeader, provider, isOptionalSegment);
             if (uassetAr.Game < GAME_UE5_3)
@@ -516,6 +517,9 @@ public sealed class IoPackage : AbstractUePackage
         }
         else foreach (var entry in realm.ExportBundleEntries)
         {
+            if (entry.LocalExportIndex >= realm.ExportMap.Length)
+                continue; // Cell export
+
             ProcessEntry(entry, realm.AllExportDataOffset + (int) realm.ExportMap[entry.LocalExportIndex].CookedSerialOffset, true);
         }
 
