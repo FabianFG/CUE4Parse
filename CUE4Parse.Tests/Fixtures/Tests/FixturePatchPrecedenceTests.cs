@@ -62,7 +62,7 @@ public class FixturePatchPrecedenceTests
         AssertSelectedArchive(packageEntry, "CUE4ParseFixtures-PatchBase_0_P.utoc");
     }
 
-    [Fact(Skip = "CUE-PARSER-004: FilesById currently overwrites package IDs in mount order instead of read priority.")]
+    [Fact]
     public void IoStorePatchPackageIdPrecedenceIsIndependentOfMountOrder()
     {
         using var provider = CreatePatchProvider(PatchContainerType.IoStore);
