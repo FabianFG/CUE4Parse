@@ -136,7 +136,9 @@ namespace CUE4Parse.UE4.IO.Objects
                     RefOnlyPackages.PackageIds = Ar.ReadArray<FPackageId>();
             }
 
-            if (Ar.Game is GAME_SilverPalace)
+            // Silver Palace's 12-byte v4 trailer (chunk number + extra word + bool) also shows up
+            // in the CN build, which uses standard AES keys and is read with GAME_UE5_4.
+            if (Ar.Game is GAME_SilverPalace || (Ar.Game is GAME_UE5_4 && Version == EIoContainerHeaderVersion.SoftPackageReferences && Ar.Length - Ar.Position == 3 * sizeof(int)))
                 Ar.Position += 8;
 
             if (Version == EIoContainerHeaderVersion.SoftPackageReferences)
