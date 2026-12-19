@@ -97,7 +97,7 @@ public sealed class IoPackage : AbstractUePackage
         string? archiveName = null)
         : base(uasset.Name.SubstringBeforeLast('.'), provider, archiveName)
     {
-        _globalData = provider?.GlobalData ?? throw new ParserException("Found IoStore Package but global data is missing, can't serialize");
+        _globalData = provider?.GlobalData ?? throw new IoGlobalException(uasset, "Found IoStore Package but global data is missing, can't serialize");
 
         var baseRealm = ReadRealm(uasset, containerHeader, provider, false, 0);
         _game = baseRealm.Archive.Game;
