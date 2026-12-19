@@ -139,7 +139,7 @@ namespace CUE4Parse.FileProvider.Vfs
                     // only load the normal package in this dict for later use by IoPackage.ImportedPackages
                     if (file is FIoStoreEntry { IsPackageData: true, IsOptionalPackage: false } ioEntry)
                     {
-                        (packageIndex ??= GetPackageIndex())[ioEntry.ChunkId.AsPackageId()] = file;
+                        AddPackage(packageIndex ??= GetPackageIndex(), ioEntry.ChunkId.AsPackageId(), file, readOrder);
                     }
                 }
             }
@@ -147,7 +147,7 @@ namespace CUE4Parse.FileProvider.Vfs
             {
                 var packageIndex = GetPackageIndex();
                 foreach (var (packageId, file) in packageFiles)
-                    packageIndex[packageId] = file;
+                    AddPackage(packageIndex, packageId, file, readOrder);
             }
 
             _indicesBag.Add(new KeyValuePair<long, IReadOnlyDictionary<string, GameFile>>(readOrder, newFiles));
@@ -157,8 +157,20 @@ namespace CUE4Parse.FileProvider.Vfs
             {
                 var optionalSegmentIndex = GetOptionalSegmentPackageIndex();
                 foreach (var (packageId, file) in optionalSegmentPackageFiles)
-                    optionalSegmentIndex[packageId] = file;
+                    AddPackage(optionalSegmentIndex, packageId, file, readOrder);
             }
+        }
+
+        /// <summary>
+        /// Indexes a package by id, keeping the one from the archive with the highest read order,
+        /// the same archive a lookup by path picks, whatever order the archives are mounted in.
+        /// </summary>
+        private static void AddPackage(ConcurrentDictionary<FPackageId, GameFile> packageIndex, FPackageId packageId, GameFile file, long readOrder)
+        {
+            packageIndex.AddOrUpdate(packageId,
+                static (_, arg) => arg.File,
+                static (_, existing, arg) => existing is VfsEntry { Vfs.ReadOrder: var existingReadOrder } && existingReadOrder > arg.ReadOrder ? existing : arg.File,
+                (File: file, ReadOrder: readOrder));
         }
 
         /// <summary>
