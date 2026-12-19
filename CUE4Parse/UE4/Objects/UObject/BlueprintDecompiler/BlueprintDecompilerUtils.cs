@@ -98,7 +98,7 @@ public static class BlueprintDecompilerUtils
 
         return "U";
     }
-
+    
     // Add_IntInt = UKismetMathLibrary::Add_IntInt(Temp_int_Loop_Counter_Variable, 1);
     // to
     // Add_IntInt = Temp_int_Loop_Counter_Variable + 1;
@@ -108,147 +108,168 @@ public static class BlueprintDecompilerUtils
         List<string> parametersList,
         string parameters)
     {
-        if (className.StartsWith("SolarisMathLibrary_") || className == "KismetMathLibrary")
+        try
         {
-            if (functionName.StartsWith("EqualEqual_")) return $"{parametersList[0]} == {parametersList[1]}";
-            if (functionName.StartsWith("NotEqual_")) return $"({parametersList[0]} != {parametersList[1]})";
-            if (functionName.StartsWith("NotEqualExactly_")) return $"({parametersList[0]} != {parametersList[1]})";
-            if (functionName.StartsWith("LessEqual_")) return $"({parametersList[0]} <= {parametersList[1]})";
-            if (functionName.StartsWith("Less_")) return $"({parametersList[0]} < {parametersList[1]})";
-            if (functionName.StartsWith("GreaterEqual_")) return $"({parametersList[0]} >= {parametersList[1]})";
-            if (functionName.StartsWith("Greater_")) return $"({parametersList[0]} > {parametersList[1]})";
-
-            if (functionName.StartsWith("Add_")) return $"{parametersList[0]} + {parametersList[1]}";
-            if (functionName.StartsWith("Xor_"))  return $"({parametersList[0]} ^ {parametersList[1]})";
-            if (functionName.StartsWith("Multiply_")) return $"({parametersList[0]} * {parametersList[1]})";
-            if (functionName.StartsWith("Percent_")) return $"({parametersList[0]} % {parametersList[1]})";
-            if (functionName.StartsWith("Or_")) return $"({parametersList[0]} | {parametersList[1]})";
-            if (functionName.StartsWith("Subtract_")) return $"{parametersList[0]} - {parametersList[1]}";
-            if (functionName.StartsWith("Not_PreBool")) return $"!{parametersList[0]}";
-            if (functionName.StartsWith("Not_")) return $"(~{parametersList[0]})";
-            if (functionName.StartsWith("Select")) return $"({parametersList[2]} ? {parametersList[0]} : {parametersList[1]})";
-            if (functionName.StartsWith("AddEquals")) return $"({parametersList[0]} += {parametersList[1]})";
-            if (functionName.StartsWith("Subtract")) return $"({parametersList[0]} - {parametersList[1]})";
-            if (functionName.StartsWith("Divide")) return $"({parametersList[0]} / {parametersList[1]})";
-            if (functionName.StartsWith("MultiplyByPi")) return $"({parametersList[0]} * π)";
-            if (functionName.StartsWith("Multiply")) return $"({parametersList[0]} * {parametersList[1]})";
-            if (functionName.StartsWith("BooleanAND")) return $"{parametersList[0]} && {parametersList[1]}";
-            if (functionName.StartsWith("BooleanNAND")) return $"!({parametersList[0]} && {parametersList[1]})";
-            if (functionName.StartsWith("BooleanOR")) return $"({parametersList[0]} || {parametersList[1]})";
-            if (functionName.StartsWith("BooleanXOR")) return $"{parametersList[0]} ^ {parametersList[1]}";
-            if (functionName.StartsWith("BooleanNOR")) return $"!({parametersList[0]} || {parametersList[1]})";
-            if (functionName.StartsWith("Floor")) return $"Floor({parametersList[0]})";
-            if (functionName.StartsWith("Abs")) return $"{parametersList[0]} < 0.0 ? -{parametersList[0]} : {parametersList[0]}";
-            if (functionName.StartsWith("CheckConstrainedFloat")) return $"{parametersList[2]} < {parametersList[0]} or {parametersList[2]} > {parametersList[1]}";
-            if (functionName == "Max") return $"(({parametersList[0]} > {parametersList[1]}) ? {parametersList[0]} : {parametersList[1]})";
-            if (functionName.StartsWith("Negate")) return $"-{parametersList[0]}";
-            if (functionName.StartsWith("Ceil")) return $"Ceil({parametersList[0]})";
-
-            if (functionName.StartsWith("UncheckedConvertI32I64")) return $"{parametersList[0]}";
-            if (functionName.StartsWith("MakeTransform")) return $"FTransform({parametersList[0]}, {parametersList[1]}, {parametersList[2]})";
-            if (functionName.StartsWith("Conv_VectorToTransform")) return $"FTransform({parametersList[0]})";
-            if (functionName.StartsWith("MakeVector2D")) return $"FVector({parametersList[0]}, {parametersList[1]})";
-            if (functionName.StartsWith("MakeVector")) return $"FVector({parametersList[0]}, {parametersList[1]}, {parametersList[2]})";
-            if (functionName.EndsWith("ToVector")) return $"FVector((float){parametersList[0]})";
-            if (functionName.StartsWith("MakeRotator")) return $"FRotator({parametersList[0]}, {parametersList[1]}, {parametersList[2]})";
-            if (functionName.StartsWith("MakeTimespan")) return $"FTimespan({parametersList[0]}, {parametersList[1]}, {parametersList[2]}, {parametersList[4]} * 1000 * 1000)";
-            if (functionName.StartsWith("MakeColor")) return $"FLinearColor({parametersList[0]}, {parametersList[1]}, {parametersList[2]}, {parametersList[3]})";
-            if (functionName.StartsWith("ComposeRotators")) return $"FRotator(FQuat({parametersList[0]}) * FQuat({parametersList[1]}))";
-            if (functionName.EndsWith("ToLinearColor")) return $"FLinearColor({parametersList[0]})";
-
-            if (functionName.StartsWith("Conv_IntToBool")) return $"({parametersList[0]} != 0)";
-            if (functionName.StartsWith("Conv_BoolToInt")) return $"({parametersList[0]} ? 1 : 0)";
-            if (functionName.StartsWith("Conv_BoolToByte")) return $"({parametersList[0]} ? 1 : 0)";
-            if (functionName.StartsWith("Conv_BoolToFloat")) return $"({parametersList[0]} ? 1.0f : 0.0f)";
-            if (functionName.StartsWith("Conv_BoolToDouble")) return $"({parametersList[0]} ? 1.0 : 0.0)";
-
-            if (functionName.EndsWith("ToDouble")) return $"((double){parametersList[0]})";
-            if (functionName.EndsWith("ToFloat")) return $"((float){parametersList[0]})";
-            if (functionName.EndsWith("ToInt64")) return $"((int64){parametersList[0]})";
-            if (functionName.EndsWith("ToInt")) return $"((int32){parametersList[0]})";
-            if (functionName.EndsWith("ToByte")) return $"((uint8){parametersList[0]})";
-
-            if (functionName == "BreakRotator")
+            if (className.StartsWith("SolarisMathLibrary_") || className == "KismetMathLibrary")
             {
-                return $@"{parametersList[1]} = {parametersList[0]}.Roll;
+                if (functionName.StartsWith("EqualEqual_")) return $"{parametersList[0]} == {parametersList[1]}";
+                if (functionName.StartsWith("NotEqual_")) return $"({parametersList[0]} != {parametersList[1]})";
+                if (functionName.StartsWith("NotEqualExactly_")) return $"({parametersList[0]} != {parametersList[1]})";
+                if (functionName.StartsWith("LessEqual_")) return $"({parametersList[0]} <= {parametersList[1]})";
+                if (functionName.StartsWith("Less_")) return $"({parametersList[0]} < {parametersList[1]})";
+                if (functionName.StartsWith("GreaterEqual_")) return $"({parametersList[0]} >= {parametersList[1]})";
+                if (functionName.StartsWith("Greater_")) return $"({parametersList[0]} > {parametersList[1]})";
+
+                if (functionName.StartsWith("Add_")) return $"{parametersList[0]} + {parametersList[1]}";
+                if (functionName.StartsWith("Xor_")) return $"({parametersList[0]} ^ {parametersList[1]})";
+                if (functionName.StartsWith("Multiply_")) return $"({parametersList[0]} * {parametersList[1]})";
+                if (functionName.StartsWith("Percent_")) return $"({parametersList[0]} % {parametersList[1]})";
+                if (functionName.StartsWith("Or_")) return $"({parametersList[0]} | {parametersList[1]})";
+                if (functionName.StartsWith("Subtract_")) return $"{parametersList[0]} - {parametersList[1]}";
+                if (functionName.StartsWith("Not_PreBool")) return $"!{parametersList[0]}";
+                if (functionName.StartsWith("Not_")) return $"(~{parametersList[0]})";
+                if (functionName.StartsWith("Select")) return $"({parametersList[2]} ? {parametersList[0]} : {parametersList[1]})";
+                if (functionName.StartsWith("AddEquals")) return $"({parametersList[0]} += {parametersList[1]})";
+                if (functionName.StartsWith("Subtract")) return $"({parametersList[0]} - {parametersList[1]})";
+                if (functionName.StartsWith("Divide")) return $"({parametersList[0]} / {parametersList[1]})";
+                if (functionName.StartsWith("MultiplyByPi")) return $"({parametersList[0]} * π)";
+                if (functionName.StartsWith("Multiply")) return $"({parametersList[0]} * {parametersList[1]})";
+                if (functionName.StartsWith("BooleanAND")) return $"{parametersList[0]} && {parametersList[1]}";
+                if (functionName.StartsWith("BooleanNAND")) return $"!({parametersList[0]} && {parametersList[1]})";
+                if (functionName.StartsWith("BooleanOR")) return $"({parametersList[0]} || {parametersList[1]})";
+                if (functionName.StartsWith("BooleanXOR")) return $"{parametersList[0]} ^ {parametersList[1]}";
+                if (functionName.StartsWith("BooleanNOR")) return $"!({parametersList[0]} || {parametersList[1]})";
+                if (functionName.StartsWith("Floor")) return $"Floor({parametersList[0]})";
+                if (functionName.StartsWith("Abs")) return $"{parametersList[0]} < 0.0 ? -{parametersList[0]} : {parametersList[0]}";
+                if (functionName.StartsWith("CheckConstrainedFloat")) return $"{parametersList[2]} < {parametersList[0]} or {parametersList[2]} > {parametersList[1]}";
+                if (functionName == "Max") return $"(({parametersList[0]} > {parametersList[1]}) ? {parametersList[0]} : {parametersList[1]})";
+                if (functionName.StartsWith("Negate")) return $"-{parametersList[0]}";
+                if (functionName.StartsWith("Ceil")) return $"Ceil({parametersList[0]})";
+
+                if (functionName.StartsWith("UncheckedConvertI32I64")) return $"{parametersList[0]}";
+                if (functionName.StartsWith("MakeTransform")) return $"FTransform({parametersList[0]}, {parametersList[1]}, {parametersList[2]})";
+                if (functionName.StartsWith("Conv_VectorToTransform")) return $"FTransform({parametersList[0]})";
+                if (functionName.StartsWith("MakeVector2D")) return $"FVector({parametersList[0]}, {parametersList[1]})";
+                if (functionName.StartsWith("MakeVector")) return $"FVector({parametersList[0]}, {parametersList[1]}, {parametersList[2]})";
+                if (functionName.EndsWith("ToVector")) return $"FVector((float){parametersList[0]})";
+                if (functionName.StartsWith("MakeRotator")) return $"FRotator({parametersList[0]}, {parametersList[1]}, {parametersList[2]})";
+                if (functionName.StartsWith("MakeTimespan")) return $"FTimespan({parametersList[0]}, {parametersList[1]}, {parametersList[2]}, {parametersList[4]} * 1000 * 1000)";
+                if (functionName.StartsWith("MakeColor")) return $"FLinearColor({parametersList[0]}, {parametersList[1]}, {parametersList[2]}, {parametersList[3]})";
+                if (functionName.StartsWith("ComposeRotators")) return $"FRotator(FQuat({parametersList[0]}) * FQuat({parametersList[1]}))";
+                if (functionName.EndsWith("ToLinearColor")) return $"FLinearColor({parametersList[0]})";
+
+                if (functionName.StartsWith("Conv_IntToBool")) return $"({parametersList[0]} != 0)";
+                if (functionName.StartsWith("Conv_BoolToInt")) return $"({parametersList[0]} ? 1 : 0)";
+                if (functionName.StartsWith("Conv_BoolToByte")) return $"({parametersList[0]} ? 1 : 0)";
+                if (functionName.StartsWith("Conv_BoolToFloat")) return $"({parametersList[0]} ? 1.0f : 0.0f)";
+                if (functionName.StartsWith("Conv_BoolToDouble")) return $"({parametersList[0]} ? 1.0 : 0.0)";
+
+                if (functionName.EndsWith("ToDouble")) return $"((double){parametersList[0]})";
+                if (functionName.EndsWith("ToFloat")) return $"((float){parametersList[0]})";
+                if (functionName.EndsWith("ToInt64")) return $"((int64){parametersList[0]})";
+                if (functionName.EndsWith("ToInt")) return $"((int32){parametersList[0]})";
+                if (functionName.EndsWith("ToByte")) return $"((uint8){parametersList[0]})";
+
+                if (functionName == "BreakRotator")
+                {
+                    return $@"{parametersList[1]} = {parametersList[0]}.Roll;
 {parametersList[2]} = {parametersList[0]}.Pitch;
 {parametersList[3]} = {parametersList[0]}.Yaw";
-            }
-            if (functionName == "BreakVector")
-            {
-                return $@"{parametersList[1]} = {parametersList[0]}.X;
+                }
+
+                if (functionName == "BreakVector")
+                {
+                    return $@"{parametersList[1]} = {parametersList[0]}.X;
 {parametersList[2]} = {parametersList[0]}.Y;
 {parametersList[3]} = {parametersList[0]}.Z";
-            }
-            if (functionName == "BreakVector2D")
-            {
-                return $@"{parametersList[1]} = {parametersList[0]}.X;
+                }
+
+                if (functionName == "BreakVector2D")
+                {
+                    return $@"{parametersList[1]} = {parametersList[0]}.X;
 {parametersList[2]} = {parametersList[0]}.Y";
-            }
-            if (functionName == "BreakTransform")
-            {
-                return $@"{parametersList[1]} = {parametersList[0]}.Location;
+                }
+
+                if (functionName == "BreakTransform")
+                {
+                    return $@"{parametersList[1]} = {parametersList[0]}.Location;
 {parametersList[2]} = {parametersList[0]}.Rotation;
 {parametersList[3]} = {parametersList[0]}.Scale";
-            }
-            if (functionName == "BreakColor")
-            {
-                return $@"{parametersList[1]} = {parametersList[0]}.R;
+                }
+
+                if (functionName == "BreakColor")
+                {
+                    return $@"{parametersList[1]} = {parametersList[0]}.R;
 {parametersList[2]} = {parametersList[0]}.G;
 {parametersList[3]} = {parametersList[0]}.B;
 {parametersList[4]} = {parametersList[0]}.A";
-            }
-            if (functionName.StartsWith("Clamp"))
-            {
-                return $"(({parametersList[0]} < {parametersList[1]}) ? {parametersList[1]} : (({parametersList[0]} > {parametersList[2]}) ? {parametersList[2]} : {parametersList[0]}))";
-            }
-            if (functionName.StartsWith("Lerp"))
-            {
-                return $"{parametersList[0]} + {parametersList[2]} * ({parametersList[1]} - {parametersList[0]})";
-            }
-        }
-        if (className == "KismetStringLibrary")
-        {
-            if (functionName.StartsWith("EqualEqual_")) return $"{parametersList[0]} == {parametersList[1]}";
-            if (functionName.StartsWith("NotEqual_")) return $"({parametersList[0]} != {parametersList[1]})";
+                }
 
-            if (functionName.EndsWith("ToDouble")) return $"(double){parametersList[0]}";
-            if (functionName.EndsWith("ToFloat")) return $"(float){parametersList[0]}";
-            if (functionName.EndsWith("ToInt64")) return $"(int64){parametersList[0]}";
-            if (functionName.EndsWith("ToInt")) return $"(int32){parametersList[0]}";
-            if (functionName.EndsWith("ToByte")) return $"(uint8){parametersList[0]}";
+                if (functionName.StartsWith("ClampAxis")) return $"ClampAxis({parametersList[0]})";
+                if (functionName.StartsWith("ClampAngle")) return $"ClampAngle({parametersList[0]}, {parametersList[1]}, {parametersList[2]})";
+                if (functionName.StartsWith("ClampVectorSize")) return $"ClampVectorSize({parametersList[0]}, {parametersList[1]}, {parametersList[2]})";
+                if (functionName.StartsWith("Clamp"))
+                {
+                    return $"(({parametersList[0]} < {parametersList[1]}) ? {parametersList[1]} : (({parametersList[0]} > {parametersList[2]}) ? {parametersList[2]} : {parametersList[0]}))";
+                }
 
-            if (functionName.StartsWith("Conv_BoolToString")) return $"{parametersList[0]} ? \"true\" : \"false\"";
-            if (functionName.EndsWith("ToString")) return $"FString({parametersList[0]})";
-            if (functionName.EndsWith("ToName")) return $"FName({parametersList[0]})";
-            if (functionName.StartsWith("Concat_StrStr")) return string.Join(" + ", parametersList);
-            if (functionName.StartsWith("ParseIntoArray")) return $"{parametersList[0]}.Split({parametersList[1]}, /* removeEmpty = */ {parametersList[2]})";
-            if (functionName.StartsWith("Contains")) return $"{parametersList[0]}.Contains({parametersList[1]}, /* removeEmpty = */ {parametersList[2]})";
-            if (functionName.StartsWith("JoinStringArray")) return $"{parametersList[0]}.Join({parametersList[1]})";
-            if (functionName.StartsWith("Replace")) return $"{parametersList[0]}.Replace({parametersList[1]}, {parametersList[2]}, /* SearchCase = */ {parametersList[3]})";
-            if (functionName.StartsWith("StartsWith")) return $"{parametersList[0]}.StartsWith({parametersList[1]}, /* SearchCase = */ {parametersList[2]})";
-            // if (functionName.StartsWith("Contains")) return $"{parametersList[0]}.Contains({parametersList[1]}, /* bUseCase = */ {parametersList[2]}, /* bSearchFromEnd = */ {parametersList[3]})";
-            if (functionName.StartsWith("IsNumeric")) return $"{parametersList[0]}.IsNumeric()";
-            if (functionName.StartsWith("Len")) return $"{parametersList[0]}.Length";
-        }
-        if (className == "KismetSystemLibrary")
-        {
-            if (functionName.StartsWith("IsValid") || functionName.StartsWith("Conv_SoftClassReferenceToClass") || functionName.StartsWith("Conv_SoftObjectReferenceToObject") || (functionName.StartsWith("Make") && parametersList.Count == 1))
-            {
-                return $"{parametersList[0]}";
+                if (functionName.StartsWith("Lerp"))
+                {
+                    return $"{parametersList[0]} + {parametersList[2]} * ({parametersList[1]} - {parametersList[0]})";
+                }
             }
-            if (functionName.StartsWith("Conv_ObjectToSoftObjectReference") || functionName.StartsWith("Conv_SoftObjPathToSoftObjRef")) return $"TSoftObjectPtr<UObject>({parametersList[0]})";
-            if (functionName.StartsWith("Delay") && parametersList.Count == 3) return $"Delay({parametersList[1]}f);\n{parametersList[2]}";
-            if (functionName.StartsWith("Conv_SoftClassPathToSoftClassRef")) return $"TSoftClassPtr<UObject>({parametersList[0]})";
-            if (functionName.StartsWith("Conv_ClassToSoftClassReference")) return $"TSoftClassPtr<UObject>(*{parametersList[0]})";
+
+            if (className == "KismetStringLibrary")
+            {
+                if (functionName.StartsWith("EqualEqual_")) return $"{parametersList[0]} == {parametersList[1]}";
+                if (functionName.StartsWith("NotEqual_")) return $"({parametersList[0]} != {parametersList[1]})";
+
+                if (functionName.EndsWith("ToDouble")) return $"(double){parametersList[0]}";
+                if (functionName.EndsWith("ToFloat")) return $"(float){parametersList[0]}";
+                if (functionName.EndsWith("ToInt64")) return $"(int64){parametersList[0]}";
+                if (functionName.EndsWith("ToInt")) return $"(int32){parametersList[0]}";
+                if (functionName.EndsWith("ToByte")) return $"(uint8){parametersList[0]}";
+
+                if (functionName.StartsWith("Conv_BoolToString")) return $"{parametersList[0]} ? \"true\" : \"false\"";
+                if (functionName.EndsWith("ToString")) return $"FString({parametersList[0]})";
+                if (functionName.EndsWith("ToName")) return $"FName({parametersList[0]})";
+                if (functionName.StartsWith("Concat_StrStr")) return string.Join(" + ", parametersList);
+                if (functionName.StartsWith("ParseIntoArray")) return $"{parametersList[0]}.Split({parametersList[1]}, /* removeEmpty = */ {parametersList[2]})";
+                if (functionName.StartsWith("Contains")) return $"{parametersList[0]}.Contains({parametersList[1]}, /* removeEmpty = */ {parametersList[2]})";
+                if (functionName.StartsWith("JoinStringArray")) return $"{parametersList[0]}.Join({parametersList[1]})";
+                if (functionName.StartsWith("Replace")) return $"{parametersList[0]}.Replace({parametersList[1]}, {parametersList[2]}, /* SearchCase = */ {parametersList[3]})";
+                if (functionName.StartsWith("StartsWith")) return $"{parametersList[0]}.StartsWith({parametersList[1]}, /* SearchCase = */ {parametersList[2]})";
+                // if (functionName.StartsWith("Contains")) return $"{parametersList[0]}.Contains({parametersList[1]}, /* bUseCase = */ {parametersList[2]}, /* bSearchFromEnd = */ {parametersList[3]})";
+                if (functionName.StartsWith("IsNumeric")) return $"{parametersList[0]}.IsNumeric()";
+                if (functionName.StartsWith("Len")) return $"{parametersList[0]}.Length";
+            }
+
+            if (className == "KismetSystemLibrary")
+            {
+                if (functionName.StartsWith("IsValid") || functionName.StartsWith("Conv_SoftClassReferenceToClass") || functionName.StartsWith("Conv_SoftObjectReferenceToObject") || (functionName.StartsWith("Make") && parametersList.Count == 1))
+                {
+                    return $"{parametersList[0]}";
+                }
+
+                if (functionName.StartsWith("Conv_ObjectToSoftObjectReference") || functionName.StartsWith("Conv_SoftObjPathToSoftObjRef")) return $"TSoftObjectPtr<UObject>({parametersList[0]})";
+                if (functionName.StartsWith("Delay") && parametersList.Count == 3) return $"Delay({parametersList[1]}f);\n{parametersList[2]}";
+                if (functionName.StartsWith("Conv_SoftClassPathToSoftClassRef")) return $"TSoftClassPtr<UObject>({parametersList[0]})";
+                if (functionName.StartsWith("Conv_ClassToSoftClassReference")) return $"TSoftClassPtr<UObject>(*{parametersList[0]})";
+            }
+
+            if (className == "KismetInputLibrary" || className == "BlueprintGameplayTagLibrary" || className == "FortKismetLibrary" || className == "KismetTextLibrary")
+            {
+                if (functionName.StartsWith("EqualEqual_")) return $"{parametersList[0]} == {parametersList[1]}";
+                if (functionName.StartsWith("NotEqual_")) return $"({parametersList[0]} != {parametersList[1]})";
+                if (functionName.EndsWith("ToText")) return $"FText({parametersList[0]})";
+                if (functionName.EndsWith("ToString")) return $"FString({parametersList[0]})";
+            }
         }
-        if (className == "KismetInputLibrary" || className == "BlueprintGameplayTagLibrary" || className == "FortKismetLibrary" || className == "KismetTextLibrary")
+        catch (ArgumentOutOfRangeException)
         {
-            if (functionName.StartsWith("EqualEqual_")) return $"{parametersList[0]} == {parametersList[1]}";
-            if (functionName.StartsWith("NotEqual_")) return $"({parametersList[0]} != {parametersList[1]})";
-            if (functionName.EndsWith("ToText")) return $"FText({parametersList[0]})";
-            if (functionName.EndsWith("ToString"))  return $"FString({parametersList[0]})";
+            // ignore
         }
+
 
         // Doesn't work on UE4 as GetPrefix requires mappings
         return $"{GetPrefix(className)}{className}::{functionName}({parameters})";
@@ -260,36 +281,44 @@ public static class BlueprintDecompilerUtils
         List<string> parametersList,
         string parameters)
     {
-        if (className == "KismetArrayLibrary")
+        try
         {
-            if (functionName.StartsWith("Array_Length")) return $"{parametersList[0]}.Length";
-            if (functionName.StartsWith("Array_IsNotEmpty")) return $"{parametersList[0]}.Length > 0";
-            if (functionName.StartsWith("Array_LastIndex")) return $"{parametersList[0]}.Length - 1";
-            if (functionName.StartsWith("Array_Clear")) return $"{parametersList[0]}.Clear()";
-            if (functionName.StartsWith("Array_Identical")) return $"{parametersList[0]} == {parametersList[1]}";
-            if (functionName.StartsWith("Array_Remove")) return $"{parametersList[0]}.Remove({parametersList[1]})";
-            if (functionName.StartsWith("Array_Add")) return $"{parametersList[0]}.Add({parametersList[1]})";
-            if (functionName.StartsWith("Array_Get")) return $"{parametersList[2]} = {parametersList[0]}[{parametersList[1]}]";
-            if (functionName.StartsWith("Array_Contains")) return $"{parametersList[0]}[{parametersList[1]}]";
-            if (functionName.StartsWith("Array_IsValidIndex")) return $"{parametersList[0]}[{parametersList[1]}]";
-            if (functionName.StartsWith("Array_Insert")) return $"{parametersList[0]}[{parametersList[2]}] = {parametersList[1]}";
+            if (className == "KismetArrayLibrary")
+            {
+                if (functionName.StartsWith("Array_Length")) return $"{parametersList[0]}.Length";
+                if (functionName.StartsWith("Array_IsNotEmpty")) return $"{parametersList[0]}.Length > 0";
+                if (functionName.StartsWith("Array_LastIndex")) return $"{parametersList[0]}.Length - 1";
+                if (functionName.StartsWith("Array_Clear")) return $"{parametersList[0]}.Clear()";
+                if (functionName.StartsWith("Array_Identical")) return $"{parametersList[0]} == {parametersList[1]}";
+                if (functionName.StartsWith("Array_Remove")) return $"{parametersList[0]}.Remove({parametersList[1]})";
+                if (functionName.StartsWith("Array_Add")) return $"{parametersList[0]}.Add({parametersList[1]})";
+                if (functionName.StartsWith("Array_Get")) return $"{parametersList[2]} = {parametersList[0]}[{parametersList[1]}]";
+                if (functionName.StartsWith("Array_Contains")) return $"{parametersList[0]}[{parametersList[1]}]";
+                if (functionName.StartsWith("Array_IsValidIndex")) return $"{parametersList[0]}[{parametersList[1]}]";
+                if (functionName.StartsWith("Array_Insert")) return $"{parametersList[0]}[{parametersList[2]}] = {parametersList[1]}";
+            }
+
+            if (className == "BlueprintMapLibrary")
+            {
+                if (functionName.StartsWith("Map_Length")) return $"{parametersList[0]}.Length";
+                if (functionName.StartsWith("Map_Remove")) return $"{parametersList[0]}.Remove({parametersList[1]})";
+                if (functionName.StartsWith("Map_Contains")) return $"{parametersList[0]}[{parametersList[1]}]";
+                if (functionName.StartsWith("Map_Get")) return $"{parametersList[2]} = {parametersList[0]}[{parametersList[1]}]";
+            }
+
+            if (className == "BlueprintSetLibrary")
+            {
+                if (functionName.StartsWith("Set_AddItems")) return $"{parametersList[0]}.Add({parametersList[1]})";
+                if (functionName.StartsWith("Set_Clear")) return $"{parametersList[0]}.Clear()";
+                if (functionName.StartsWith("Set_Difference")) return $"{parametersList[2]} = {parametersList[0]} == {parametersList[1]}";
+                if (functionName.StartsWith("Set_IsEmpty")) return $"{parametersList[0]}.Length == 0";
+            }
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // ignore
         }
 
-        if (className == "BlueprintMapLibrary")
-        {
-            if (functionName.StartsWith("Map_Length")) return $"{parametersList[0]}.Length";
-            if (functionName.StartsWith("Map_Remove")) return $"{parametersList[0]}.Remove({parametersList[1]})";
-            if (functionName.StartsWith("Map_Contains")) return $"{parametersList[0]}[{parametersList[1]}]";
-            if (functionName.StartsWith("Map_Get")) return $"{parametersList[2]} = {parametersList[0]}[{parametersList[1]}]";
-        }
-
-        if (className == "BlueprintSetLibrary")
-        {
-            if (functionName.StartsWith("Set_AddItems")) return $"{parametersList[0]}.Add({parametersList[1]})";
-            if (functionName.StartsWith("Set_Clear")) return $"{parametersList[0]}.Clear()";
-            if (functionName.StartsWith("Set_Difference")) return $"{parametersList[2]} = {parametersList[0]} == {parametersList[1]}";
-            if (functionName.StartsWith("Set_IsEmpty")) return $"{parametersList[0]}.Length == 0";
-        }
 
         // Doesn't work on UE4 as GetPrefix requires mappings
         return $"{GetPrefix(className)}{className}::{functionName}({parameters})";
