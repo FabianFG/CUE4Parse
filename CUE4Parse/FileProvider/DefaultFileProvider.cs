@@ -127,7 +127,7 @@ namespace CUE4Parse.FileProvider
                 if (!GameFile.UePackagePayloadExtensionsSet.Contains(upperExt))
                     packageCount++;
 
-                var osFile = new OsGameFile(_workingDirectory, file, mountPoint, Versions);
+                var osFile = new OsGameFile(directory, file, mountPoint, Versions);
                 osFiles[osFile.Path] = osFile;
             }
 

@@ -259,7 +259,12 @@ public sealed class ExportSession(Action<StreamingLevelFilterArgs, CancellationT
 
     internal string ResolveOutputPath(string savePath, string ext, string? nameSuffix = null)
     {
-        var fullPath = Path.Combine(BaseDirectory.FullName, savePath) + nameSuffix + '.' + ext.ToLower();
+        var root = BaseDirectory.FullName;
+        var fullPath = Path.GetFullPath(Path.Combine(root, savePath) + nameSuffix + (string.IsNullOrEmpty(ext) ? "" : "." + ext.ToLowerInvariant()));
+        var prefix = Path.EndsInDirectorySeparator(root) ? root : root + Path.DirectorySeparatorChar;
+        if (!fullPath.StartsWith(prefix, StringComparison.Ordinal))
+            throw new InvalidOperationException($"Export path escapes the output directory: {fullPath}");
+
         var dir = Path.GetDirectoryName(fullPath) ?? throw new InvalidOperationException($"Cannot determine directory for path: {fullPath}");
         Directory.CreateDirectory(dir);
         return fullPath.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);

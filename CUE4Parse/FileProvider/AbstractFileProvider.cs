@@ -498,7 +498,11 @@ namespace CUE4Parse.FileProvider
             var lastPart = path.SubstringAfterLast('/');
             // This part is only for FSoftObjectPaths and not really needed anymore internally, but it's still in here for user input
             if (lastPart.Contains('.') && lastPart.SubstringBefore('.') == lastPart.SubstringAfter('.'))
-                path = string.Concat(path.SubstringBeforeWithLast('/'), lastPart.SubstringBefore('.'));
+            {
+                lastPart = lastPart.SubstringBefore('.');
+                path = string.Concat(path.SubstringBeforeWithLast('/'), lastPart);
+            }
+
             if (path[^1] != '/' && !lastPart.Contains('.') && Versions.Game >= GAME_UE4_0)
                 path += "." + GameFile.UePackageExtensions[0]; // uasset
 
@@ -523,6 +527,13 @@ namespace CUE4Parse.FileProvider
             else if (PathComparer.Equals(root, ProjectName))
             {
                 // everything should be good
+            }
+            // Check IoStore by package ID first because a loose .uplugin can point to the wrong folder
+            else if (this is IVfsFileProvider vfs &&
+                     (path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".umap", StringComparison.OrdinalIgnoreCase)) &&
+                     vfs.FilesById.TryGetValue(FPackageId.FromName("/" + path.SubstringBeforeLast('.')), out var package))
+            {
+                ret = package.Path;
             }
             else if (VirtualPaths.TryGetValue(root, out var use))
             {
