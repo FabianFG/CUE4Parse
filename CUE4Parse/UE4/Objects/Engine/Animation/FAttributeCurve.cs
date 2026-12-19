@@ -1,4 +1,5 @@
 using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Assets.Objects.Properties;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.UObject;
@@ -15,7 +16,7 @@ public struct FAttributeCurve : IUStruct
 {
     public FAttributeKey[] Keys;
     public FSoftObjectPath ScriptStructPath;
-    public FStructFallback[] Values;
+    public FScriptStruct[] Values;
 
     public FAttributeCurve(FAssetArchive Ar)
     {
@@ -29,10 +30,10 @@ public struct FAttributeCurve : IUStruct
         if( assetPath.Text.StartsWith("/Script"))
         {
             var ScriptStructType = ScriptStructPath.AssetPathName.Text.SubstringAfterLast('.');
-            Values = new FStructFallback[Keys.Length];
+            Values = new FScriptStruct[Keys.Length];
             for (var i = 0; i < Keys.Length; i++)
             {
-                Values[i] = new FStructFallback(Ar, ScriptStructType);
+                Values[i] = new FScriptStruct(Ar, ScriptStructType, null, ReadType.NORMAL);
             }
         }
         else
