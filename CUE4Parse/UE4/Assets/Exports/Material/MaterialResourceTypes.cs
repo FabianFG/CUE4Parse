@@ -1546,7 +1546,7 @@ public class FMaterialShaderMap : TShaderMap<FMaterialShaderMapContent, FShaderM
 
     public new void Deserialize(FMaterialResourceProxyReader Ar)
     {
-        if (Ar.Game >= GAME_UE6_0)
+        if (Ar.Game >= GAME_UE5_9)
         {
             base.Deserialize(Ar);
             ShaderMapId = new FMaterialShaderMapId(Ar);
