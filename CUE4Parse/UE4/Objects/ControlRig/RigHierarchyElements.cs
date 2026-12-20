@@ -647,8 +647,8 @@ public struct FControlSettingsTopology
         FilteredChannels = Ar.ReadArray<ERigControlTransformChannel>();
         PreferredRotationOrder = Ar.Read<EEulerRotationOrder>();
         bUsePreferredRotationOrder = Ar.ReadBoolean();
-        //if (FControlRigObjectVersion.Get(Ar) >= FControlRigObjectVersion.Type.ControlLayeredCombineMode)
-            //LayeredCombineMode = EnumUtils.GetValueByName<ERigControlLayeredCombineMode>(Ar.ReadFName().Text);
+        if (FControlRigObjectVersion.Get(Ar) >= FControlRigObjectVersion.Type.ControlLayeredCombineMode)
+            LayeredCombineMode = EnumUtils.GetValueByName<ERigControlLayeredCombineMode>(Ar.ReadFName().Text);
     }
 }
 
@@ -660,7 +660,6 @@ public struct FControlSettingsData
 
     public FControlSettingsData(FArchive Ar)
     {
-
         DrivenControls = Ar.ReadArray(() => new FRigElementKey(Ar));
         Customization = new FRigControlElementCustomization(Ar);
         ShapeSettings = new FRigControlShapeData(Ar);

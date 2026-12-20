@@ -192,7 +192,7 @@ public static class FControlRigObjectVersion
             < GAME_UE5_6 => Type.RigHierarchyIndirectElementStorage,
             < GAME_UE5_7 => Type.RigHierarchyPreviousNameAndParentMapUsingHierarchyKey,
             < GAME_UE5_8 => Type.OverridesStoreTOCDataForProperties,
-            < GAME_UE6_0 => Type.OverridesStoreLeafPropertyHashOnly,
+            < GAME_UE5_9 => Type.OverridesStoreLeafPropertyHashOnly,
             _ => Type.LatestVersion
         };
     }

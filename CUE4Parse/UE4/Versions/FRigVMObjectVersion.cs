@@ -115,7 +115,7 @@ public static class FRigVMObjectVersion
             < GAME_UE5_6 => Type.FunctionHeaderLayoutStoresCategoryExpansion,
             < GAME_UE5_7 => Type.ByteCodeCleanup,
             < GAME_UE5_8 => Type.LocalizedRegistry,
-            < GAME_UE6_0 => Type.GuidForVariables,
+            < GAME_UE5_9 => Type.GuidForVariables,
             _ => Type.LatestVersion
         };
     }
