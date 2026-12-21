@@ -1,34 +1,33 @@
-﻿using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
 
-namespace CUE4Parse.UE4.Assets.Exports.Animation
+namespace CUE4Parse.UE4.Assets.Exports.Animation;
+
+public abstract class UAnimationAsset : UObject
 {
-    public abstract class UAnimationAsset : UObject
+    public FPackageIndex? Skeleton { get; private set; } // USkeleton
+    public FGuid SkeletonGuid;
+
+    public override void Deserialize(FAssetArchive Ar, long validPos)
     {
-        public FPackageIndex? Skeleton { get; private set; } // USkeleton
-        public FGuid SkeletonGuid;
+        base.Deserialize(Ar, validPos);
 
-        public override void Deserialize(FAssetArchive Ar, long validPos)
+        Skeleton = GetOrDefault<FPackageIndex?>(nameof(Skeleton));
+
+        if (Ar.Ver >= EUnrealEngineObjectUE4Version.SKELETON_GUID_SERIALIZATION)
         {
-            base.Deserialize(Ar, validPos);
-
-            Skeleton = GetOrDefault<FPackageIndex?>(nameof(Skeleton));
-
-            if (Ar.Ver >= EUnrealEngineObjectUE4Version.SKELETON_GUID_SERIALIZATION)
-            {
-                SkeletonGuid = Ar.Read<FGuid>();
-            }
+            SkeletonGuid = Ar.Read<FGuid>();
         }
+    }
 
-        protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer)
-        {
-            base.WriteJson(writer, serializer);
+    protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer)
+    {
+        base.WriteJson(writer, serializer);
 
-            writer.WritePropertyName(nameof(SkeletonGuid));
-            serializer.Serialize(writer, SkeletonGuid);
-        }
+        writer.WritePropertyName(nameof(SkeletonGuid));
+        serializer.Serialize(writer, SkeletonGuid);
     }
 }

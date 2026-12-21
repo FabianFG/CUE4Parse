@@ -1,10 +1,9 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 
-namespace CUE4Parse.UE4.Assets.Exports.Animation
+namespace CUE4Parse.UE4.Assets.Exports.Animation;
+
+[StructLayout(LayoutKind.Sequential)]
+public readonly struct FBoneNode : IUStruct
 {
-    [StructLayout(LayoutKind.Sequential)]
-    public readonly struct FBoneNode : IUStruct
-    {
-        public readonly EBoneTranslationRetargetingMode TranslationRetargetingMode;
-    }
+    public readonly EBoneTranslationRetargetingMode TranslationRetargetingMode;
 }

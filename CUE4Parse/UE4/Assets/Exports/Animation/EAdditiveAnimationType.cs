@@ -1,10 +1,9 @@
-﻿namespace CUE4Parse.UE4.Assets.Exports.Animation
+namespace CUE4Parse.UE4.Assets.Exports.Animation;
+
+public enum EAdditiveAnimationType
 {
-    public enum EAdditiveAnimationType
-    {
-        AAT_None,
-        AAT_LocalSpaceBase,
-        AAT_RotationOffsetMeshSpace,
-        AAT_MAX
-    }
+    AAT_None,
+    AAT_LocalSpaceBase,
+    AAT_RotationOffsetMeshSpace,
+    AAT_MAX
 }

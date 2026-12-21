@@ -1,7 +1,7 @@
-﻿namespace CUE4Parse.UE4.Assets.Exports.Animation
+namespace CUE4Parse.UE4.Assets.Exports.Animation;
+
+public enum EBoneTranslationRetargetingMode : byte
 {
-    public enum EBoneTranslationRetargetingMode : byte
-    {
 		/** Use translation from animation data. */
 		Animation,
 		/** Use fixed translation from Skeleton. */
@@ -13,4 +13,3 @@
 		/** Apply delta orientation and scale from ref pose */
 		OrientAndScale,
 	}
-}

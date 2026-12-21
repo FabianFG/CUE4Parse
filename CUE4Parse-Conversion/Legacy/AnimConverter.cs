@@ -276,6 +276,8 @@ namespace CUE4Parse_Conversion.Animations
                 case EAdditiveBasePoseType.ABPT_LocalAnimFrame:
                     referencePoses = FAnimationRuntime.LoadAsPoses(animSeq, skeleton, refFrameIndex);
                     break;
+                case EAdditiveBasePoseType.ABPT_AnimFrame or EAdditiveBasePoseType.ABPT_AnimScaled when refPoseSeq == null:
+                    throw new ParserException($"Cannot convert additive animation '{animSeq.OriginalSequence.Name}' because its reference animation '{animSeq.OriginalSequence.RefPoseSeq?.GetPathName() ?? "None"}' could not be loaded.");
                 default:
                 {
                     var refPoseSkel = refPoseSeq?.Skeleton?.Load<USkeleton>() ?? skeleton;
