@@ -19,7 +19,7 @@ public sealed class FByteArrayData : TBulkData<byte>
     public FByteArrayData(Lazy<byte[]?> data) : base(data) { }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override int GetDataSize() => Data!.Length;
+    public override int GetDataSize() => Data?.Length ?? 0;
 }
 
 [JsonConverter(typeof(FByteBulkDataConverter))]
@@ -43,12 +43,13 @@ public sealed class FByteBulkData : TBulkData<byte>
 
         if (Header.SizeOnDisk == 0 || BulkDataFlags.HasFlag(BULKDATA_Unused))
         {
+            SetData(() => []);
             return;
         }
 
         _savedAr = Ar;
 
-        _data = new Lazy<byte[]?>(() =>
+        SetData(() =>
         {
             return ReadBulkDataInto(out var data) ? data : null;
         });

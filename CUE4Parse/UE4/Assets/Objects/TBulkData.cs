@@ -21,8 +21,12 @@ public abstract class TBulkData<T> where T: struct
     public FByteBulkDataHeader Header { get; init; }
     public EBulkDataFlags BulkDataFlags => Header.BulkDataFlags;
 
-    public T[]? Data => _data?.Value;
-    protected Lazy<T[]?>? _data { get; init; }
+    public T[]? Data => Volatile.Read(ref _data)?.Value;
+    protected Lazy<T[]?>? _data;
+
+    /// <summary>Rebuilds the lazy data after <see cref="ReleaseData"/>; null when the payload was handed in
+    /// as an array/lazy and cannot be re-read.</summary>
+    private Func<T[]?>? _dataFactory;
 
     protected FAssetArchive? _savedAr { get; init; }
     protected string? _savedTfc { get; init; }
@@ -52,7 +56,8 @@ public abstract class TBulkData<T> where T: struct
         Header = new FByteBulkDataHeader(Ar);
         if (Header.SizeOnDisk == 0 || BulkDataFlags.HasFlag(BULKDATA_Unused))
         {
-            _data = new Lazy<T[]?>(() => []);
+            _dataFactory = () => [];
+            _data = new Lazy<T[]?>(_dataFactory);
             return;
         }
 
@@ -64,7 +69,26 @@ public abstract class TBulkData<T> where T: struct
             Ar.Position += Header.SizeOnDisk;
         }
 
-        _data = new Lazy<T[]?>(() => ReadBulkDataInto(out var data) ? data : null);
+        _dataFactory = () => ReadBulkDataInto(out var data) ? data : null;
+        _data = new Lazy<T[]?>(_dataFactory);
+    }
+
+    /// <summary>
+    /// Drops the materialised payload; the next <see cref="Data"/> access re-reads it from the archive.
+    /// No-op when the payload has no re-readable source (array or caller-supplied lazy).
+    /// </summary>
+    public void ReleaseData()
+    {
+        var factory = _dataFactory;
+        if (factory is null) return;
+        Interlocked.Exchange(ref _data, new Lazy<T[]?>(factory));
+    }
+
+    /// <summary>Installs a re-readable payload (derived types that build their own lazy data).</summary>
+    protected void SetData(Func<T[]?> factory)
+    {
+        _dataFactory = factory;
+        _data = new Lazy<T[]?>(factory);
     }
 
     /// <summary>
@@ -79,9 +103,10 @@ public abstract class TBulkData<T> where T: struct
     /// </summary>
     public T[]? ReadDataOnce(bool returnCachedData = true)
     {
-        if (_data is { IsValueCreated: true })
+        var lazy = Volatile.Read(ref _data);
+        if (lazy is { IsValueCreated: true })
         {
-            var cached = _data.Value;
+            var cached = lazy.Value;
             if (cached is null) return null;
 
             return returnCachedData ? cached : (T[]) cached.Clone();
