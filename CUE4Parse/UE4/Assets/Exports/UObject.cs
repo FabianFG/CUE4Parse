@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using CUE4Parse.GameTypes.Krafton.PUBGNewState.Assets;
+using CUE4Parse.GameTypes.MisaOnline;
 using CUE4Parse.MappingsProvider;
 using CUE4Parse.UE4.Assets.Exports.Component;
 using CUE4Parse.UE4.Assets.Objects;
@@ -122,7 +123,8 @@ public class UObject : AbstractPropertyHolder
             if (Class.Object?.Value is not UStruct struc)
                 throw new ParserException(Ar, "Found unversioned properties but object's class is not a struct");
 
-            DeserializePropertiesUnversioned(Properties = [], Ar, struc);
+            if (Ar.Game != GAME_MisaOnline || struc is UScriptClass || !MisaOnlineBlueprintActor.TryRead(this, struc, Ar, validPos))
+                DeserializePropertiesUnversioned(Properties = [], Ar, struc);
         }
         else
         {
@@ -349,7 +351,11 @@ public class UObject : AbstractPropertyHolder
 
     internal static void DeserializePropertiesUnversioned(List<FPropertyTag> properties, FAssetArchive Ar, UStruct struc)
     {
-        var header = new FUnversionedHeader(Ar);
+        var misaSeed = Ar.Game == EGame.GAME_MisaOnline &&
+                       Ar.Versions.Options.TryGetValue(MisaOnlineUnversionedHeaderCipher.OptionName, out var newHeaders) && newHeaders
+            ? MisaOnlineUnversionedHeaderCipher.GetSeed(struc.Name, Ar.Name, Ar.Position)
+            : 0;
+        var header = new FUnversionedHeader(Ar, misaSeed);
         if (!header.HasValues)
             return;
         var type = struc.Name;
@@ -365,14 +371,21 @@ public class UObject : AbstractPropertyHolder
             throw new ParserException(Ar, "Missing prop mappings for type " + type);
         }
 
+        var sourceIndices = Ar.Game == EGame.GAME_MisaOnline
+            ? MisaOnlineUnversionedPropertyIndex.GetSourceIndices(propMappings.CountProperties(true), misaSeed)
+            : null;
+
         using var it = new FIterator(header);
         do
         {
             var (val, isNonZero) = it.Current;
+            var propertyIndex = sourceIndices is not null && (uint) val < (uint) sourceIndices.Length
+                ? sourceIndices[val]
+                : val;
             // The value has content and needs to be serialized normally
             if (isNonZero)
             {
-                if (propMappings.TryGetValue(val, out var propertyInfo))
+                if (propMappings.TryGetValue(propertyIndex, out var propertyInfo))
                 {
                     var tag = new FPropertyTag(Ar, propertyInfo, ReadType.NORMAL);
                     if (tag.Tag != null)
@@ -390,7 +403,7 @@ public class UObject : AbstractPropertyHolder
             // The value is serialized as zero meaning we don't have to read any bytes here
             else
             {
-                if (propMappings.TryGetValue(val, out var propertyInfo))
+                if (propMappings.TryGetValue(propertyIndex, out var propertyInfo))
                 {
                     properties.Add(new FPropertyTag(Ar, propertyInfo, ReadType.ZERO));
                 }

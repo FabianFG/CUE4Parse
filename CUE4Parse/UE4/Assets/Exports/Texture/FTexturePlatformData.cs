@@ -93,7 +93,12 @@ public class FTexturePlatformData
             PackedData = Ar.Read<uint>();
         }
 
-        PixelFormat = Ar.Game == GAME_GearsOfWar4 ? Ar.ReadFName().Text : Ar.ReadFString();
+        PixelFormat = Ar.Game switch
+        {
+            GAME_GearsOfWar4 => Ar.ReadFName().Text,
+            GAME_MisaOnline => ((EPixelFormat) (Ar.Read<uint>() ^ 0xAC94D9FBu)).ToString(),
+            _ => Ar.ReadFString()
+        };
 
         if (Ar.Game == GAME_DragonQuestXI) Ar.Position += 4;
         if (Ar.Game == GAME_FinalFantasy7Remake && (PackedData & 0xffff) == 16384)
