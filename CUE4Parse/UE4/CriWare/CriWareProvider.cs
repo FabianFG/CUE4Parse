@@ -126,7 +126,7 @@ public class CriWareProvider
             var index = 0;
             foreach (var wave in waveforms)
             {
-                if (wave.EncodeType is not (EEncodeType.HCA or EEncodeType.HCA_ALT))
+                if (!TryGetSupportedExtension(wave.EncodeType, out var extension))
                 {
                     Log.Warning("Skipping waveform extraction. Waveform encoding type '{EncodingType}' is not supported", wave.EncodeType);
                     continue;
@@ -140,7 +140,7 @@ public class CriWareProvider
                     new CriWareExtractedSound
                     {
                         Name = waveforms.Count == 1 ? cueName : $"{cueName}_{index++:D4}",
-                        Extension = "hca",
+                        Extension = extension,
                         Data = hcaData
                     }
                 );

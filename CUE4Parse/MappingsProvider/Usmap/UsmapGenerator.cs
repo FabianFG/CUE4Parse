@@ -1,28 +1,24 @@
 using System.IO.MemoryMappedFiles;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using CUE4Parse.Utils;
 
 namespace CUE4Parse.MappingsProvider.Usmap;
 
-public static class UsmapGenerator
+public static partial class UsmapGenerator
 {
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private delegate void ReportDiagnostic([MarshalAs(UnmanagedType.LPUTF8Str)] string message);
 
-    [DllImport(CUE4ParseNatives.LibraryName, ExactSpelling = true, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
+    [LibraryImport(CUE4ParseNatives.LibraryName, StringMarshalling = StringMarshalling.Utf16)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     [return: MarshalAs(UnmanagedType.I1)]
-    private static extern unsafe bool nGenerateUsmapFromMemory(byte* bytes, nuint size, string output, byte compression, ReportDiagnostic report);
+    private static unsafe partial bool nGenerateUsmapFromMemory(byte* bytes, nuint size, string output, byte compression, ReportDiagnostic report);
 
     public static bool Generate(string executable, string output, EUsmapCompressionMethod compression)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executable);
         ArgumentException.ThrowIfNullOrWhiteSpace(output);
-
-        if (!OperatingSystem.IsWindows() || !CUE4ParseNatives.IsFeatureAvailable("UsmapGen\0"u8))
-        {
-            Log.Warning("Static mapping generation requires CUE4Parse-Natives built with UsmapGen");
-            return false;
-        }
 
         try
         {
@@ -30,7 +26,7 @@ public static class UsmapGenerator
             var size = file.Length;
             if (size == 0)
             {
-                Log.Warning("UsmapGen cannot read the empty executable {Executable}", executable);
+                Log.Warning("UsmapGen cannot read the empty binary {Executable}", executable);
                 return false;
             }
 
@@ -43,7 +39,7 @@ public static class UsmapGenerator
                 handle.AcquirePointer(ref bytes);
                 try
                 {
-                    return nGenerateUsmapFromMemory(bytes + view.PointerOffset, (nuint) size, output, (byte) compression, LogDiagnostic);
+                    return Generate(bytes + view.PointerOffset, (nuint) size, output, compression);
                 }
                 finally
                 {
@@ -56,6 +52,30 @@ public static class UsmapGenerator
             Log.Warning(ex, "UsmapGen could not process {Executable}", executable);
             return false;
         }
+    }
+
+    public static unsafe bool Generate(ReadOnlySpan<byte> binary, string output, EUsmapCompressionMethod compression)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(output);
+
+        if (binary.IsEmpty)
+            return false;
+
+        fixed (byte* bytes = binary)
+        {
+            return Generate(bytes, (nuint) binary.Length, output, compression);
+        }
+    }
+
+    private static unsafe bool Generate(byte* bytes, nuint size, string output, EUsmapCompressionMethod compression)
+    {
+        if (!OperatingSystem.IsWindows() || !CUE4ParseNatives.IsFeatureAvailable("UsmapGen\0"u8))
+        {
+            Log.Warning("Static mapping generation requires CUE4Parse-Natives built with UsmapGen");
+            return false;
+        }
+
+        return nGenerateUsmapFromMemory(bytes, size, output, (byte) compression, LogDiagnostic);
     }
 
     private static void LogDiagnostic(string message) => Log.Warning("UsmapGen: {Message}", message);

@@ -12,41 +12,35 @@ public class FFilePackageStoreEntry
 
     public FFilePackageStoreEntry(FArchive Ar, EIoContainerHeaderVersion version)
     {
-        if (version == EIoContainerHeaderVersion.EarlyAccess)
+        switch (version)
         {
-            Ar.Position += 8; // ExportBundlesSize
-            ExportCount = Ar.Read<int>();
-            ExportBundleCount = Ar.Read<int>();
-            Ar.Position += 8; // LoadOrder + Pad
-            ImportedPackages = ReadCArrayView<FPackageId>(Ar);
-            Ar.Position += 8; // ShaderMapHashes CArrayView
-        }
-        else if (version >= EIoContainerHeaderVersion.Initial)
-        {
-            if (version < EIoContainerHeaderVersion.NoExportInfo)
-            {
+            case EIoContainerHeaderVersion.EarlyAccess:
+                Ar.Position += 8; // ExportBundlesSize
                 ExportCount = Ar.Read<int>();
                 ExportBundleCount = Ar.Read<int>();
-            }
-
-            ImportedPackages = ReadCArrayView<FPackageId>(Ar);
-            Ar.Position += 8;
-            //ShaderMapHashes = ReadCArrayView(Ar, () => new FSHAHash(Ar));
-        }
-        else if (Ar.Game is GAME_eFootball)
-        {
-            ExportCount = Ar.Read<int>();
-            ExportBundleCount = Ar.Read<int>();
-            ImportedPackages = ReadCArrayView<FPackageId>(Ar);
-        }
-        else
-        {
-            Ar.Position += 8; // ExportBundlesSize
-            ExportCount = Ar.Read<int>();
-            ExportBundleCount = Ar.Read<int>();
-            Ar.Position += 8; // LoadOrder + Pad
-            ImportedPackages = ReadCArrayView<FPackageId>(Ar);
-            if (Ar.Game is GAME_NeedForSpeedMobile) Ar.Position += 8;
+                Ar.Position += 8; // LoadOrder + Pad
+                ImportedPackages = ReadCArrayView<FPackageId>(Ar);
+                Ar.Position += 8; // ShaderMapHashes CArrayView
+                break;
+            case >= EIoContainerHeaderVersion.Initial:
+                if (version < EIoContainerHeaderVersion.NoExportInfo)
+                {
+                    ExportCount = Ar.Read<int>();
+                    ExportBundleCount = Ar.Read<int>();
+                }
+                ImportedPackages = ReadCArrayView<FPackageId>(Ar);
+                Ar.Position += 8;
+                //ShaderMapHashes = ReadCArrayView(Ar, () => new FSHAHash(Ar));
+                break;
+            default:
+                Ar.Position += 8; // ExportBundlesSize
+                ExportCount = Ar.Read<int>();
+                ExportBundleCount = Ar.Read<int>();
+                Ar.Position += 8; // LoadOrder + Pad
+                ImportedPackages = ReadCArrayView<FPackageId>(Ar);
+                if (Ar.Game is GAME_NeedForSpeedMobile)
+                    Ar.Position += 8;
+                break;
         }
     }
 

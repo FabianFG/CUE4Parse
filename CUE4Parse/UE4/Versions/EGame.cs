@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using CUE4Parse.UE4.Objects.Core.Misc;
 using Newtonsoft.Json;
 
 namespace CUE4Parse.UE4.Versions;
@@ -128,7 +129,7 @@ public enum EGame : uint
         GAME_TheQuarry = GAME_UE4_26 + 26,
         GAME_RocoKingdomWorld = GAME_UE4_26 + 27,
         GAME_HonorofKingsWorld = GAME_UE4_26 + 28,
-        GAME_eFootball = GAME_UE4_26 + 29,
+        GAME_Placeholder10 = GAME_UE4_26 + 29,
         GAME_ArenaBreakoutMobile = GAME_UE4_26 + 30,
         GAME_ValorantSource = GAME_UE4_26 + 31,
         GAME_PUBGNewState = GAME_UE4_26 + 32,
@@ -310,10 +311,30 @@ public static class GameUtils
     public const int GameUe5Base = 0x5000000;
     public const int GameUe6Base = 0x6000000;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int GAME_UE4(int x)
+    public static string GetVersionLabel(this EGame game)
     {
-        return GameUe4Base + (x << 16);
+        var name = game.ToString();
+        return name.StartsWith("GAME_", StringComparison.Ordinal) ? name[5..] : name;
+    }
+
+    public static FEngineVersionBase GetEngineVersion(this EGame game) => new((ushort) ((uint) game >> 24), (ushort) (((uint) game >> 16) & 0xFF), 0, 0);
+
+    public static EGame? FromEngineVersion(int major, int minor)
+    {
+        EGame? latest = major switch
+        {
+            3 => GAME_UE3_0,
+            4 => GAME_UE4_LATEST,
+            5 => GAME_UE5_LATEST,
+            6 => GAME_UE6_LATEST,
+            _ => null
+        };
+
+        if (latest is null || minor < 0)
+            return null;
+
+        var version = (major << 24) + ((long) minor << 16);
+        return (EGame) Math.Min(version, (long) latest.Value);
     }
 
     public static FPackageFileVersion GetVersion(this EGame game)
