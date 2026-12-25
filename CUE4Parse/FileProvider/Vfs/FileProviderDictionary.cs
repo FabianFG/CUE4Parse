@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.UE4.IO.Objects;
@@ -11,8 +12,18 @@ namespace CUE4Parse.FileProvider.Vfs;
 
 public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
 {
-    private readonly ConcurrentBag<KeyValuePair<long, IReadOnlyDictionary<string, GameFile>>> _indicesBag = [];
-    private volatile IReadOnlyDictionary<string, GameFile>[]? _orderedIndices;
+    private readonly struct FFileIndex(long readOrder, IReadOnlyDictionary<string, GameFile> files, ulong[]? pathFilter)
+    {
+        public readonly long ReadOrder = readOrder;
+        public readonly IReadOnlyDictionary<string, GameFile> Files = files;
+        private readonly ulong[]? _pathFilter = pathFilter;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool MayContain(int hash) => _pathFilter is null || (_pathFilter[hash & (_pathFilter.Length - 1)] & PathMask(hash)) != 0;
+    }
+
+    private readonly ConcurrentBag<FFileIndex> _indicesBag = [];
+    private volatile FFileIndex[]? _orderedIndices;
 
     private ConcurrentDictionary<FPackageId, GameFile>? _byId;
     private ConcurrentDictionary<FPackageId, GameFile>? _optionalById;
@@ -32,7 +43,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
         _values = new ValueEnumerable(this);
     }
 
-    private IReadOnlyDictionary<string, GameFile>[] GetOrderedIndices()
+    private FFileIndex[] GetOrderedIndices()
     {
         var indices = _orderedIndices;
         if (indices is not null)
@@ -40,7 +51,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
 
         lock (_indicesBag)
         {
-            return _orderedIndices ??= _indicesBag.OrderByDescending(kvp => kvp.Key).Select(kvp => kvp.Value).ToArray();
+            return _orderedIndices ??= _indicesBag.OrderByDescending(index => index.ReadOrder).ToArray();
         }
     }
 
@@ -146,7 +157,17 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
     public void AddFiles(IReadOnlyDictionary<string, GameFile> newFiles, long readOrder = 0,
         IReadOnlyDictionary<FPackageId, GameFile>? packageFiles = null,
         IReadOnlyDictionary<FPackageId, GameFile>? optionalSegmentPackageFiles = null)
+        => AddFiles(new FFileIndex(readOrder, newFiles, null), packageFiles, optionalSegmentPackageFiles);
+
+    public void AddMountedFiles(IReadOnlyDictionary<string, GameFile> files, long readOrder,
+        IReadOnlyDictionary<FPackageId, GameFile>? packageFiles,
+        IReadOnlyDictionary<FPackageId, GameFile>? optionalSegmentPackageFiles)
+        => AddFiles(new FFileIndex(readOrder, files, CreatePathFilter(files)), packageFiles, optionalSegmentPackageFiles);
+
+    private void AddFiles(FFileIndex index, IReadOnlyDictionary<FPackageId, GameFile>? packageFiles, IReadOnlyDictionary<FPackageId, GameFile>? optionalSegmentPackageFiles)
     {
+        var readOrder = index.ReadOrder;
+        var newFiles = index.Files;
         if (packageFiles is null)
         {
             ConcurrentDictionary<FPackageId, GameFile>? packageIndex = null;
@@ -169,7 +190,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
 
         lock (_indicesBag)
         {
-            _indicesBag.Add(new KeyValuePair<long, IReadOnlyDictionary<string, GameFile>>(readOrder, newFiles));
+            _indicesBag.Add(index);
             _orderedIndices = null;
         }
         Interlocked.Add(ref _count, CountVisible(newFiles));
@@ -180,6 +201,27 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
             foreach (var (packageId, file) in optionalSegmentPackageFiles)
                 AddPackage(optionalSegmentIndex, packageId, file, readOrder);
         }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ulong PathMask(int hash) => 1UL << (hash >>> 26);
+
+    private static ulong[]? CreatePathFilter(IReadOnlyDictionary<string, GameFile> files)
+    {
+        if (files is not Dictionary<string, GameFile> index || index.Count == 0)
+            return null;
+        if (index.Comparer != StringComparer.Ordinal && index.Comparer != StringComparer.OrdinalIgnoreCase)
+            return null;
+
+        // Each path sets one bit, clear bit lets us skip this archive
+        var filter = new ulong[BitOperations.RoundUpToPowerOf2(((uint) index.Count + 7) / 8)];
+        foreach (var path in index.Keys)
+        {
+            var hash = StringComparer.OrdinalIgnoreCase.GetHashCode(path);
+            filter[hash & (filter.Length - 1)] |= PathMask(hash);
+        }
+
+        return filter;
     }
 
     /// <summary>
@@ -217,17 +259,15 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool ContainsKey(string key)
-    {
-        return _indicesBag.Any(files => files.Value.ContainsKey(key));
-    }
+    public bool ContainsKey(string key) => TryGetValue(key, out _);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool TryGetValue(string key, [MaybeNullWhen(false)] out GameFile value)
     {
-        foreach (var files in GetOrderedIndices())
+        var hash = StringComparer.OrdinalIgnoreCase.GetHashCode(key);
+        foreach (ref readonly var index in GetOrderedIndices().AsSpan())
         {
-            if (files.TryGetValue(key, out value))
+            if (index.MayContain(hash) && index.Files.TryGetValue(key, out value))
                 return true;
         }
 
@@ -239,9 +279,10 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
     public bool TryGetValues(string key, out List<GameFile> values)
     {
         values = [];
-        foreach (var files in GetOrderedIndices())
+        var hash = StringComparer.OrdinalIgnoreCase.GetHashCode(key);
+        foreach (ref readonly var index in GetOrderedIndices().AsSpan())
         {
-            if (files.TryGetValue(key, out var value))
+            if (index.MayContain(hash) && index.Files.TryGetValue(key, out var value))
             {
                 values.Add(value);
             }
@@ -252,7 +293,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
     public GameFile this[string path] => TryGetValue(path, out var value) ? value : throw new KeyNotFoundException();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IEnumerator<KeyValuePair<string, GameFile>> GetEnumerator() => _indicesBag.OrderByDescending(kvp => kvp.Key).SelectMany(index => index.Value) .Where(entry => !entry.Value.IsHidden).GetEnumerator();
+    public IEnumerator<KeyValuePair<string, GameFile>> GetEnumerator() => _indicesBag.OrderByDescending(index => index.ReadOrder).SelectMany(index => index.Files).Where(entry => !entry.Value.IsHidden).GetEnumerator();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -285,7 +326,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
             _orig = orig;
         }
 
-        public IEnumerator<GameFile> GetEnumerator() => _orig._indicesBag.OrderByDescending(kvp => kvp.Key).SelectMany(index => index.Value.Values).Where(value => !value.IsHidden).GetEnumerator();
+        public IEnumerator<GameFile> GetEnumerator() => _orig._indicesBag.OrderByDescending(index => index.ReadOrder).SelectMany(index => index.Files.Values).Where(value => !value.IsHidden).GetEnumerator();
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
