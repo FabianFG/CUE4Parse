@@ -569,14 +569,20 @@ namespace CUE4Parse.FileProvider.Vfs
             {
                 if (reader is not IoStoreReader { ContainerHeader: { StoreEntries.Length: > 0 } header } ioReader)
                     continue;
+
                 for (var i = 0; i < header.StoreEntries.Length; i++)
                 {
-                    if (header.StoreEntries[i].ImportedPackages.Contains(id) && ioReader.PackageIdIndex.TryGetValue(header.PackageIds[i], out var file))
+                    var imports = header.StoreEntries[i].ImportedPackages;
+                    if (imports.Length == 0)
+                        continue;
+
+                    if (FPackageId.IndexOf(imports, id) >= 0 && ioReader.PackageIdIndex.TryGetValue(header.PackageIds[i], out var file))
                     {
                         refList.Add(file);
                     }
                 }
             }
+
             return refList;
         }
 

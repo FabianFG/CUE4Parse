@@ -118,7 +118,8 @@ public class InternationalizationDictionary : IReadOnlyDictionary<string, IReadO
 
     private void LoadByPattern(string pattern, IReadOnlyDictionary<string, GameFile> files)
     {
-        var regex = new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // Match locres suffix first so unrelated paths fail immediately
+        var regex = new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.RightToLeft);
         // Streamed providers can turn each locres read into one or more network requests. Letting
         // Parallel.ForEach use every available worker overwhelms BuildPatch/CDN reads and causes
         // requests to sit in the queue until the HttpClient timeout expires.
@@ -133,7 +134,7 @@ public class InternationalizationDictionary : IReadOnlyDictionary<string, IReadO
             var locres = new FTextLocalizationResource(archive);
             foreach (var entries in locres.Entries)
             {
-                var dictionary = (Dictionary<string, string>) _collection.GetOrAdd(entries.Key.Str, _ => new Dictionary<string, string>());
+                var dictionary = (Dictionary<string, string>) _collection.GetOrAdd(entries.Key.Str, static (_, count) => new Dictionary<string, string>(count), entries.Value.Count);
                 lock (dictionary)
                 {
                     foreach (var entry in entries.Value)

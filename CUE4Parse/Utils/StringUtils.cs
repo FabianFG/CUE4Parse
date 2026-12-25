@@ -38,6 +38,13 @@ public static class StringUtils
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ReadOnlySpan<char> SubstringBefore(this ReadOnlySpan<char> s, char delimiter)
+    {
+        var index = s.IndexOf(delimiter);
+        return index == -1 ? s : s[..index];
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string SubstringBefore(this string s, string delimiter, StringComparison comparisonType = StringComparison.Ordinal)
     {
         var index = s.IndexOf(delimiter, comparisonType);
