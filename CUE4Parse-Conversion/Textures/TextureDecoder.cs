@@ -38,7 +38,7 @@ public static class TextureDecoder
         var mip = texture.GetMip(mipIndex);
         if (mip is null) return null; // TODO: we should let it throw the exception
 
-        DecodeTexture(texture, mip, options, out var data, out var colorType, out var sizeX, out var sizeY, out var sizeZ);
+        DecodeTexture(texture, mip, options, zLayer, out var data, out var colorType, out var sizeX, out var sizeY, out _);
         return new CTexture(sizeX, sizeY, colorType, data);
     }
 
@@ -215,7 +215,7 @@ public static class TextureDecoder
         cancellationToken.ThrowIfCancellationRequested();
         if (mip is null) return null; // TODO: we should let it throw the exception
 
-        DecodeTexture(texture, mip, options, out var data, out var colorType, out var sizeX, out var sizeY, out var sizeZ);
+        DecodeTexture(texture, mip, options, null, out var data, out var colorType, out var sizeX, out var sizeY, out var sizeZ);
 
         var bitmaps = new CTexture[sizeZ];
         var bytesPerPixel = GetBytesPerPixel(colorType);
@@ -233,7 +233,7 @@ public static class TextureDecoder
         return bitmaps;
     }
 
-    private static void DecodeTexture(UTexture texture, FTexture2DMipMap? mip, ExportOptions options, out byte[] data, out EPixelFormat colorType, out int sizeX, out int sizeY, out int sizeZ)
+    private static void DecodeTexture(UTexture texture, FTexture2DMipMap? mip, ExportOptions options, int? zLayer, out byte[] data, out EPixelFormat colorType, out int sizeX, out int sizeY, out int sizeZ)
     {
         var format = texture.Format;
         if (mip?.BulkData?.Data is not { Length: > 0 } bytes)
@@ -291,6 +291,23 @@ public static class TextureDecoder
             case ETexturePlatform.Playstation5 when texture.CookPlatformTilingSettings is not ETextureCookPlatformTilingSettings.TCPTS_DoNotTile:
                 bytes = PlatformDeswizzlers.DeswizzlePS5(bytes, mip, formatInfo);
                 break;
+        }
+
+        // Array layers are stored one after another, cubes and volumes were already joined into a single tall layer
+        if (zLayer is { } layer)
+        {
+            var layerCount = Math.Max(sizeZ, 1);
+            if (layer < 0 || layer >= layerCount)
+            {
+                throw new ParserException($"Layer {layer} is out of range, the supplied MipMap has {layerCount} layer(s)!");
+            }
+
+            if (layerCount > 1)
+            {
+                var layerSize = formatInfo.Get2DImageSizeInBytes(sizeX, sizeY);
+                bytes = bytes.AsSpan(layer * layerSize, layerSize).ToArray();
+                sizeZ = 1;
+            }
         }
 
         DecodeBytes(bytes, sizeX, sizeY, sizeZ, formatInfo, texture.IsNormalMap, out data, out colorType);
