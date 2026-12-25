@@ -32,7 +32,6 @@ public abstract class GameFile
     private static readonly ConcurrentDictionary<string, string> _internedDirectories = new(StringComparer.Ordinal);
 
     private string? _directory;
-    private string? _pathWithoutExtension;
     private string? _name;
     private string? _nameWithoutExtension;
     private string? _extension;
@@ -55,7 +54,6 @@ public abstract class GameFile
             field = value;
 
             _directory = null;
-            _pathWithoutExtension = null;
             _name = null;
             _nameWithoutExtension = null;
             _extension = null;
@@ -64,8 +62,10 @@ public abstract class GameFile
 
     public long Size { get; protected init; }
 
-    public string Directory => _directory ??= Intern(_internedDirectories, Path.SubstringBeforeLast('/'));
-    public string PathWithoutExtension => _pathWithoutExtension ??= Path.SubstringBeforeLast('.');
+    private ReadOnlySpan<char> NameSpan => Path.AsSpan().SubstringAfterLast('/');
+
+    public string Directory => _directory ??= Intern(_internedDirectories, Path.AsSpan().SubstringBeforeLast('/'));
+    public string PathWithoutExtension => Path.SubstringBeforeLast('.');
     public string Name => _name ??= Path.SubstringAfterLast('/');
     public string NameWithoutExtension
     {
@@ -73,14 +73,12 @@ public abstract class GameFile
         {
             if (_nameWithoutExtension is not null) return _nameWithoutExtension;
 
-            var nameStart = Path.LastIndexOf('/') + 1;
-            var extensionSeparator = Path.LastIndexOf('.');
-            return _nameWithoutExtension = extensionSeparator < nameStart
-                ? Name
-                : Path.Substring(nameStart, extensionSeparator - nameStart);
+            var name = NameSpan;
+            var nameWithoutExtension = name.SubstringBeforeLast('.');
+            return _nameWithoutExtension = nameWithoutExtension.Length == name.Length ? Name : nameWithoutExtension.ToString();
         }
     }
-    public string Extension => _extension ??= Intern(_internedExtensions, Name.SubstringAfterLast('.'));
+    public string Extension => _extension ??= Intern(_internedExtensions, NameSpan.SubstringAfterLast('.'));
 
     public bool IsUePackage => UePackageExtensionsSet.Contains(Extension);
     public bool IsUePackagePayload => UePackagePayloadExtensionsSet.Contains(Extension);
@@ -155,6 +153,6 @@ public abstract class GameFile
     public override string ToString() => Path;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static string Intern(ConcurrentDictionary<string, string> pool, string value) =>
-        pool.GetOrAdd(value, static candidate => candidate);
+    private static string Intern(ConcurrentDictionary<string, string> pool, ReadOnlySpan<char> value) =>
+        pool.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(value, out var existing) ? existing : pool.GetOrAdd(value.ToString(), static candidate => candidate);
 }
