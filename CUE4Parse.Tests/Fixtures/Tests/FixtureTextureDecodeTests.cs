@@ -2,6 +2,7 @@ using CUE4Parse.FileProvider;
 using CUE4Parse.Tests.Textures;
 using CUE4Parse.UE4.Assets.Exports.Paper2D;
 using CUE4Parse.UE4.Assets.Exports.Texture;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse_Conversion.Textures;
@@ -204,6 +205,7 @@ public class FixtureTextureDecodeTests
             for (var slice = 0; slice < 6; slice++)
                 AssertGeneratedSlice(bitmap, 16, 16, slice, slice * 16);
         }
+        Assert.Throws<ParserException>(() => cube.DecodeMip(cube.GetFirstMipIndex(), new ExportOptions(), 1));
 
         var array = LoadExport<UTexture2DArray>(
             provider,
@@ -246,12 +248,13 @@ public class FixtureTextureDecodeTests
         Assert.Equal(EPixelFormat.PF_B8G8R8A8, cubeArray.Format);
         Assert.Equal(12, cubeArray.PlatformData.GetNumSlices());
         var cubeArrayMip = Assert.IsType<FTexture2DMipMap>(cubeArray.GetFirstMip());
-        var decodedFirstSlice = cubeArray.DecodeMip(cubeArray.GetFirstMipIndex(), new ExportOptions());
-        Assert.NotNull(decodedFirstSlice);
-        using (var bitmap = decodedFirstSlice!.ToSkBitmap())
+        for (var slice = 0; slice < 12; slice++)
         {
+            var decodedSlice = cubeArray.DecodeMip(cubeArray.GetFirstMipIndex(), new ExportOptions(), slice);
+            Assert.NotNull(decodedSlice);
+            using var bitmap = decodedSlice.ToSkBitmap();
             Assert.Equal((16, 16), (bitmap.Width, bitmap.Height));
-            AssertGeneratedSlice(bitmap, 16, 16, 0);
+            AssertGeneratedSlice(bitmap, 16, 16, slice);
         }
 
         var cubeArrayData = Assert.IsType<byte[]>(cubeArrayMip.BulkData!.Data);
