@@ -406,9 +406,9 @@ public sealed class IoPackage : AbstractUePackage
 
         if (containerHeader != null)
         {
-            var storeEntryIdx = Array.IndexOf(containerHeader.PackageIds, packageId);
+            var storeEntryIdx = FPackageId.IndexOf(containerHeader.PackageIds, packageId);
             var optionalSegmentStoreEntryIdx = containerHeader.OptionalSegmentPackageIds is { Length: > 0 }
-                ? Array.IndexOf(containerHeader.OptionalSegmentPackageIds, packageId)
+                ? FPackageId.IndexOf(containerHeader.OptionalSegmentPackageIds, packageId)
                 : -1;
 
             // Both realms share the package id, their store entries live in separate arrays:

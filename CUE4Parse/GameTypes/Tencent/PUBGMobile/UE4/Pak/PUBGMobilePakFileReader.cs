@@ -9,7 +9,6 @@ using CUE4Parse.UE4.Pak.Objects;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.Utils;
 using ZstdSharp;
-using UECompression = CUE4Parse.Compression.Compression;
 
 namespace CUE4Parse.UE4.Pak;
 

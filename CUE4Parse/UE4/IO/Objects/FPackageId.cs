@@ -28,6 +28,9 @@ public readonly struct FPackageId : IEquatable<FPackageId>
 
     public override string ToString() => id.ToString();
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int IndexOf(FPackageId[] packages, FPackageId packageId) => MemoryMarshal.Cast<FPackageId, ulong>(packages.AsSpan()).IndexOf(packageId.id);
+
     public static FPackageId FromName(FName name) => FromName(name.Text);
     public static FPackageId FromName(string name)
     {

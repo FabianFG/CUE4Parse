@@ -82,7 +82,7 @@ public class UsmapParser
                 _ => CompMethod.Unknown
             };
             var compressed = Ar.ReadBytes((int) compSize);
-            Compression.Compression.Decompress(compressed, data, method, Ar);
+            UECompression.Decompress(compressed, data, method, Ar);
         }
 
         Ar = new FUsmapReader(new FByteArchive(Ar.Name, data), Ar.Version);

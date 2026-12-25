@@ -56,7 +56,7 @@ public class UReflectionCaptureComponent : USceneComponent
                             var uncompressedSize = byteAr.Read<int>();
                             var compressedSize = byteAr.Read<int>();
 
-                            LegacyMapBuildData.FullHDRCapturedData = Compression.Compression.Decompress(byteAr.ReadArray<byte>(compressedSize), uncompressedSize, CompressionMethod.Zlib);
+                            LegacyMapBuildData.FullHDRCapturedData = UECompression.Decompress(byteAr.ReadArray<byte>(compressedSize), uncompressedSize, CompressionMethod.Zlib);
                         }
 
                         LegacyMapBuildData.AverageBrightness = AverageBrightness;

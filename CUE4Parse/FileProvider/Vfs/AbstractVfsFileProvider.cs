@@ -588,7 +588,7 @@ namespace CUE4Parse.FileProvider.Vfs
                 if (reader is not IoStoreReader { ContainerHeader: { StoreEntries.Length: > 0 } header })
                     continue;
 
-                var idx = Array.IndexOf(header.PackageIds, packageId);
+                var idx = FPackageId.IndexOf(header.PackageIds, packageId);
                 if (idx != -1)
                 {
                     storeEntry = header.StoreEntries[idx];
@@ -610,7 +610,7 @@ namespace CUE4Parse.FileProvider.Vfs
                 if (reader is not IoStoreReader { ContainerHeader: { OptionalSegmentStoreEntries.Length: > 0 } header })
                     continue;
 
-                var idx = Array.IndexOf(header.OptionalSegmentPackageIds, packageId);
+                var idx = FPackageId.IndexOf(header.OptionalSegmentPackageIds, packageId);
                 if (idx != -1)
                 {
                     storeEntry = header.OptionalSegmentStoreEntries[idx];

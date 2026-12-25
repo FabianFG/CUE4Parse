@@ -116,7 +116,7 @@ public class FCompressedTileCacheData
             return [];
         }
         var decompressedData = new byte[UncompressedSize];
-        Compression.Compression.Decompress(CompressedData, 0, CompressedSize, decompressedData, 0, UncompressedSize, CompressionMethod.Oodle);
+        UECompression.Decompress(CompressedData, 0, CompressedSize, decompressedData, 0, UncompressedSize, CompressionMethod.Oodle);
         return decompressedData;
     }
 }

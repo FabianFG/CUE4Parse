@@ -280,8 +280,6 @@ public partial class IoStoreReader : AbstractAesVfsReader
         var dstOffset = 0;
 
         var compressedBuffer = Array.Empty<byte>();
-        var uncompressedBuffer = Array.Empty<byte>();
-
         FArchive?[]? clonedReaders = null;
         for (int blockIndex = firstBlockIndex; blockIndex <= lastBlockIndex; blockIndex++)
         {
@@ -317,20 +315,14 @@ public partial class IoStoreReader : AbstractAesVfsReader
             compressedBuffer = DecryptCompressionBlock(compressedBuffer, (int) rawSize, blockIndex,
                 Game == GAME_LordOfMysteries || Game == GAME_FragPunk && Path.Contains("global", StringComparison.Ordinal));
 
-            byte[] src;
+            var sizeInBlock = (int) Math.Min(compressionBlockSize - offsetInBlock, remainingSize);
             if (compressionBlock.CompressionMethodIndex == 0)
             {
-                src = compressedBuffer;
+                Buffer.BlockCopy(compressedBuffer, (int) offsetInBlock, dst, dstOffset, sizeInBlock);
             }
             else
             {
-                var uncompressedSize = compressionBlock.UncompressedSize;
-                if (uncompressedBuffer.Length < uncompressedSize)
-                {
-                    //Console.WriteLine($"{chunkId}: block {blockIndex} UncompressedBuffer size: {uncompressedSize} - Had to create copy");
-                    uncompressedBuffer = new byte[uncompressedSize];
-                }
-
+                var uncompressedSize = (int) compressionBlock.UncompressedSize;
                 var compressionMethod = TocResource.CompressionMethods[compressionBlock.CompressionMethodIndex];
                 if (Game is GAME_SleeplessWilds && compressionMethod is Compression.CompressionMethod.Oodle &&
                     compressedBuffer.Length > 1 && compressedBuffer[0] == 0x8C && compressedBuffer[1] == 0x14)
@@ -338,13 +330,27 @@ public partial class IoStoreReader : AbstractAesVfsReader
                     compressedBuffer[1] = 0x0C;
                 }
 
-                Compression.Compression.Decompress(compressedBuffer, 0, (int)compressionBlock.CompressedSize, uncompressedBuffer, 0,
-                    (int) uncompressedSize, compressionMethod, reader);
-                src = uncompressedBuffer;
+                var compressed = compressedBuffer.AsSpan(0, (int) compressionBlock.CompressedSize);
+                if (offsetInBlock == 0 && sizeInBlock == uncompressedSize)
+                {
+                    UECompression.Decompress(compressed, dst.AsSpan(dstOffset, sizeInBlock), compressionMethod, reader);
+                }
+                else
+                {
+                    var buffer = ArrayPool<byte>.Shared.Rent(uncompressedSize);
+                    try
+                    {
+                        var block = buffer.AsSpan(0, uncompressedSize);
+                        UECompression.Decompress(compressed, block, compressionMethod, reader);
+                        block.Slice((int) offsetInBlock, sizeInBlock).CopyTo(dst.AsSpan(dstOffset));
+                    }
+                    finally
+                    {
+                        ArrayPool<byte>.Shared.Return(buffer);
+                    }
+                }
             }
 
-            var sizeInBlock = (int) Math.Min(compressionBlockSize - offsetInBlock, remainingSize);
-            Buffer.BlockCopy(src, (int) offsetInBlock, dst, dstOffset, sizeInBlock);
             offsetInBlock = 0;
             remainingSize -= sizeInBlock;
             dstOffset += sizeInBlock;
@@ -454,8 +460,7 @@ public partial class IoStoreReader : AbstractAesVfsReader
                 }
 
                 var compressionMethod = TocResource.CompressionMethods[compressionBlock.CompressionMethodIndex];
-                Compression.Compression.Decompress(compressedBuffer, 0, (int) compressionBlock.CompressedSize, uncompressedBuffer, 0,
-                    (int) uncompressedSize, compressionMethod, reader);
+                UECompression.Decompress(compressedBuffer, 0, (int) compressionBlock.CompressedSize, uncompressedBuffer, 0, (int) uncompressedSize, compressionMethod, reader);
                 src = uncompressedBuffer;
             }
 
