@@ -113,7 +113,7 @@ public sealed class UsdMaterialFormat(IExportSession session) : IExportFormat
             if (path == null)
                 return null;
 
-            var directory = Path.Combine(session.BaseDirectory.FullName, packageDirectory);
+            var directory = Path.Combine(session.Options.Directories.ModelDirectory ?? session.BaseDirectory.FullName, packageDirectory);
             var relativePath = Path.GetRelativePath(directory, path).Replace('\\', '/');
             var prim = MakeUvTexture(name, relativePath, matName, colorSpace);
             matPrim.Add(prim);

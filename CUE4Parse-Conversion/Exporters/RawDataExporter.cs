@@ -28,7 +28,7 @@ public sealed class RawDataExporter(GameFile gameFile, IFileProvider provider) :
     protected override (string, string) ResolveOutputPath(ExportFile file)
     {
         var parts = file.Extension.Split('.');
-        var path = Session.ResolveOutputPath(parts[0], parts[1], file.NameSuffix);
+        var path = Session.ResolveOutputPath(this, parts[0], parts[1], file.NameSuffix);
         return (file.Extension.SubstringAfterLast('/'), path);
     }
 }
