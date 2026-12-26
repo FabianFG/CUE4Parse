@@ -162,7 +162,7 @@ public partial class PakFileReader
         }
 
         var total = 0;
-        var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer);
         var entries = new Dictionary<int, string>();
         if (directoryIndexLength > 0 )
         {
@@ -188,7 +188,7 @@ public partial class PakFileReader
                     entries[offset] = path;
                     if (entry.IsEncrypted)
                         EncryptedFileCount++;
-                    files[path] = entry;
+                    files.Set(entry);
                 }
             }
         }
@@ -211,7 +211,7 @@ public partial class PakFileReader
                         var entry = new FPakEntry(this, path, Ar, offset);
                         if (entry.IsEncrypted)
                             EncryptedFileCount++;
-                        files[path] = entry;
+                        files.Set(entry);
                         used.Add(hash);
                     }
                 }
@@ -253,7 +253,7 @@ public partial class PakFileReader
                             var entry = new FPakEntry(this, filepath, encodedEntries, offset);
                             if (entry.IsEncrypted)
                                 EncryptedFileCount++;
-                            files[filepath] = entry;
+                            files.Set(entry);
                             used.Add(newhash);
 
                             FindPayload(encodedEntries, line, "uexp", true);
@@ -276,12 +276,13 @@ public partial class PakFileReader
                 if (used.Contains(hash) || offset == int.MinValue)
                     continue;
 
-                var entry = new FPakEntry(this, hash.ToString(), encodedEntries, offset);
+                var entry = new FPakEntry(this, string.Empty, encodedEntries, offset);
 
                 if (!entry.TryRead(out var data) || entry.UncompressedSize < 4)
                 {
                     Log.Warning("Failed to create reader for pathhash {0} with offset {1}", hash, offset);
-                    files[hash.ToString()] = entry;
+                    entry.Path = hash.ToString();
+                    files.Set(entry);
                     continue;
                 }
 
@@ -319,7 +320,7 @@ public partial class PakFileReader
                 {
                     entry.Path = filepath;
                     if (entry.IsEncrypted) EncryptedFileCount++;
-                    files[filepath] = entry;
+                    files.Set(entry);
                     used.Add(hash);
                     continue;
                 }
@@ -415,7 +416,7 @@ public partial class PakFileReader
                 entry.Path = path;
                 if (entry.IsEncrypted)
                     EncryptedFileCount++;
-                files[path] = entry;
+                files.Set(entry);
                 used.Add(hash);
 
                 FindPayload(encodedEntries, hashpath, "uexp", true);
@@ -440,7 +441,7 @@ public partial class PakFileReader
                 var entry = new FPakEntry(this, path, encodedEntries, offset);
                 if (entry.IsEncrypted)
                     EncryptedFileCount++;
-                files[path] = entry;
+                files.Set(entry);
                 Log.Warning("Can't find corresponding name for {0} pathhash", hash);
             }
 

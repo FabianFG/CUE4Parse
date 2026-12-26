@@ -2,11 +2,11 @@
 
 namespace CUE4Parse.UE4.IO.Objects.OnDemand.V2;
 
-public class FOnDemandChunkBlockInfo
+public readonly struct FOnDemandChunkBlockInfo
 {
-    public uint OffsetOrSize;
-    public bool bHasOffset;
-    public uint CountOrHash;
+    public readonly uint OffsetOrSize;
+    public readonly bool bHasOffset;
+    public readonly uint CountOrHash;
     
     public FOnDemandChunkBlockInfo(FArchive Ar)
     {

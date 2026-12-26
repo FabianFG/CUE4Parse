@@ -143,11 +143,11 @@ namespace CUE4Parse.FileProvider
             {
                 if (string.IsNullOrEmpty(field))
                 {
-                    if (Files.Keys.FirstOrDefault(it => it.EndsWith(".uproject", StringComparison.OrdinalIgnoreCase)) is not { } t)
+                    if (Files.Values.FirstOrDefault(it => it.Name.EndsWith(".uproject", StringComparison.OrdinalIgnoreCase))?.Path is not { } t)
                     {
-                        t = Files.Keys.FirstOrDefault(
-                            it => !it.StartsWith('/') && it.Contains('/') &&
-                                  !it.SubstringBefore('/').EndsWith("Engine", StringComparison.OrdinalIgnoreCase)) ?? string.Empty;
+                        t = Files.Values.FirstOrDefault(
+                            it => it.Folder is { Length: > 0 } folder && folder[0] != '/' &&
+                                  !folder.SubstringBefore('/').EndsWith("Engine", StringComparison.OrdinalIgnoreCase))?.Folder ?? string.Empty;
                     }
 
                     field = t.SubstringBefore('/');
@@ -378,21 +378,21 @@ namespace CUE4Parse.FileProvider
             var regex = new Regex($"^{Regex.Escape(pluginsRoot)}.+.upluginmanifest$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
             VirtualPaths.Clear();
             cancellationToken.ThrowIfCancellationRequested();
-            var matchingPlugins = new Stack<KeyValuePair<string, GameFile>>();
-            foreach (var kvp in Files)
+            var matchingPlugins = new Stack<GameFile>();
+            foreach (var file in Files.Values)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 foreach (var suffix in _pluginExtensions)
                 {
-                    if (kvp.Key.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+                    if (file.Name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
                     {
-                        matchingPlugins.Push(kvp);
+                        matchingPlugins.Push(file);
                         break;
                     }
                 }
             }
 
-            foreach ((string filePath, GameFile gameFile) in matchingPlugins)
+            foreach (var gameFile in matchingPlugins)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
@@ -400,7 +400,8 @@ namespace CUE4Parse.FileProvider
                 {
                     case "upluginmanifest":
                     {
-                        if (!regex.IsMatch(filePath) || !TryCreateReader(gameFile.Path, out var stream))
+                        var filePath = gameFile.Path;
+                        if (!regex.IsMatch(filePath) || !TryCreateReader(filePath, out var stream))
                             continue;
                         using var reader = new StreamReader(stream);
                         var manifest = JsonConvert.DeserializeObject<UPluginManifest>(reader.ReadToEnd());

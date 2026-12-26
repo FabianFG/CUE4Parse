@@ -127,9 +127,9 @@ public class InternationalizationDictionary : IReadOnlyDictionary<string, IReadO
         {
             MaxDegreeOfParallelism = _provider is StreamedFileProvider ? 4 : -1
         };
-        Parallel.ForEach(files.Where(x => regex.IsMatch(x.Key)), parallelOptions, file =>
+        Parallel.ForEach(files.Values.Where(x => x.Name.EndsWith("locres", StringComparison.OrdinalIgnoreCase) && regex.IsMatch(x.Path)), parallelOptions, file =>
         {
-            if (!file.Value.TryCreateReader(out var archive)) return;
+            if (!file.TryCreateReader(out var archive)) return;
 
             var locres = new FTextLocalizationResource(archive);
             foreach (var entries in locres.Entries)
@@ -150,12 +150,12 @@ public class InternationalizationDictionary : IReadOnlyDictionary<string, IReadO
     private void LoadAion2L10NDatFiles(string culture)
     {
         if (_provider is null) return;
-        foreach (var file in _provider.Files.Where(x =>
-                     x.Key.EndsWith("/L10NString.dat", StringComparison.OrdinalIgnoreCase) &&
-                     x.Key.Contains($"/{culture}/", StringComparison.OrdinalIgnoreCase)))
+        foreach (var file in _provider.Files.Values.Where(x =>
+                     x.Name.Equals("L10NString.dat", StringComparison.OrdinalIgnoreCase) &&
+                     x.Path.Contains($"/{culture}/", StringComparison.OrdinalIgnoreCase)))
         {
 
-            var locfile = new FAion2L10NFile(file.Value, _provider);
+            var locfile = new FAion2L10NFile(file, _provider);
             var dictionary = (Dictionary<string, string>) _collection.GetOrAdd(locfile.Namespace, _ => new Dictionary<string, string>());
             lock (dictionary)
             {

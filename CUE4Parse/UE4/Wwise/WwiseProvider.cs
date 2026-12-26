@@ -290,30 +290,30 @@ public partial class WwiseProvider
             return null;
 
         var validExtensions = _validWwiseExtensions.Except(["wem"], StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in _provider.Files)
+        var baseWwiseAudioPath = _baseWwiseAudioPath.Replace('\\', '/');
+        foreach (var file in _provider.Files.Values)
         {
-            if (!file.Key.Contains(_baseWwiseAudioPath.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase))
-                continue;
-            if (!validExtensions.Contains(Path.GetExtension(file.Key).TrimStart('.')))
+            if (!validExtensions.Contains(file.Extension) ||
+                !file.Path.Contains(baseWwiseAudioPath, StringComparison.OrdinalIgnoreCase))
                 continue;
 
             try
             {
-                using var reader = file.Value.CreateReader();
+                using var reader = file.CreateReader();
                 var id = WwiseReader.TryReadSoundBankId(reader);
                 if (id != soundBankId)
                     continue;
 
                 reader.Position = 0;
                 var wwiseAr = new FWwiseArchive(reader);
-                var soundBank = new WwiseReader(wwiseAr, new WwiseGameFileSource(file.Value));
+                var soundBank = new WwiseReader(wwiseAr, new WwiseGameFileSource(file));
                 CacheWwiseFile(soundBank);
                 _wwiseLoadedSoundBanks.Add(soundBankId);
                 return soundBank;
             }
             catch (Exception e)
             {
-                Log.Warning(e, "Failed to read soundbank file '{FileName}'", file.Key);
+                Log.Warning(e, "Failed to read soundbank file '{FileName}'", file.Path);
             }
         }
 

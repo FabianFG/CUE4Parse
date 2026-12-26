@@ -16,7 +16,7 @@ public partial class PakFileReader
         if (MountPoint == "Game/Content/") MountPoint = "JackGame/Content/";
         byte[] xorKey = [0xDE, 0x00, 0xAD, 0x00, 0xFA, 0x00, 0xDE, 0x00, 0xBE, 0x00, 0xEF, 0x00, 0xCA, 0x00, 0xFE, 0x00];
         var fileCount = index.Read<int>();
-        var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer);
         for (var i = 0; i < fileCount; i++)
         {
             var length = -2 * index.Read<int>(); ;
@@ -27,7 +27,7 @@ public partial class PakFileReader
             var entry = new FPakEntry(this, path, index);
             if (entry is { IsDeleted: true, Size: 0 }) continue;
             if (entry.IsEncrypted) EncryptedFileCount++;
-            files[path] = entry;
+            files.Set(entry);
         }
 
         Files = files;

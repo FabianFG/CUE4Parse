@@ -11,7 +11,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
         public string Name { get; }
         public long ReadOrder { get; }
 
-        public IReadOnlyDictionary<string, GameFile> Files { get; }
+        public GameFileSet Files { get; }
         public int FileCount { get; }
 
         public string MountPoint { get; }

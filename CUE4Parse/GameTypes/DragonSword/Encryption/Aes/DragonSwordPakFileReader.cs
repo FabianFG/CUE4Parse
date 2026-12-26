@@ -94,7 +94,7 @@ public partial class PakFileReader
 
         using var directoryIndex = new FByteArchive($"{Name} - directory index", data);
 
-        var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer);
 
         const int poolLength = 256;
         var mountPointSpan = MountPoint.AsSpan();
@@ -146,7 +146,7 @@ public partial class PakFileReader
                 }
                 if (entry.IsEncrypted)
                     EncryptedFileCount++;
-                files[path] = entry;
+                files.Set(entry);
             }
         }
 

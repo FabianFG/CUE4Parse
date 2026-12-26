@@ -11,7 +11,8 @@ public abstract partial class AbstractVfsReader
         Mount(pathComparer);
 
         var ioStoreReader = this as IoStoreReader;
-        files.AddMountedFiles(Files, ReadOrder, ioStoreReader?.PackageIdIndex, ioStoreReader?.OptionalSegmentPackageIdIndex);
+        files.AddFiles(Files, ReadOrder, ioStoreReader?.PackageIdIndex, ioStoreReader?.OptionalSegmentPackageIdIndex);
+        ioStoreReader?.ReleasePackageIndices(); // the provider keeps its own copy
         vfsMounted?.Invoke(this, files.Count);
     }
 }

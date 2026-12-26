@@ -31,8 +31,19 @@ public partial class IoStoreReader : AbstractAesVfsReader
     private Lazy<FIoContainerHeader?>? _containerHeader;
     private int _packageDataChunkCount = -1;
     public FIoContainerHeader? ContainerHeader => _containerHeader?.Value;
-    public Dictionary<FPackageId, GameFile> PackageIdIndex { get; private set; } = [];
-    public Dictionary<FPackageId, GameFile> OptionalSegmentPackageIdIndex { get; private set; } = [];
+    /// <summary>
+    /// Filled by <see cref="Mount"/>. Null before that, and once a provider has mounted the reader:
+    /// it keeps them in <see cref="FileProvider.Vfs.FileProviderDictionary.ById"/> instead.
+    /// </summary>
+    public Dictionary<FPackageId, GameFile>? PackageIdIndex { get; protected set; }
+    /// <inheritdoc cref="PackageIdIndex"/>
+    public Dictionary<FPackageId, GameFile>? OptionalSegmentPackageIdIndex { get; protected set; }
+
+    internal void ReleasePackageIndices()
+    {
+        PackageIdIndex = null;
+        OptionalSegmentPackageIdIndex = null;
+    }
 
     internal int GetPackageDataChunkCount()
     {
@@ -525,7 +536,7 @@ public partial class IoStoreReader : AbstractAesVfsReader
         var stringTable = directoryIndex.ReadFStringMemoryArray();
         EncryptedFileCount = IsEncrypted ? fileEntries.Length : 0;
 
-        var files = new Dictionary<string, GameFile>(fileEntries.Length, pathComparer);
+        var files = new GameFileSet(fileEntries.Length, pathComparer);
         var dirNamePool = ArrayPool<char>.Shared.Rent(512);
         try
         {
@@ -567,7 +578,7 @@ public partial class IoStoreReader : AbstractAesVfsReader
 
     private void ReadIndex(char[] pathBuffer, int mountPointLength,
         FIoDirectoryIndexEntry[] directoryEntries, FIoFileIndexEntry[] fileEntries,
-        FStringMemory[] stringTable, Dictionary<string, GameFile> files)
+        FStringMemory[] stringTable, GameFileSet files)
     {
         const uint invalidHandle = uint.MaxValue;
         var packageDataChunkType = Game >= GAME_UE5_0
@@ -595,16 +606,20 @@ public partial class IoStoreReader : AbstractAesVfsReader
                 pendingDirectories.Push(new DirectoryTraversal(dirEntry.FirstChildEntry, directoryLength));
 
             var file = dirEntry.FirstFileEntry;
+            if (file == invalidHandle) continue;
+
+            // one folder variable for all the files of the directory
+            var folderSpan = pathBuffer.AsSpan(..directoryLength);
+            if (Game is GAME_NeedForSpeedMobile or >= GAME_UE6_0) folderSpan = folderSpan.SubstringAfter("../../../");
+            var folder = new string(folderSpan);
+
             while (file != invalidHandle)
             {
                 var fileEntry = fileEntries[file];
-                var name = stringTable[fileEntry.Name];
-                var fullPathLength = Write(pathBuffer, directoryLength, name, true);
-                var fullPathSpan = pathBuffer.AsSpan(..fullPathLength);
-                if (Game is GAME_NeedForSpeedMobile or >= GAME_UE6_0) fullPathSpan = fullPathSpan.SubstringAfter("../../../");
-                var path = new string(fullPathSpan);
+                var fullPathLength = Write(pathBuffer, directoryLength, stringTable[fileEntry.Name], true);
+                var name = new string(pathBuffer.AsSpan(directoryLength..fullPathLength));
 
-                var entry = new FIoStoreEntry(this, path, fileEntry.UserData);
+                var entry = new FIoStoreEntry(this, folder, name, fileEntry.UserData);
                 ref readonly var chunkId = ref TocResource.ChunkIds[fileEntry.UserData];
                 var isPackageDataChunk = chunkId.ChunkType == packageDataChunkType;
                 if (isPackageDataChunk)
@@ -623,7 +638,7 @@ public partial class IoStoreReader : AbstractAesVfsReader
                     }
                 }
 
-                files[path] = entry;
+                files.Set(entry);
 
                 file = fileEntry.NextFileEntry;
             }

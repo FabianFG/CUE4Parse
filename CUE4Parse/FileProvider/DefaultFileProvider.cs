@@ -12,7 +12,7 @@ namespace CUE4Parse.FileProvider
         protected readonly DirectoryInfo[] _extraDirectories;
         protected readonly SearchOption _searchOption;
 
-        private readonly record struct LooseFileDiscovery(Dictionary<string, GameFile> Files, int FilesCount);
+        private readonly record struct LooseFileDiscovery(GameFileSet Files, int FilesCount);
 
         [Obsolete("Use the other constructors with explicit StringComparer")]
         public DefaultFileProvider(string directory, SearchOption searchOption, bool isCaseInsensitive = false, VersionContainer? versions = null)
@@ -70,7 +70,7 @@ namespace CUE4Parse.FileProvider
         private LooseFileDiscovery IterateFiles(DirectoryInfo directory, SearchOption option)
         {
             var packageCount = 0;
-            var osFiles = new Dictionary<string, GameFile>(PathComparer);
+            var osFiles = new GameFileSet(PathComparer);
 
             if (!directory.Exists) return new LooseFileDiscovery(osFiles, packageCount);
 
@@ -128,7 +128,7 @@ namespace CUE4Parse.FileProvider
                     packageCount++;
 
                 var osFile = new OsGameFile(directory, file, mountPoint, Versions);
-                osFiles[osFile.Path] = osFile;
+                osFiles.Set(osFile);
             }
 
             return new LooseFileDiscovery(osFiles, packageCount);

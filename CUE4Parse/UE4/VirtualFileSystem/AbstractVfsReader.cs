@@ -15,7 +15,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
         public string Name { get; }
         public long ReadOrder { get; private set; }
 
-        public IReadOnlyDictionary<string, GameFile> Files { get; protected set; }
+        public GameFileSet Files { get; protected set; }
         public int FileCount => Files.Count;
 
         public abstract string MountPoint { get; protected set; }
@@ -40,7 +40,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
             Path = path;
             Name = path.Replace('\\', '/').SubstringAfterLast('/');
             Versions = versions;
-            Files = new Dictionary<string, GameFile>();
+            Files = new GameFileSet(0, StringComparer.Ordinal);
         }
 
         public abstract void Mount(StringComparer pathComparer);

@@ -31,8 +31,10 @@ namespace CUE4Parse.UE4.IO.Objects
         public bool IsOptionalPackage
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => IsOptionalPackagePath(Path);
+            get => IsOptionalPackageName();
         }
+
+        public long Offset => (long) IoStoreReader.TocResource.ChunkOffsetLengths[_tocEntryIndex].Offset;
 
         public bool IsOptionalSegmentPackage
         {
@@ -41,14 +43,13 @@ namespace CUE4Parse.UE4.IO.Objects
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static bool IsOptionalPackagePath(string path)
+        private bool IsOptionalPackageName()
         {
-            var extensionSeparator = path.LastIndexOf('.');
-            if (extensionSeparator <= 1 || !path.AsSpan(..extensionSeparator).EndsWith(".o", StringComparison.Ordinal))
+            var extensionSeparator = Name.LastIndexOf('.');
+            if (extensionSeparator <= 1 || !Name.AsSpan(..extensionSeparator).EndsWith(".o", StringComparison.Ordinal))
                 return false;
 
-            var extension = path[(extensionSeparator + 1)..];
-            return UePackageExtensionsSet.Contains(extension) || UePackagePayloadExtensionsSet.Contains(extension);
+            return IsUePackage || IsUePackagePayload;
         }
 
         /// <inheritdoc />
@@ -58,25 +59,21 @@ namespace CUE4Parse.UE4.IO.Objects
             get;
         }
 
-        public FIoStoreEntry(IoStoreReader reader, string path, uint tocEntryIndex) : base(reader, path)
+        public FIoStoreEntry(IoStoreReader reader, string path, uint tocEntryIndex) : this(reader, string.Empty, path, tocEntryIndex) { }
+
+        public FIoStoreEntry(IoStoreReader reader, string folder, string name, uint tocEntryIndex)
+            : base(reader, folder, name, (long) reader.TocResource.ChunkOffsetLengths[tocEntryIndex].Length)
         {
             _tocEntryIndex = tocEntryIndex;
-            IsHidden = IsOptionalPackagePath(path);
-            ref var offsetLength = ref reader.TocResource.ChunkOffsetLengths[tocEntryIndex];
-            Offset = (long) offsetLength.Offset;
-            Size = (long) offsetLength.Length;
+            IsHidden = IsOptionalPackageName();
         }
 
-        public FIoStoreEntry(IoStoreReader reader, uint tocEntryIndex) : base(reader, "NonIndexed/")
+        public FIoStoreEntry(IoStoreReader reader, uint tocEntryIndex)
+            : base(reader, string.Empty, string.Empty, (long) reader.TocResource.ChunkOffsetLengths[tocEntryIndex].Length)
         {
             _tocEntryIndex = tocEntryIndex;
-            Path += $"0x{ChunkId.ChunkId:X8}.{ChunkId.GetExtension(reader)}";
-
-            IsHidden = IsOptionalPackagePath(Path);
-
-            ref var offsetLength = ref reader.TocResource.ChunkOffsetLengths[tocEntryIndex];
-            Offset = (long) offsetLength.Offset;
-            Size = (long) offsetLength.Length;
+            SetPath("NonIndexed/", $"0x{ChunkId.ChunkId:X8}.{ChunkId.GetExtension(reader)}");
+            IsHidden = IsOptionalPackageName();
         }
 
         public IoStoreReader IoStoreReader

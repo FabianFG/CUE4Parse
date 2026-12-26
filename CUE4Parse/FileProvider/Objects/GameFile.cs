@@ -6,6 +6,8 @@ using CUE4Parse.Compression;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.Utils;
+using ExtensionSet = System.Collections.Frozen.FrozenSet<string>.AlternateLookup<System.ReadOnlySpan<char>>;
+using ExtensionPool = System.Collections.Concurrent.ConcurrentDictionary<string, string>.AlternateLookup<System.ReadOnlySpan<char>>;
 
 namespace CUE4Parse.FileProvider.Objects;
 
@@ -27,15 +29,6 @@ public abstract class GameFile
     public static readonly FrozenSet<string> UePackagePayloadExtensionsSet = UePackagePayloadExtensions.Concat(CustomUePackagePayloadExtensions).ToFrozenSet(StringComparer.OrdinalIgnoreCase);
     public static readonly FrozenSet<string> UeKnownExtensionsSet = UeKnownExtensions.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
-    // Avoid retaining duplicate extension and directory strings for every file.
-    private static readonly ConcurrentDictionary<string, string> _internedExtensions = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly ConcurrentDictionary<string, string> _internedDirectories = new(StringComparer.Ordinal);
-
-    private string? _directory;
-    private string? _name;
-    private string? _nameWithoutExtension;
-    private string? _extension;
-
     protected GameFile() { }
     protected GameFile(string path, long size)
     {
@@ -43,45 +36,81 @@ public abstract class GameFile
         Size = size;
     }
 
+    protected GameFile(string folder, string name, long size)
+    {
+        SetPath(folder, name);
+        Size = size;
+    }
+
     public abstract bool IsEncrypted { get; }
     public abstract CompressionMethod CompressionMethod { get; }
 
+    private string _name = string.Empty;
+    public string Name => _name;
+
+    private void ThrowIfNamed(string newPath)
+    {
+        if (_name.Length > 0)
+            throw new InvalidOperationException($"'{Path}' already has a path and can't be renamed to '{newPath}'");
+    }
+
+    /// <summary>Built on every call, use <see cref="Name"/> or <see cref="Directory"/> when they are enough.</summary>
     public string Path
     {
-        get;
+        get => _folder.Length == 0 ? _name : string.Concat(_folder, _name);
         protected internal set
         {
-            field = value;
-
-            _directory = null;
-            _name = null;
-            _nameWithoutExtension = null;
-            _extension = null;
+            ThrowIfNamed(value);
+            var split = value.LastIndexOf('/') + 1;
+            _folder = value[..split];
+            _name = value[split..];
         }
+    }
+
+    protected internal void SetPath(string folder, string name)
+    {
+        if ((folder.Length > 0 && folder[^1] != '/') || name.Contains('/'))
+        {
+            Path = string.Concat(folder, name);
+            return;
+        }
+
+        ThrowIfNamed(name);
+        _folder = folder;
+        _name = name;
+    }
+
+    private string _folder = string.Empty; // "Dir/Sub/" with its trailing slash, empty at the root
+    public string Folder
+    {
+        get => _folder;
+        internal set => _folder = value;
     }
 
     public long Size { get; protected init; }
 
-    private ReadOnlySpan<char> NameSpan => Path.AsSpan().SubstringAfterLast('/');
-
-    public string Directory => _directory ??= Intern(_internedDirectories, Path.AsSpan().SubstringBeforeLast('/'));
-    public string PathWithoutExtension => Path.SubstringBeforeLast('.');
-    public string Name => _name ??= Path.SubstringAfterLast('/');
+    public string Directory => _folder.Length == 0 ? string.Empty : _folder[..^1];
+    public string PathWithoutExtension => string.Concat(_folder, _name.AsSpan().SubstringBeforeLast('.'));
     public string NameWithoutExtension
     {
         get
         {
-            if (_nameWithoutExtension is not null) return _nameWithoutExtension;
-
-            var name = NameSpan;
-            var nameWithoutExtension = name.SubstringBeforeLast('.');
-            return _nameWithoutExtension = nameWithoutExtension.Length == name.Length ? Name : nameWithoutExtension.ToString();
+            var extensionStart = _name.LastIndexOf('.');
+            return extensionStart < 0 ? _name : _name[..extensionStart];
         }
     }
-    public string Extension => _extension ??= Intern(_internedExtensions, NameSpan.SubstringAfterLast('.'));
 
-    public bool IsUePackage => UePackageExtensionsSet.Contains(Extension);
-    public bool IsUePackagePayload => UePackagePayloadExtensionsSet.Contains(Extension);
+    private ReadOnlySpan<char> ExtensionSpan
+    {
+        get
+        {
+            var dot = _name.LastIndexOf('.');
+            return dot < 0 ? [] : _name.AsSpan(dot + 1);
+        }
+    }
+    public string Extension => Intern(ExtensionSpan);
+    public bool IsUePackage => _uePackageExtensions.Contains(ExtensionSpan);
+    public bool IsUePackagePayload => _uePackagePayloadExtensions.Contains(ExtensionSpan);
 
     /// <summary>
     /// Whether this file is cooked as part of another file rather than being a package of its own,
@@ -152,7 +181,12 @@ public abstract class GameFile
 
     public override string ToString() => Path;
 
+    // Avoid retaining duplicate extension strings for every file.
+    private static readonly ExtensionSet _uePackageExtensions = UePackageExtensionsSet.GetAlternateLookup<ReadOnlySpan<char>>();
+    private static readonly ExtensionSet _uePackagePayloadExtensions = UePackagePayloadExtensionsSet.GetAlternateLookup<ReadOnlySpan<char>>();
+    private static readonly ExtensionPool _internedExtensions = new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase).GetAlternateLookup<ReadOnlySpan<char>>();
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static string Intern(ConcurrentDictionary<string, string> pool, ReadOnlySpan<char> value) =>
-        pool.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(value, out var existing) ? existing : pool.GetOrAdd(value.ToString(), static candidate => candidate);
+    private static string Intern(ReadOnlySpan<char> value) =>
+        _internedExtensions.TryGetValue(value, out var existing) ? existing : _internedExtensions.Dictionary.GetOrAdd(value.ToString(), static candidate => candidate);
 }

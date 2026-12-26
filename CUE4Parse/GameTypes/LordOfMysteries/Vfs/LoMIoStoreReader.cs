@@ -26,7 +26,8 @@ public sealed class LoMIoStoreReader(LoMIoStoreManifest manifest, LoMDirectoryIn
         var watch = Stopwatch.StartNew();
         MountPoint = "NonIndexed/";
 
-        var files = new Dictionary<string, GameFile>(TocResource.ChunkIds.Length, pathComparer);
+        var files = new GameFileSet(TocResource.ChunkIds.Length, pathComparer);
+        var packageIdIndex = new Dictionary<FPackageId, GameFile>();
         for (uint i = 0; i < TocResource.ChunkIds.Length; i++)
         {
             var chunkId = TocResource.ChunkIds[i];
@@ -42,9 +43,11 @@ public sealed class LoMIoStoreReader(LoMIoStoreManifest manifest, LoMDirectoryIn
             }
 
             if (entry.IsPackageData && chunkId._chunkIndex == 0 && !entry.IsOptionalPackage)
-                PackageIdIndex[chunkId.AsPackageId()] = entry;
-            files[entry.Path] = entry;
+                packageIdIndex[chunkId.AsPackageId()] = entry;
+            files.Set(entry);
         }
+
+        PackageIdIndex = packageIdIndex;
 
         Files = files;
         EncryptedFileCount = IsEncrypted ? files.Count : 0;

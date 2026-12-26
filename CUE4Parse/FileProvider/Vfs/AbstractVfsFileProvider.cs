@@ -548,10 +548,10 @@ namespace CUE4Parse.FileProvider.Vfs
         }
         public void UnloadNonStreamedVfs()
         {
-            var onDemandFiles = new Dictionary<string, GameFile>(PathComparer);
-            foreach (var (path, vfs) in Files)
-                if (vfs is StreamedGameFile or OsGameFile)
-                    onDemandFiles[path] = vfs;
+            var onDemandFiles = new GameFileSet(PathComparer);
+            foreach (var file in Files.Values)
+                if (file is StreamedGameFile or OsGameFile)
+                    onDemandFiles.Set(file);
 
             UnloadAllVfs();
             Files.AddFiles(onDemandFiles);
@@ -576,7 +576,7 @@ namespace CUE4Parse.FileProvider.Vfs
                     if (imports.Length == 0)
                         continue;
 
-                    if (FPackageId.IndexOf(imports, id) >= 0 && ioReader.PackageIdIndex.TryGetValue(header.PackageIds[i], out var file))
+                    if (FPackageId.IndexOf(imports, id) >= 0 && Files.ById.TryGetValue(header.PackageIds[i], out var file) && file is VfsEntry { Vfs: var vfs } && vfs == ioReader)
                     {
                         refList.Add(file);
                     }
