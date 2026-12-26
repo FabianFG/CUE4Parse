@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Text.RegularExpressions;
 using CUE4Parse.FileProvider;
+using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Fmod;
 using CUE4Parse.UE4.FMod.Objects;
@@ -26,98 +27,54 @@ public class FModProvider
 {
     
     private Dictionary<FModGuid, List<FmodSample>> _resolvedEventsCache = [];
-    private Dictionary<FModGuid, bool> _eventResolutionStatus = [];
-    private Dictionary<FModGuid, FModGuid> _eventToReaderMap = [];
-    private Dictionary<FModGuid, FModReader> _mergedReaders = [];
+    private readonly Dictionary<FModGuid, bool> _eventResolutionStatus = [];
+    private readonly Dictionary<FModGuid, FModGuid> _eventToReaderMap = [];
+    private readonly Dictionary<FModGuid, FModReader> _mergedReaders = [];
     private static byte[]? _encryptionKey;
-    private string? _bankOutputDirectory;
 
     public FModProvider(IFileProvider provider, string gameDirectory)
     {
         LoadFModSettings(provider);
-        LoadPakBanks(provider);
-        LoadFileBanks(gameDirectory);
+        LoadBanks(EnumerateBanks(provider, gameDirectory));
         UpdateEventCache();
     }
 
-    private void LoadPakBanks(IFileProvider provider)
+    private static IEnumerable<GameFile> EnumerateBanks(IFileProvider provider, string gameDirectory)
     {
-        var banks = provider.Files.Values
-            .Where(x => x.Extension == "bank" && x.Path.Contains("FMOD", StringComparison.OrdinalIgnoreCase))
-            .GroupBy(x => x.Name.SubstringBefore('.'));
-
-        foreach (var group in banks)
+        var loosePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in provider.Files.Values)
         {
-            FModReader? mergedBank = null;
-            foreach (var file in group)
-            {
-                if (!provider.TrySaveAsset(file, out var data)) continue;
-                if (!TryLoadBank(new MemoryStream(data), file.Name, out var fmodBank))
-                {
-                    Log.Error("Failed to serialize FMOD Bank file {bank}", file);
-                    continue;
-                }
+            if (!file.Extension.Equals("bank", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (file is OsGameFile loose && !loosePaths.Add(loose.ActualFile.FullName))
+                continue;
 
-                if (mergedBank == null)
-                {
-                    mergedBank = fmodBank;
-                }
-                else
-                {
-                    mergedBank.Merge(fmodBank);
-                }
-            }
-
-            if (mergedBank == null) continue;
-
-            var guid = mergedBank.GetBankGuid();
-            if (_mergedReaders.TryGetValue(guid, out var existing))
-            {
-                existing.Merge(mergedBank);
-            }
-            else
-            {
-                _mergedReaders[guid] = mergedBank;
-            }
+            yield return file;
         }
-    }
 
-    private void LoadFileBanks(string gameDirectory)
-    {
         var dir = new DirectoryInfo(gameDirectory);
-        if (!dir.Name.Equals("Paks", StringComparison.OrdinalIgnoreCase))
-            return;
+        if (!dir.Name.Equals("Paks", StringComparison.OrdinalIgnoreCase) || dir.Parent is not { } content)
+            yield break;
 
-        if (Directory.GetParent(gameDirectory) is {} parentInfo)
-            gameDirectory = parentInfo.FullName;
-
-        string? fmodDir = null!;
-        if (!string.IsNullOrEmpty(_bankOutputDirectory))
+        foreach (var file in content.EnumerateFiles("*.bank", new EnumerationOptions { RecurseSubdirectories = true, MatchCasing = MatchCasing.CaseInsensitive }))
         {
-            var potentialPath = Path.Combine(gameDirectory, _bankOutputDirectory);
-            if (Directory.Exists(potentialPath))
-                fmodDir = potentialPath;
+            if (loosePaths.Add(file.FullName))
+                yield return new OsGameFile(file, provider.Versions);
         }
+    }
 
-        fmodDir ??= Directory.EnumerateDirectories(gameDirectory, "FMOD", SearchOption.AllDirectories)
-                .SelectMany(fmodFolder => Directory.GetDirectories(fmodFolder, "Desktop", SearchOption.AllDirectories))
-                .FirstOrDefault(Directory.Exists);
-
-        if (fmodDir is null)
-        {
-            Log.Warning("FMOD Desktop directory not found under {0}", gameDirectory);
-            return;
-        }
-
-        var banks = Directory.GetFiles(fmodDir, "*.bank", SearchOption.AllDirectories)
-            .GroupBy(path => Path.GetFileName(path).SubstringBefore('.'));
-
+    private void LoadBanks(IEnumerable<GameFile> files)
+    {
+        var banks = files.GroupBy(x => (x.Directory, x.Name.SubstringBefore('.')));
         foreach (var group in banks)
         {
             FModReader? mergedBank = null;
             foreach (var file in group)
             {
-                if (!TryLoadBank(File.OpenRead(file), Path.GetFileNameWithoutExtension(file), out var fmodBank))
+                if (!TryOpenBank(file, out var stream))
+                    continue;
+
+                if (!TryLoadBank(stream, file.Name, out var fmodBank))
                 {
                     Log.Error("Failed to serialize FMOD Bank file {bank}", file);
                     continue;
@@ -133,7 +90,8 @@ public class FModProvider
                 }
             }
 
-            if (mergedBank == null) continue;
+            if (mergedBank == null)
+                continue;
 
             var guid = mergedBank.GetBankGuid();
             if (_mergedReaders.TryGetValue(guid, out var existing))
@@ -147,19 +105,26 @@ public class FModProvider
         }
     }
 
-    private void LoadFModSettings(IFileProvider provider)
+    private static bool TryOpenBank(GameFile file, [NotNullWhen(true)] out Stream? stream)
+    {
+        try
+        {
+            stream = file is OsGameFile loose ? loose.ActualFile.OpenRead() : file.CreateReader();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Error(e, "Can't open FMOD bank {Bank}", file.Path);
+            stream = null;
+            return false;
+        }
+    }
+
+    private static void LoadFModSettings(IFileProvider provider)
     {
         var engineConfig = provider.DefaultEngine;
         if (engineConfig is null)
             return;
-
-        var values = new List<string>();
-        engineConfig.EvaluatePropertyValues("/Script/FMODStudio.FMODSettings", "BankOutputDirectory", values);
-        var path = values.FirstOrDefault()?.SubstringAfter("Path=\"").SubstringBefore("\")");
-        if (!string.IsNullOrEmpty(path))
-        {
-            _bankOutputDirectory = path.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
-        }
 
         var fmodSection = engineConfig.Sections
             .FirstOrDefault(s => s.Name == "/Script/FMODStudio.FMODSettings");
@@ -181,7 +146,7 @@ public class FModProvider
         }
     }
 
-    public bool TryLoadBank(Stream stream, string bankName, [NotNullWhen(true)]out FModReader? fmodReader)
+    public static bool TryLoadBank(Stream stream, string bankName, [NotNullWhen(true)]out FModReader? fmodReader)
     {
         fmodReader = null;
         try
@@ -200,10 +165,11 @@ public class FModProvider
     public void UpdateEventCache()
     {
         var eventSamples = new Dictionary<FModGuid, List<FmodSample>>();
+        var references = new Dictionary<FModGuid, HashSet<FModGuid>>();
 
         foreach (var fmodReader in _mergedReaders.Values)
         {
-            var resolvedEvents = EventNodesResolver.TryResolveAudioEvents(fmodReader, out bool isFullyResolved);
+            var resolvedEvents = EventNodesResolver.TryResolveAudioEvents(fmodReader, out bool isFullyResolved, references);
 
 #if DEBUG
             EventNodesResolver.LogMissingSamples(fmodReader, resolvedEvents);
@@ -226,6 +192,32 @@ public class FModProvider
             }
         }
 
+        foreach (var (root, targets) in references)
+        {
+            var visited = new HashSet<FModGuid> { root };
+            var pending = new Stack<FModGuid>(targets);
+            var samples = new HashSet<FmodSample>(eventSamples.GetValueOrDefault(root) ?? []);
+            while (pending.TryPop(out var target))
+            {
+                if (!visited.Add(target))
+                    continue;
+
+                if (eventSamples.TryGetValue(target, out var direct))
+                    samples.UnionWith(direct);
+
+                if (references.TryGetValue(target, out var children))
+                {
+                    foreach (var child in children)
+                    {
+                        pending.Push(child);
+                    }
+                }
+            }
+
+            if (samples.Count > 0)
+                eventSamples[root] = [.. samples];
+        }
+
         _resolvedEventsCache = eventSamples;
     }
 
@@ -238,6 +230,7 @@ public class FModProvider
         {
             // There's no way of associating events with samples from sound table, so we just provide all sounds from sound table
             // only if all samples were resolved because if they weren't it might be an issue on our side
+            // TODO: this won't work if events are in multiple banks, reverse engineer how to deal with this properly, if it's even possible
             if (_eventResolutionStatus.TryGetValue(eventGuid, out var isResolved) && isResolved)
             {
                 Log.Debug("FMODEvent with guid {0} wasn't found in events cache, but all waveforms were resolved, using Sound Table instead", eventGuid);
@@ -267,12 +260,10 @@ public class FModProvider
         return ExtractAudioSamples(samples, audioBank.Name);
     }
 
-    public List<FModExtractedSound> ExtractBankSoundTable(FModReader fmodReader)
-        => ExtractAudioSamples(fmodReader.ExtractSoundTableTracks(), fmodReader.BankName);
-    public List<FModExtractedSound> ExtractBankSounds(FModReader fmodReader)
-       => ExtractAudioSamples(fmodReader.ExtractTracks(), fmodReader.BankName);
+    public static List<FModExtractedSound> ExtractBankSoundTable(FModReader fmodReader) => ExtractAudioSamples(fmodReader.ExtractSoundTableTracks(), fmodReader.BankName);
+    public static List<FModExtractedSound> ExtractBankSounds(FModReader fmodReader) => ExtractAudioSamples(fmodReader.ExtractTracks(), fmodReader.BankName);
 
-    private List<FModExtractedSound> ExtractAudioSamples(List<FmodSample> samples, string fallbackSampleName)
+    private static List<FModExtractedSound> ExtractAudioSamples(List<FmodSample> samples, string fallbackSampleName)
     {
         var extracted = new List<FModExtractedSound>(samples.Count);
         for (var i = 0; i < samples.Count; i++)
