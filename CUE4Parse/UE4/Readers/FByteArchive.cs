@@ -112,8 +112,9 @@ namespace CUE4Parse.UE4.Readers
         {
             var size = length * Unsafe.SizeOf<T>();
             CheckReadSize(size);
+            if (length == 0) return [];
             var result = new T[length];
-            if (length > 0) Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref result[0]), ref _data[Position], (uint) size);
+            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref result[0]), ref _data[Position], (uint) size);
             Position += size;
             return result;
         }
