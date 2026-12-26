@@ -83,7 +83,7 @@ namespace CUE4Parse.UE4.Objects.UObject
             Ar.Position += sizeof(ulong); // var hashVersion = Ar.Read<ulong>();
             Ar.Position += num * sizeof(ulong); // var hashes = Ar.ReadArray<ulong>(num);
 
-            var headers = MemoryMarshal.Cast<byte, FSerializedNameHeader>(Ar.ReadSpan(num * FSerializedNameHeader.Size));
+            var headers = Ar.ReadSpan<FSerializedNameHeader>(num);
             var entries = new FNameEntrySerialized[num];
 
             if (numStringBytes <= 64 * 1024 && GetUtf8BatchSize(headers) == numStringBytes)
@@ -103,7 +103,7 @@ namespace CUE4Parse.UE4.Objects.UObject
             {
                 var header = headers[i];
                 var length = (int) header.Length;
-                var s = header.IsUtf16 ? new string(Ar.ReadArray<char>(length)) : Ar.ReadFUtf8String(length);
+                var s = header.IsUtf16 ? new string(Ar.ReadSpan<char>(length)) : Ar.ReadFUtf8String(length);
                 entries[i] = new FNameEntrySerialized(s);
             }
 

@@ -232,6 +232,10 @@ namespace CUE4Parse.UE4.Assets.Readers
             => _baseArchive.ReadBytes(length);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public override ReadOnlySpan<T> ReadSpan<T>(int length)
+            => _baseArchive.ReadSpan<T>(length);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override ReadOnlySpan<byte> ReadSpan(int length)
             => _baseArchive.ReadSpan(length);
 

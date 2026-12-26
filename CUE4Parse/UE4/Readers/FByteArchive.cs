@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using CUE4Parse.UE4.Versions;
 
 namespace CUE4Parse.UE4.Readers
@@ -91,6 +92,9 @@ namespace CUE4Parse.UE4.Readers
             Position += size;
             return result;
         }
+
+        public sealed override ReadOnlySpan<T> ReadSpan<T>(int length)
+            => MemoryMarshal.Cast<byte, T>(ReadSpan(checked(length * Unsafe.SizeOf<T>())));
 
         public sealed override ReadOnlySpan<byte> ReadSpan(int length)
         {

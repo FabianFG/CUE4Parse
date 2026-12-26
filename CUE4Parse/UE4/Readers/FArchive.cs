@@ -509,6 +509,8 @@ namespace CUE4Parse.UE4.Readers
             Position += strlength;
         }
 
+        public virtual ReadOnlySpan<T> ReadSpan<T>(int length) where T : unmanaged => ReadArray<T>(length);
+
         public virtual ReadOnlySpan<byte> ReadSpan(int length)
         {
             CheckReadSize(length);
