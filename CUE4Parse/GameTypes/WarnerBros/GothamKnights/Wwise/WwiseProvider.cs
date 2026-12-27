@@ -25,12 +25,12 @@ public partial class WwiseProvider
         _gothamKnightsBanksCached = true;
         foreach (var file in _provider.Files.Values)
         {
-            if (!file.Path.StartsWith(SoundBanksPath, StringComparison.OrdinalIgnoreCase) || !file.Extension.Equals("uasset", StringComparison.OrdinalIgnoreCase))
+            if (!file.Folder.StartsWith(SoundBanksPath, StringComparison.OrdinalIgnoreCase) || !file.Extension.Equals("uasset", StringComparison.OrdinalIgnoreCase))
                 continue;
 
             try
             {
-                var package = _provider.LoadPackage(file.Path);
+                var package = _provider.LoadPackage(file);
                 foreach (var bank in package.GetExports().OfType<UOrpheusBank>())
                 {
                     if (bank.SoundBank is null)

@@ -51,6 +51,7 @@ public sealed class GameFileSet : IReadOnlyDictionary<string, GameFile>
     public bool ContainsKey(string key) => _lookup.Contains(key);
     public bool TryGetValue(string key, [MaybeNullWhen(false)] out GameFile value) => _lookup.TryGetValue(key, out value);
     public bool TryGetValue(ReadOnlySpan<char> key, [MaybeNullWhen(false)] out GameFile value) => _lookup.TryGetValue(key, out value);
+    public bool TryGetValue(GameFile file, [MaybeNullWhen(false)] out GameFile value) => _files.TryGetValue(file, out value);
 
     internal const string PathsBuiltMessage = "Builds the path of every file, files don't store it. Use Values and filter on Name or Folder first.";
 

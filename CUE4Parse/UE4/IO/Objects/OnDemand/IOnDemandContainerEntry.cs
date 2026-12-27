@@ -6,6 +6,7 @@ namespace CUE4Parse.UE4.IO.Objects.OnDemand;
 public interface IOnDemandContainerEntry
 {
     public FSHAHash UTocHash { get; }
+    public FIoContainerId ContainerId { get; }
     public string ContainerName { get; }
 
     public bool TryGetFileEntryHash(FIoChunkId chunkId, out FOnDemandFileEntry fileEntry);

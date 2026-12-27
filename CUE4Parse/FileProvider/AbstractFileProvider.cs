@@ -400,8 +400,7 @@ namespace CUE4Parse.FileProvider
                 {
                     case "upluginmanifest":
                     {
-                        var filePath = gameFile.Path;
-                        if (!regex.IsMatch(filePath) || !TryCreateReader(filePath, out var stream))
+                        if (!regex.IsMatch(gameFile.Path) || gameFile.SafeCreateReader() is not { } stream)
                             continue;
                         using var reader = new StreamReader(stream);
                         var manifest = JsonConvert.DeserializeObject<UPluginManifest>(reader.ReadToEnd());
@@ -421,7 +420,7 @@ namespace CUE4Parse.FileProvider
                     }
                     case "uplugin":
                     {
-                        if (VirtualPaths.ContainsKey(gameFile.NameWithoutExtension) || !TryCreateReader(gameFile.Path, out var stream))
+                        if (VirtualPaths.ContainsKey(gameFile.NameWithoutExtension) || gameFile.SafeCreateReader() is not { } stream)
                             continue;
                         using var reader = new StreamReader(stream);
                         var pluginFile = JsonConvert.DeserializeObject<UPluginDescriptor>(reader.ReadToEnd());
