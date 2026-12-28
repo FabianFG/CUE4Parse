@@ -915,7 +915,8 @@ namespace CUE4Parse.FileProvider
         {
             try
             {
-                return LoadPackageObject<T>(pathName);
+                if (!TryGetGameFile(pathName.Item1, out var file)) return null;
+                return LoadPackage(file).GetExport<T>(pathName.Item2, StringComparison);
             }
             catch
             {
@@ -939,7 +940,9 @@ namespace CUE4Parse.FileProvider
         {
             try
             {
-                return await LoadPackageObjectAsync<T>(pathName).ConfigureAwait(false);
+                if (!TryGetGameFile(pathName.Item1, out var file)) return null;
+                var package = await LoadPackageAsync(file).ConfigureAwait(false);
+                return package.GetExport<T>(pathName.Item2, StringComparison);
             }
             catch
             {
