@@ -27,7 +27,7 @@ public class UCurveLinearColor : UCurveBase
         {
             if (Properties[i].Tag?.GenericValue is FScriptStruct { StructType: FStructFallback fallback })
             {
-                FloatCurves[i] = new FRichCurve(fallback);
+                FloatCurves[Properties[i].ArrayIndex] = new FRichCurve(fallback);
             }
         }
     }
