@@ -599,8 +599,9 @@ public class FModReader
     }
 
     // FMOD::RuntimeAPI::Manager::getSoundInfo
-    // Key parameter is an internal string identifier for the sound, not the actual sound name
-    // Therefore this has no real use for us since we have no way of obtaining these keys
+    // The key defaults to the sound's filename without its extension
+    // Developers can override it using "keys.txt", so the sound name alone may not resolve
+    // https://fmod.com/docs/2.04/studio/dialogue-and-localization.html#keys
     public bool TryGetSoundSampleFromSoundTable(string key, out FmodSample? sample)
     {
         sample = null;

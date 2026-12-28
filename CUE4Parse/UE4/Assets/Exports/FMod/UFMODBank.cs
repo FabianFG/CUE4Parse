@@ -1,3 +1,3 @@
-﻿namespace CUE4Parse.UE4.Assets.Exports.Fmod;
+namespace CUE4Parse.UE4.Assets.Exports.FMod;
 
-public class UFMODBank : UObject;
+public class UFMODBank : UFMODAsset;

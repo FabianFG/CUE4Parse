@@ -4,10 +4,9 @@ using System.Text.RegularExpressions;
 using CUE4Parse.FileProvider;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.UE4.Assets.Exports;
-using CUE4Parse.UE4.Assets.Exports.Fmod;
+using CUE4Parse.UE4.Assets.Exports.FMod;
 using CUE4Parse.UE4.FMod.Objects;
 using CUE4Parse.UE4.FMod.Utils;
-using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.Utils;
 using Fmod5Sharp.FmodTypes;
 using UE4Config.Parsing;
@@ -223,14 +222,23 @@ public class FModProvider
 
     public List<FModExtractedSound> ExtractEventSounds(UFMODEvent audioEvent)
     {
-        if (!audioEvent.TryGet<FGuid>("AssetGuid", out var fguid)) return [];
-        var eventGuid = new FModGuid(fguid);
+        // Snapshots change mixer properties and have no audio of their own
+        if (audioEvent is UFMODSnapshot)
+            return [];
+
+        var eventGuid = new FModGuid(audioEvent.AssetGuid);
+        if (eventGuid.IsEmpty)
+            return [];
 
         if (!_resolvedEventsCache.TryGetValue(eventGuid, out var samples))
         {
-            // There's no way of associating events with samples from sound table, so we just provide all sounds from sound table
-            // only if all samples were resolved because if they weren't it might be an issue on our side
-            // TODO: this won't work if events are in multiple banks, reverse engineer how to deal with this properly, if it's even possible
+            // The game can supply a different programmer sound key each time the event plays
+            // Keys default to filenames without extensions, but developers can override them using "keys.txt"
+            // Banks map keys to samples but don't record which keys an event uses. Even when keys
+            // match filenames, we can't tell which samples to select from this or another bank
+            //
+            // Only fallback to the event bank's entire table when all waveforms were resolved
+            // (this is just so user gets something and won't feel sad :<)
             if (_eventResolutionStatus.TryGetValue(eventGuid, out var isResolved) && isResolved)
             {
                 Log.Debug("FMODEvent with guid {0} wasn't found in events cache, but all waveforms were resolved, using Sound Table instead", eventGuid);
@@ -246,8 +254,9 @@ public class FModProvider
 
     public List<FModExtractedSound> ExtractBankSounds(UFMODBank audioBank)
     {
-        var assetGuid = audioBank.GetOrDefault<FGuid>("AssetGuid");
-        var bankGuid = new FModGuid(assetGuid);
+        var bankGuid = new FModGuid(audioBank.AssetGuid);
+        if (bankGuid.IsEmpty)
+            return [];
 
         if (!_mergedReaders.TryGetValue(bankGuid, out var bank))
         {
