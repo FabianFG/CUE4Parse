@@ -11,7 +11,7 @@ public class UAnimNotify_PlayNiagaraEffectEx : UAnimNotify_PlayNiagaraEffect
     public bool bRenderCustomDepthPass;
     public bool bDoNotUpdateRotation;
     public bool bAutoPossessAttachment;
-    public FName?[]? NiagaraTags;
+    public FName?[] NiagaraTags = [];
     public bool bBlockOnTagsOrActiveTags;
     public FGameplayTagContainer? BlockTags;
     public FGameplayTagContainer? ActiveTags;
@@ -27,7 +27,7 @@ public class UAnimNotify_PlayNiagaraEffectEx : UAnimNotify_PlayNiagaraEffect
         bRenderCustomDepthPass = GetOrDefault<bool>(nameof(bRenderCustomDepthPass));
         bDoNotUpdateRotation = GetOrDefault<bool>(nameof(bDoNotUpdateRotation));
         bAutoPossessAttachment = GetOrDefault<bool>(nameof(bAutoPossessAttachment));
-        NiagaraTags = GetOrDefault<FName?[]?>(nameof(NiagaraTags));
+        NiagaraTags = GetOrDefault<FName?[]>(nameof(NiagaraTags), []);
         bBlockOnTagsOrActiveTags = GetOrDefault<bool>(nameof(bBlockOnTagsOrActiveTags));
         BlockTags = GetOrDefault<FGameplayTagContainer?>(nameof(BlockTags));
         ActiveTags = GetOrDefault<FGameplayTagContainer?>(nameof(ActiveTags));

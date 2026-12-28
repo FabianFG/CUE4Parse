@@ -8,15 +8,15 @@ namespace CUE4Parse.UE4.Objects.Chaos.GeometryCollection;
 public readonly struct FGeometryCollectionAutoInstanceMesh : IUStruct
 {
     public readonly FPackageIndex? Mesh;
-    public readonly FPackageIndex?[]? Materials;
+    public readonly FPackageIndex?[] Materials = [];
     public readonly int NumInstances;
-    public readonly float[]? CustomData;
+    public readonly float[] CustomData = [];
 
     public FGeometryCollectionAutoInstanceMesh(FStructFallback fallback)
     {
         Mesh = fallback.GetOrDefault<FPackageIndex?>(nameof(Mesh));
-        Materials = fallback.GetOrDefault<FPackageIndex?[]?>(nameof(Materials));
+        Materials = fallback.GetOrDefault<FPackageIndex?[]>(nameof(Materials), []);
         NumInstances = fallback.GetOrDefault<int>(nameof(NumInstances));
-        CustomData = fallback.GetOrDefault<float[]?>(nameof(CustomData));
+        CustomData = fallback.GetOrDefault<float[]>(nameof(CustomData), []);
     }
 }

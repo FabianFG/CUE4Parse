@@ -46,7 +46,7 @@ public class FixturePakTests
         Assert.Single(provider.MountedVfs);
         Assert.Equal(
             ExpectedPakPaths,
-            provider.Files.Keys.Order(StringComparer.Ordinal).ToArray());
+            provider.Files.Select(entry => entry.Key).Order(StringComparer.Ordinal).ToArray());
 
         var expectedCompression = compression == FixtureCompression.Oodle
             ? CompressionMethod.Oodle
@@ -198,6 +198,7 @@ public class FixturePakTests
         Assert.Equal("FixturePrimaryAsset", primaryAsset.AssetClass.Text);
         Assert.Equal("Primary_Registry_0x13579BDF",
             primaryAsset.TagsAndValues.Single(tag => tag.Key.Text == "RegistryMarker").Value);
+        Assert.NotNull(primaryAsset.TaggedAssetBundles);
         var bundle = Assert.Single(primaryAsset.TaggedAssetBundles.Bundles);
         Assert.Equal("Fixture", bundle.BundleName.Text);
         Assert.Equal("/Game/Fixtures/Properties/DA_AllProperties.DA_AllProperties",
@@ -225,7 +226,7 @@ public class FixturePakTests
             package => package.PackageName.Text == primaryAsset.PackageName.Text);
         Assert.True(packageData.DiskSize > 0);
         Assert.Equal(".uasset", Assert.IsType<string>(packageData.ExtensionText).TrimEnd('\0'));
-        Assert.NotEmpty(packageData.ImportedClasses ?? []);
+        Assert.NotEmpty(packageData.ImportedClasses);
     }
 
     private static int FindPackageDependency(
@@ -242,6 +243,7 @@ public class FixturePakTests
 
     private static int[] UnpackPackageProperties(FDependsNode node, int dependencyIndex)
     {
+        Assert.NotNull(node.PackageFlags);
         var packed = 0;
         for (var bit = 0; bit < 5; ++bit)
         {

@@ -163,7 +163,7 @@ public class PaperFlipbookTests
         var flipbook = new UPaperFlipbook { FramesPerSecond = 10, KeyFrames = [new FPaperFlipbookKeyFrame(null, 1), new FPaperFlipbookKeyFrame(null, 0)] };
 
         // Nothing to show, but no exception either
-        Assert.Null(flipbook.Decode(new ExportOptions()));
+        Assert.Null(flipbook.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class PaperFlipbookTests
         var frames = Enumerable.Range(0, 24).Select(i => new CFlipbookFrame(new CTexture(2, 2, EPixelFormat.PF_R8G8B8A8,
             Enumerable.Repeat(new byte[] { (byte) (i * 10), 0, 0, 255 }, 4).SelectMany(p => p).ToArray()))).ToList();
 
-        using var image = Image.Load<Rgba32>(new CFlipbook(frames, 24).Encode(new ExportOptions(animatedTextureFormat: EAnimatedTextureFormat.Webp), out _));
+        using var image = Image.Load<Rgba32>(new CFlipbook(frames, 24).Encode(new ExportOptions(animatedTextureFormat: EAnimatedTextureFormat.Webp), out _, ct: TestContext.Current.CancellationToken));
 
         Assert.Equal(24, image.Frames.Count);
         var loop = 0L;
@@ -189,7 +189,7 @@ public class PaperFlipbookTests
         var green = new CTexture(2, 2, EPixelFormat.PF_R8G8B8A8, Enumerable.Repeat(new byte[] { 0, 255, 0, 255 }, 4).SelectMany(p => p).ToArray());
         var flipbook = new CFlipbook([new CFlipbookFrame(green, 1, new FIntPoint(1, 1)), new CFlipbookFrame(red)], 0);
 
-        using var image = Image.Load<Rgba32>(flipbook.Encode(new ExportOptions(), out _));
+        using var image = Image.Load<Rgba32>(flipbook.Encode(new ExportOptions(), out _, ct: TestContext.Current.CancellationToken));
 
         Assert.Equal((2, 2), (image.Width, image.Height));
         Assert.Equal(new Rgba32(0, 255, 0, 255), image[0, 0]);
@@ -225,7 +225,7 @@ public class PaperFlipbookTests
     [InlineData(EAnimatedTextureFormat.Webp)]
     public void FramesReplaceThePreviousFrame(EAnimatedTextureFormat format)
     {
-        using var image = Image.Load<Rgba32>(TwoFrames(15).Encode(new ExportOptions(animatedTextureFormat: format), out _));
+        using var image = Image.Load<Rgba32>(TwoFrames(15).Encode(new ExportOptions(animatedTextureFormat: format), out _, ct: TestContext.Current.CancellationToken));
 
         Assert.Equal(2, image.Frames.Count);
         Assert.Equal(new Rgba32(0, 255, 0, 255), image.Frames[1][1, 1]);
@@ -235,7 +235,7 @@ public class PaperFlipbookTests
     [Fact]
     public void PngFrameDelaysFitIntoSixteenBits()
     {
-        using var image = Image.Load<Rgba32>(TwoFrames(59.94f).Encode(new ExportOptions(), out _));
+        using var image = Image.Load<Rgba32>(TwoFrames(59.94f).Encode(new ExportOptions(), out _, ct: TestContext.Current.CancellationToken));
 
         var delays = image.Frames.Select(frame => frame.Metadata.GetPngMetadata().FrameDelay).ToArray();
         Assert.Equal(1 / 59.94, delays[0].ToDouble(), 1e-6);
@@ -249,7 +249,7 @@ public class PaperFlipbookTests
     {
         var flipbook = TwoFrames(0);
 
-        using var image = Image.Load<Rgba32>(flipbook.Encode(new ExportOptions(animatedTextureFormat: format), out _));
+        using var image = Image.Load<Rgba32>(flipbook.Encode(new ExportOptions(animatedTextureFormat: format), out _, ct: TestContext.Current.CancellationToken));
 
         Assert.Single(image.Frames);
         Assert.Equal(new Rgba32(255, 0, 0, 255), image[0, 0]);
@@ -262,7 +262,7 @@ public class PaperFlipbookTests
     [InlineData(ETextureFormat.Tga)]
     public void FormatsWithoutAnimationFallBackToPng(ETextureFormat format)
     {
-        var data = TwoFrames(15).Encode(new ExportOptions(textureFormat: format), out var ext);
+        var data = TwoFrames(15).Encode(new ExportOptions(textureFormat: format), out var ext, ct: TestContext.Current.CancellationToken);
 
         Assert.Equal("png", ext);
         using var image = Image.Load<Rgba32>(data);

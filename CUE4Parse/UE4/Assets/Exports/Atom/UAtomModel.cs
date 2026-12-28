@@ -4,7 +4,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Atom;
 
 public class UAtomModel : UObject
 {
-    public FAtomModelPrimitive[] Primitives;
+    public FAtomModelPrimitive[] Primitives = [];
     public FAtomSourceModel SourceModel;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)

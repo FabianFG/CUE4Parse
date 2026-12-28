@@ -22,11 +22,11 @@ public sealed class HoKdbFileReader : AbstractAesVfsReader
     public static readonly ConcurrentDictionary<ulong, string> HashMap = [];
     private static readonly ConcurrentDictionary<ulong, string> _indexFiles = [];
     private readonly IReadOnlyList<HoKdbContainerStream> _containerStreams;
-    public readonly IVfsFileProvider Provider;
+    public readonly IVfsFileProvider? Provider;
 
-    private FArchive? Ar;
+    private readonly FArchive Ar;
 
-    public HoKdbFileReader(FileInfo filePath, IVfsFileProvider provider, VersionContainer? versions = null) : base(System.IO.Path.ChangeExtension(filePath.FullName, ".pak"), versions)
+    public HoKdbFileReader(FileInfo filePath, IVfsFileProvider? provider, VersionContainer? versions = null) : base(System.IO.Path.ChangeExtension(filePath.FullName, ".pak"), versions ?? new VersionContainer())
     {
         Ar = new FByteArchive(filePath.FullName, File.ReadAllBytes(filePath.FullName), Versions);
 

@@ -135,7 +135,7 @@ public class UBinaryAsset : UObject
                 _ => throw new ParserException(Ar, $"Unknown ArrayProperty type: {type:X2}"),
             };
 
-            var properties = new List<FPropertyTagType>(length);
+            var properties = new List<FPropertyTagType?>(length);
             for (int i = 0; i < length; i++)
             {
                 properties.Add(ReadOctopathPropertyTagType(Ar));

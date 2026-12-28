@@ -23,15 +23,15 @@ public static class TextureDecoder
     public static bool UseAssetRipperTextureDecoder { get; set; } = false;
     //internal static readonly bool IsWindows = OperatingSystem.IsWindows();
 
-    public static CTexture? Decode(this UTexture texture, int maxMipSize, ExportOptions options, CancellationToken cancellationToken = default)
-        => texture.DecodeMip(texture.GetMipIndexByMaxSize(maxMipSize), options, cancellationToken: cancellationToken);
+    public static CTexture? Decode(this UTexture texture, int maxMipSize, ExportOptions options, CancellationToken ct = default)
+        => texture.DecodeMip(texture.GetMipIndexByMaxSize(maxMipSize), options, ct: ct);
 
-    public static CTexture? Decode(this UTexture texture, ExportOptions options, CancellationToken cancellationToken = default)
-        => texture.DecodeMip(texture.GetFirstMipIndex(), options, cancellationToken: cancellationToken);
+    public static CTexture? Decode(this UTexture texture, ExportOptions options, CancellationToken ct = default)
+        => texture.DecodeMip(texture.GetFirstMipIndex(), options, ct: ct);
 
-    public static CTexture? DecodeMip(this UTexture texture, int mipIndex, ExportOptions options, int zLayer = 0, CancellationToken cancellationToken = default)
+    public static CTexture? DecodeMip(this UTexture texture, int mipIndex, ExportOptions options, int zLayer = 0, CancellationToken ct = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
+        ct.ThrowIfCancellationRequested();
         if (texture.PlatformData is { FirstMipToSerialize: >= 0, VTData: { } vt } && vt.IsInitialized())
             return DecodeVT(texture, vt, mipIndex);
 
@@ -83,7 +83,12 @@ public static class TextureDecoder
                 // if we are here that means the mip is tiled and so the bitmap size must be lowered by one-fourth
                 // if texture is legacy we must always lower the bitmap size because GetXXXXInTiles gives the number of tiles in mip 0
                 // but that doesn't mean the mip is tiled in the first place
-                var baseLevel = vt.IsLegacyData() ? maxLevel : Math.Ceiling(Math.Log2(Math.Max(vt.TileOffsetData[0].Width, vt.TileOffsetData[0].Height)));
+                var baseLevel = maxLevel;
+                if (!vt.IsLegacyData())
+                {
+                    var firstTile = vt.GetTileOffsetData(0);
+                    baseLevel = Math.Ceiling(Math.Log2(Math.Max(firstTile.Width, firstTile.Height)));
+                }
                 var factor = Convert.ToInt32(Math.Max(Math.Pow(2, vt.IsLegacyData() ? level : level - baseLevel), 1));
                 bitmapWidth /= factor;
                 bitmapHeight /= factor;
@@ -204,15 +209,15 @@ public static class TextureDecoder
         }
     }
 
-    public static CTexture[]? DecodeTextureArray(this UTexture2DArray texture, ExportOptions options, CancellationToken cancellationToken = default)
-        => texture.DecodeTextureArray(texture.GetFirstMipIndex(), options, cancellationToken);
+    public static CTexture[]? DecodeTextureArray(this UTexture2DArray texture, ExportOptions options, CancellationToken ct = default)
+        => texture.DecodeTextureArray(texture.GetFirstMipIndex(), options, ct);
 
-    public static CTexture[]? DecodeTextureArray(this UTexture2DArray texture, int mipIndex, ExportOptions options, CancellationToken cancellationToken = default)
-        => texture.DecodeTextureArray(texture.GetMip(mipIndex), options, cancellationToken);
+    public static CTexture[]? DecodeTextureArray(this UTexture2DArray texture, int mipIndex, ExportOptions options, CancellationToken ct = default)
+        => texture.DecodeTextureArray(texture.GetMip(mipIndex), options, ct);
 
-    public static unsafe CTexture[]? DecodeTextureArray(this UTexture2DArray texture, FTexture2DMipMap? mip, ExportOptions options, CancellationToken cancellationToken = default)
+    public static unsafe CTexture[]? DecodeTextureArray(this UTexture2DArray texture, FTexture2DMipMap? mip, ExportOptions options, CancellationToken ct = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
+        ct.ThrowIfCancellationRequested();
         if (mip is null) return null; // TODO: we should let it throw the exception
 
         DecodeTexture(texture, mip, options, out var data, out var colorType, out var sizeX, out var sizeY, out var sizeZ);

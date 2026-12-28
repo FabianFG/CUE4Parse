@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Objects.UObject;
 public class UEnum : UField
 {
     /** List of pairs of all enum names and values. */
-    public (FName, long)[] Names;
+    public (FName, long)[] Names = [];
 
     /** How the enum was originally defined. */
     public ECppForm CppForm;

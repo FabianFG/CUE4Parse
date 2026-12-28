@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Wwise;
 [StructFallback]
 public readonly struct FWwiseSwitchContainerLeafCookedData
 {
-    public readonly UScriptSet GroupValueSet; // FWwiseGroupValueCookedData[]
+    public readonly UScriptSet? GroupValueSet; // FWwiseGroupValueCookedData[]
     public readonly FWwiseSoundBankCookedData[] SoundBanks;
     public readonly FWwiseMediaCookedData[] Media;
     public readonly FWwiseExternalSourceCookedData[] ExternalSources;

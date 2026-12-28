@@ -98,7 +98,7 @@ namespace CUE4Parse.UE4.Objects.UObject
             RealmIndex = Ar.RealmIndex;
         }
 
-        public FPackageIndex(IPackage owner, int index)
+        public FPackageIndex(IPackage? owner, int index)
         {
             Index = index;
             Owner = owner;

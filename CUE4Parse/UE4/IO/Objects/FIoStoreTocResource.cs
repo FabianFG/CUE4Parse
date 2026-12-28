@@ -27,13 +27,13 @@ public class FIoStoreTocResource
     public readonly int[]? ChunkIndicesWithoutPerfectHash;
     public readonly FIoStoreTocCompressedBlockEntry[] CompressionBlocks;
     public readonly CompressionMethod[] CompressionMethods;
-    public readonly EIoStoreTocPatchFlags[] PatchFlags; // TODO: Investigate this
+    public readonly EIoStoreTocPatchFlags[]? PatchFlags; // TODO: Investigate this
     public readonly EIoEncryptionMethod EncryptionMethod;
     public readonly FIoStoreEncryptionIV[] EncryptionIVs;
     public readonly FIoStoreEncryptionIV[] TocSectionsIVs;
 
     private bool bDecryptedSections = false;
-    private readonly byte[] _encryptedChunkIds;
+    private readonly byte[]? _encryptedChunkIds;
     //private readonly byte[] _encryptedToolingSections;
 
     public byte[]? GetDirectoryIndexBuffer(int maxSize = int.MaxValue)
@@ -65,7 +65,7 @@ public class FIoStoreTocResource
         if (Ar.Game is GAME_TheFinals or GAME_TheFinalsTencent or GAME_ArcRaiders or GAME_FragPunk)
         {
             var streamBuffer = new byte[Ar.Length];
-            Ar.Read(streamBuffer, 0, streamBuffer.Length);
+            Ar.ReadExactly(streamBuffer, 0, streamBuffer.Length);
 
             if (Ar.Game is not GAME_FragPunk)
             {
@@ -258,7 +258,7 @@ public class FIoStoreTocResource
             throw new ParserException("TocSectionsIVs.Length != tocSectionIVCount");
 
         // We only process encrypted chunk ids for now
-        if (_encryptedChunkIds.Length == 0)
+        if (_encryptedChunkIds is not { Length: > 0 })
             return;
 
         if (tocSectionIVCount > 0) _encryptedChunkIds.CryptCtrInPlace(key, TocSectionsIVs[FIoStoreTocHeader.RuntimeBlockIVIdx].Bytes);

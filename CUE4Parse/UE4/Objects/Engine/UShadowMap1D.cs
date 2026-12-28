@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Engine;
 public class UShadowMap1D : UObject
 {
     /** The incident light samples for a 1D array of points. */
-    float[] Samples;
+    float[] Samples = [];
 
     /** The GUID of the light which this shadow-map is for. */
     FGuid LightGuid;

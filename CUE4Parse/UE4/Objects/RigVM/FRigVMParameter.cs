@@ -9,7 +9,7 @@ public class FRigVMParameter
     public ERigVMParameterType Type;
     public FName Name;
     public int RegisterIndex;
-    public string CPPType;
+    public string CPPType = string.Empty;
     public FPackageIndex? ScriptStruct; // UScriptStruct
     public FName ScriptStructPath; // UScriptStruct
 

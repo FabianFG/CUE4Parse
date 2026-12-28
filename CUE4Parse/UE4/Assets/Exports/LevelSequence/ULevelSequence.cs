@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.LevelSequence;
 
 public class ULevelSequence : UMovieSceneSequence
 {
-    public FPackageIndex MovieScene;
+    public FPackageIndex? MovieScene;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

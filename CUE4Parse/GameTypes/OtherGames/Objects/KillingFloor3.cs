@@ -6,7 +6,7 @@ namespace CUE4Parse.GameTypes.OtherGames.Objects;
 
 public class FHavokAnyArray : FStructFallback
 {
-    public FScriptStruct?[]? Data;
+    public FScriptStruct?[] Data = [];
 
     public FHavokAnyArray(FAssetArchive Ar, string structName) : base(Ar, structName)
     {

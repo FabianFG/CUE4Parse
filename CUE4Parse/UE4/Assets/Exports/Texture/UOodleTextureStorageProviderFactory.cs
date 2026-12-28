@@ -35,7 +35,7 @@ public class UOodleTextureStorageProviderFactory : UTextureAllMipDataProviderFac
 
     public EPixelFormat Format { get; protected set; } = EPixelFormat.PF_Unknown;
     public FOodleTexture2DMipMap[] Mips { get; private set; } = [];
-    public FPackageIndex Texture { get; private set; }
+    public FPackageIndex? Texture { get; private set; }
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

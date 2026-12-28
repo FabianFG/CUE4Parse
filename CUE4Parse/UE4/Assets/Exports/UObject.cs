@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text;
 using CUE4Parse.GameTypes.Krafton.PUBGNewState.Assets;
@@ -21,10 +22,11 @@ public interface IPropertyHolder
     public List<FPropertyTag> Properties { get; }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public T GetOrDefault<T>(string name, T defaultValue = default!, StringComparison comparisonType = StringComparison.Ordinal);
+    [return: NotNullIfNotNull(nameof(defaultValue))]
+    public T? GetOrDefault<T>(string name, T? defaultValue = default, StringComparison comparisonType = StringComparison.Ordinal);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Lazy<T> GetOrDefaultLazy<T>(string name, T defaultValue = default!, StringComparison comparisonType = StringComparison.Ordinal);
+    public Lazy<T?> GetOrDefaultLazy<T>(string name, T? defaultValue = default, StringComparison comparisonType = StringComparison.Ordinal);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T Get<T>(string name, StringComparison comparisonType = StringComparison.Ordinal);
@@ -46,10 +48,11 @@ public abstract class AbstractPropertyHolder : IPropertyHolder
 {
     public List<FPropertyTag> Properties { get; protected set; } = new();
 
-    public T GetOrDefault<T>(string name, T defaultValue = default!, StringComparison comparisonType = StringComparison.Ordinal) =>
+    [return: NotNullIfNotNull(nameof(defaultValue))]
+    public T? GetOrDefault<T>(string name, T? defaultValue = default, StringComparison comparisonType = StringComparison.Ordinal) =>
         PropertyUtil.GetOrDefault(this, name, defaultValue, comparisonType);
 
-    public Lazy<T> GetOrDefaultLazy<T>(string name, T defaultValue = default!, StringComparison comparisonType = StringComparison.Ordinal) =>
+    public Lazy<T?> GetOrDefaultLazy<T>(string name, T? defaultValue = default, StringComparison comparisonType = StringComparison.Ordinal) =>
         PropertyUtil.GetOrDefaultLazy(this, name, defaultValue, comparisonType);
 
     public T Get<T>(string name, StringComparison comparisonType = StringComparison.Ordinal) =>
@@ -662,8 +665,8 @@ public static class PropertyUtil
         return false;
     }
 
-    // TODO Little Problem here: Can't use T? since this would need a constraint to struct or class, which again wouldn't work fine with primitives
-    public static T GetOrDefault<T>(IPropertyHolder holder, string name, T defaultValue = default!, StringComparison comparisonType = StringComparison.Ordinal)
+    [return: NotNullIfNotNull(nameof(defaultValue))]
+    public static T? GetOrDefault<T>(IPropertyHolder holder, string name, T? defaultValue = default, StringComparison comparisonType = StringComparison.Ordinal)
     {
         if (holder.TryGet(name, out var value, defaultValue, comparisonType))
         {
@@ -673,7 +676,7 @@ public static class PropertyUtil
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Lazy<T> GetOrDefaultLazy<T>(IPropertyHolder holder, string name, T defaultValue = default!, StringComparison comparisonType = StringComparison.Ordinal)
+    public static Lazy<T?> GetOrDefaultLazy<T>(IPropertyHolder holder, string name, T? defaultValue = default, StringComparison comparisonType = StringComparison.Ordinal)
         => new(() => GetOrDefault(holder, name, defaultValue, comparisonType));
 
     // Not optimal as well. Can't really compare against null or default. That's why this is a copy of GetOrDefault that throws instead

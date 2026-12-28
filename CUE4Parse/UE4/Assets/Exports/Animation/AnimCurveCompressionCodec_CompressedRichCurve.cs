@@ -196,10 +196,9 @@ public class UAnimCurveCompressionCodec_CompressedRichCurve : UAnimCurveCompress
                 var curve = curveDescriptions[curveIndex];
                 var compressedKeys = buffer + curve.KeyDataOffset;
                 var rawCurve = ConverterMap[(int) curve.CompressionFormat][(int) curve.KeyTimeCompressionFormat](curve.PreInfinityExtrap, curve.PostInfinityExtrap, curve.NumKeys, compressedKeys);
-                floatCurves[curveIndex] = new FFloatCurve
+                floatCurves[curveIndex] = new FFloatCurve(rawCurve)
                 {
                     CurveName = curveName.DisplayName,
-                    FloatCurve = rawCurve,
                     CurveTypeFlags = 4
                 };
             }

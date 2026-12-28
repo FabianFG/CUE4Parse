@@ -141,7 +141,7 @@ public class FixturePatchPrecedenceTests
         string packageSuffix,
         string expectedArchive)
     {
-        var path = Assert.Single(provider.Files.Keys.Distinct(StringComparer.OrdinalIgnoreCase),
+        var path = Assert.Single(provider.Files.Select(entry => entry.Key).Distinct(StringComparer.OrdinalIgnoreCase),
             candidate => candidate.EndsWith(packageSuffix, StringComparison.OrdinalIgnoreCase));
         AssertSelectedArchive(provider.Files[path], expectedArchive);
     }

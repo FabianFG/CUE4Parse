@@ -626,7 +626,7 @@ namespace CUE4Parse.FileProvider.Vfs
             FFilePackageStoreEntry? storeEntry = null;
             foreach (var reader in MountedVfs)
             {
-                if (reader is not IoStoreReader { ContainerHeader: { OptionalSegmentStoreEntries.Length: > 0 } header })
+                if (reader is not IoStoreReader { ContainerHeader: { OptionalSegmentStoreEntries.Length: > 0, OptionalSegmentPackageIds: not null } header })
                     continue;
 
                 var idx = FPackageId.IndexOf(header.OptionalSegmentPackageIds, packageId);

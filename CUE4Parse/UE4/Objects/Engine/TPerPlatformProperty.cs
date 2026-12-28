@@ -8,9 +8,9 @@ namespace CUE4Parse.UE4.Objects.Engine;
 public abstract class TPerPlatformProperty<T> : IUStruct where T : notnull
 {
     public readonly bool bCooked;
-    public T Default;
+    public T? Default;
     public Dictionary<FName, T>? PerPlatform;
-    public T Value => Default;
+    public T? Value => Default;
 
     public TPerPlatformProperty() { }
 

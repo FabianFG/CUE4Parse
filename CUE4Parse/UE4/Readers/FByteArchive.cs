@@ -62,7 +62,7 @@ namespace CUE4Parse.UE4.Readers
             return n;
         }
 
-        public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken cancellationToken = default)
+        public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken ct = default)
         {
             return Task.FromResult(ReadAt(position, buffer, offset, count));
         }

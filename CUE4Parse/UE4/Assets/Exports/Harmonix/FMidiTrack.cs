@@ -11,8 +11,8 @@ public struct FMidiTrack
     
     public FMidiTrack(FStructFallback fallback)
     {
-        Events = fallback.GetOrDefault<FMidiEvent[]>(nameof(Events));
-        Strings = fallback.GetOrDefault<string[]>(nameof(Strings));
+        Events = fallback.GetOrDefault<FMidiEvent[]>(nameof(Events), []);
+        Strings = fallback.GetOrDefault<string[]>(nameof(Strings), []);
     }
 
     public string GetTextAtIndex(int index) => Strings[index];

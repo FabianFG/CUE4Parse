@@ -7,7 +7,7 @@ public class FHairGroupData
 {
     public FHairStrandsRootData SimRootData;
     public FHairStrandsRootData RenRootData;
-    public FHairStrandsRootData[]? CardsRootData;
+    public FHairStrandsRootData[] CardsRootData = [];
 
     public FHairGroupData(FAssetArchive Ar)
     {

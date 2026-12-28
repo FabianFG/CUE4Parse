@@ -77,7 +77,9 @@ public class BlueprintActorDto : ActorDto
 
                 mostDerivedCdo ??= cdoPtr.Load();
 
-                var package = cdo.Package;
+                if (cdo.Package is not { } package)
+                    continue;
+
                 for (var i = 0; i < package.ExportMapLength; i++)
                 {
                     var ptr = new FPackageIndex(package, i + 1);

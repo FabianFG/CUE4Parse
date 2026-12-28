@@ -6,7 +6,7 @@ namespace CUE4Parse_Conversion.Writers.ActorX.Structs.Animations
     public class FNamedBoneBinary
     {
         /** Bone's name */
-        public string Name;
+        public string Name = string.Empty;
         /** reserved */
         public uint Flags;
         public int NumChildren;

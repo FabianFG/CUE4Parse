@@ -7,16 +7,16 @@ namespace CUE4Parse_Conversion.Textures.Paper2D;
 
 public static class SpriteDecoder
 {
-    public static CTexture? Decode(this UPaperSprite sprite, ExportOptions options, IDictionary<string, CTexture>? textureCache = null, CancellationToken cancellationToken = default)
-        => sprite.Decode(out _, options, textureCache, cancellationToken);
+    public static CTexture? Decode(this UPaperSprite sprite, ExportOptions options, IDictionary<string, CTexture>? textureCache = null, CancellationToken ct = default)
+        => sprite.Decode(out _, options, textureCache, ct);
 
-    public static CTexture? Decode(this UPaperSprite sprite, out FIntPoint pivot, ExportOptions options, IDictionary<string, CTexture>? textureCache = null, CancellationToken cancellationToken = default)
-        => sprite.Decode(out pivot, out _, options, textureCache, cancellationToken);
+    public static CTexture? Decode(this UPaperSprite sprite, out FIntPoint pivot, ExportOptions options, IDictionary<string, CTexture>? textureCache = null, CancellationToken ct = default)
+        => sprite.Decode(out pivot, out _, options, textureCache, ct);
 
     // scale is the size of the decoded mip relative to the imported texture the sprite's coordinates refer to
-    internal static CTexture? Decode(this UPaperSprite sprite, out FIntPoint pivot, out float scale, ExportOptions options, IDictionary<string, CTexture>? textureCache, CancellationToken cancellationToken = default)
+    internal static CTexture? Decode(this UPaperSprite sprite, out FIntPoint pivot, out float scale, ExportOptions options, IDictionary<string, CTexture>? textureCache, CancellationToken ct = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
+        ct.ThrowIfCancellationRequested();
         pivot = default;
         scale = 1;
 
@@ -27,7 +27,7 @@ public static class SpriteDecoder
         var cacheKey = sourceTexture.GetPathName();
         if (textureCache == null || !textureCache.TryGetValue(cacheKey, out var sheet))
         {
-            sheet = sourceTexture.Decode(options, cancellationToken);
+            sheet = sourceTexture.Decode(options, ct);
             if (sheet == null)
                 return null;
 
@@ -38,7 +38,7 @@ public static class SpriteDecoder
             scale = (float) sheet.Width / sourceTexture.ImportedSize.X;
 
         var decoded = sprite.Decode(sheet, sourceTexture.ImportedSize, out pivot);
-        cancellationToken.ThrowIfCancellationRequested();
+        ct.ThrowIfCancellationRequested();
         return decoded;
     }
 

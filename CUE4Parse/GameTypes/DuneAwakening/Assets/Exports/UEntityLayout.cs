@@ -7,7 +7,7 @@ namespace CUE4Parse.GameTypes.DuneAwakening.Assets.Exports;
 
 public class UEntityLayout : UObject
 {
-    public FPackageIndex m_FlatLayout;
+    public FPackageIndex? m_FlatLayout;
     public FSoftObjectPath m_ParentLayout;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)

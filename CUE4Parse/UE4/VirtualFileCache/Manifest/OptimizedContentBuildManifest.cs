@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.VirtualFileCache.Manifest
 {
     public sealed class OptimizedContentBuildManifest
     {
-        public Dictionary<string, string> HashNameMap { get; private set; }
+        public Dictionary<string, string>? HashNameMap { get; private set; }
         public TimeSpan ParseTime { get; }
 
         private const uint _MANIFEST_HEADER_MAGIC = 0x44BEC00Cu;

@@ -59,7 +59,7 @@ namespace CUE4Parse.UE4.Objects.UObject
         public FCustomVersionContainer? CustomVersionContainer;
         public EPackageFlags PackageFlags;
         public int TotalHeaderSize;
-        public readonly string PackageName;
+        public readonly string? PackageName;
         public int NameCount;
         public int NameOffset;
         public readonly int SoftObjectPathsCount;
@@ -91,18 +91,18 @@ namespace CUE4Parse.UE4.Objects.UObject
         public FSHAHash SavedHash;
         public readonly FGuid Guid;
         public readonly FGuid PersistentGuid;
-        public readonly FGenerationInfo[] Generations;
-        public FCompressedChunk[] CompressedChunks;
+        public readonly FGenerationInfo[] Generations = [];
+        public FCompressedChunk[] CompressedChunks = [];
         public readonly FEngineVersion? SavedByEngineVersion;
         public readonly FEngineVersion? CompatibleWithEngineVersion;
         public readonly ECompressionFlags CompressionFlags;
         public readonly int PackageSource;
         public bool bUnversioned;
-        public readonly FTextureAllocations[]? TextureAllocations;
+        public readonly FTextureAllocations[] TextureAllocations = [];
         public readonly int AssetRegistryDataOffset;
         public int BulkDataStartOffset; // serialized as long
         public readonly int WorldTileInfoDataOffset;
-        public readonly int[] ChunkIds;
+        public readonly int[] ChunkIds = [];
         public readonly int PreloadDependencyCount;
         public readonly int PreloadDependencyOffset;
         public readonly int NamesReferencedFromExportDataCount;

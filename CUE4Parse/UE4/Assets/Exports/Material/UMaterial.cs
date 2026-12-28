@@ -249,7 +249,7 @@ public class UMaterial : UMaterialInterface
 
         foreach (var expression in Expressions)
         {
-            if (!expression.TryLoad(out UMaterialExpression materialExpression))
+            if (!expression.TryLoad<UMaterialExpression>(out var materialExpression))
                 continue;
 
             switch (materialExpression)

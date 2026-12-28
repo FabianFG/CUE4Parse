@@ -214,15 +214,17 @@ public class FPropertyTag
             }
 #endif
         }
+#if DEBUG
         catch (ParserException e)
         {
-#if DEBUG
             if (finalPos != Ar.Position)
             {
                 Log.Warning(e, "Failed to read FPropertyTagType {0} {1}, skipping it", TagData?.ToString() ?? PropertyType.Text, Name.Text);
             }
-#endif
         }
+#else
+        catch (ParserException) { }
+#endif
         finally
         {
             // Always seek to calculated position, no need to crash
@@ -242,7 +244,7 @@ public class FPropertyTag
         Tag = tag;
     }
 
-    public FPropertyTag(FName propertyType, FPropertyTagType tag, FPropertyTagData? tagData = null)
+    public FPropertyTag(FName propertyType, FPropertyTagType? tag, FPropertyTagData? tagData = null)
     {
         PropertyType = propertyType;
         Tag = tag;

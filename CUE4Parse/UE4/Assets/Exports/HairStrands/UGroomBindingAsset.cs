@@ -69,7 +69,7 @@ public class UGroomBindingAsset : UObject
     public class FHairGroupPlatformData
     {
         public FHairStrandsRootBulkData[] SimRootBulkDatas;
-        public FHairStrandsRootBulkData[] RenRootBulkDatas;
+        public FHairStrandsRootBulkData[] RenRootBulkDatas = [];
         public FHairStrandsRootBulkData[][] CardsRootBulkDatas;
 
         // The minimum mesh LOD that this binding data can support
@@ -146,7 +146,7 @@ public class UGroomBindingAsset : UObject
                 public uint UniqueTriangleCount;
                 public EDataFlags Flags;
                 public FHairStrandsCommonDatas.FHash Hash;
-                public uint[]? UniqueSectionIndices;
+                public uint[] UniqueSectionIndices = [];
                 public FStrides Strides;
 
                 public FLOD[] LODs = [];

@@ -17,9 +17,9 @@ public class UIRMesh : UObject
     public FIRMeshBuffer[] PartsBuffers { get; private set; } = [];
     public FIRMeshSection[] Sections { get; private set; } = [];
     public FIRMeshSkeleton[] Skeleton { get; private set; } = [];
-    public FPackageIndex[] Materials { get; private set; } = [];
+    public FPackageIndex?[] Materials { get; private set; } = [];
 
-    public void SetMaterials(FPackageIndex[] materials)
+    public void SetMaterials(FPackageIndex?[] materials)
     {
         Materials = materials;
     }

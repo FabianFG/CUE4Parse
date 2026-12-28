@@ -7,7 +7,7 @@ public class TConvexHalfEdgeStructureData<T> where T : unmanaged
     public FPlaneData<T>[] Planes;
     public FHalfEdgeData<T>[] HalfEdges;
     public FVertexData<T>[] Vertices;
-    public T[]? Edges;
+    public T[] Edges = [];
 
     public TConvexHalfEdgeStructureData(FChaosArchive Ar)
     {

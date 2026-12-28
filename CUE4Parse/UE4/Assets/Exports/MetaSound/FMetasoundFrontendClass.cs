@@ -8,8 +8,8 @@ namespace CUE4Parse.UE4.Assets.Exports.MetaSound;
 public class FMetasoundFrontendClass
 {
     public FGuid ID;
-    public FMetasoundFrontendClassMetadata Metadata;
-    public FMetasoundFrontendClassInterface Interface;
+    public FMetasoundFrontendClassMetadata? Metadata;
+    public FMetasoundFrontendClassInterface? Interface;
     
     public FMetasoundFrontendClass(FStructFallback fallback)
     {

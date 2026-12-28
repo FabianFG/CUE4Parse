@@ -47,7 +47,7 @@ public class FRigVMMemoryContainer
                         ERigVMRegisterType.Struct or ERigVMRegisterType.String => Ar.ReadArray(Ar.ReadFString),
                         _ => null
                     };
-                    ((List<object>) view).Add(cView);
+                    ((List<object?>) view).Add(cView);
                 }
             }
             register.View = view;

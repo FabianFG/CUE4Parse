@@ -84,7 +84,7 @@ public class FTexture2DMipMap
 
         switch (provider)
         {
-            case ULandscapeTextureStorageProviderFactory landscapeProvider:
+            case ULandscapeTextureStorageProviderFactory { Mips: not null } landscapeProvider:
             {
                 var data = new Lazy<byte[]?>(() =>
                 {

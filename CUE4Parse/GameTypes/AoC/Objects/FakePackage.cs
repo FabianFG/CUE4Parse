@@ -12,7 +12,7 @@ public class FakePackage : IPackage
     public IFileProvider? Provider { get; }
     public string? ArchiveName { get; }
     public TypeMappings? Mappings { get; }
-    public FPackageFileSummary Summary { get; }
+    public FPackageFileSummary Summary { get; } = new() { PackageFlags = EPackageFlags.PKG_FilterEditorOnly };
     public FNameEntrySerialized[] NameMap { get; }
     public int ImportMapLength { get; }
     public int ExportMapLength { get; }

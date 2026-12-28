@@ -10,9 +10,9 @@ namespace CUE4Parse.UE4.Assets.Exports.MetaSound;
 public class UMetaSoundSource : USoundWaveProcedural
 {
     public FStructFallback? Settings;
-    public FMetasoundFrontendDocument RootMetasoundDocument;
-    public string[] ReferencedAssetClassKeys;
-    public FPackageIndex[] ReferencedAssetClassObjects;
+    public FMetasoundFrontendDocument? RootMetasoundDocument;
+    public string[] ReferencedAssetClassKeys = [];
+    public FPackageIndex[] ReferencedAssetClassObjects = [];
     public EMetaSoundOutputAudioFormat OutputFormat;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
@@ -22,7 +22,7 @@ public class UMetaSoundSource : USoundWaveProcedural
 
         RootMetasoundDocument = GetOrDefault<FMetasoundFrontendDocument>(nameof(RootMetasoundDocument));
         ReferencedAssetClassKeys = GetOrDefault<string[]>(nameof(ReferencedAssetClassKeys), []);
-        ReferencedAssetClassObjects = GetOrDefault<FPackageIndex[]>(nameof(ReferencedAssetClassObjects));
+        ReferencedAssetClassObjects = GetOrDefault<FPackageIndex[]>(nameof(ReferencedAssetClassObjects), []);
         OutputFormat = GetOrDefault<EMetaSoundOutputAudioFormat>(nameof(OutputFormat));
     }
 

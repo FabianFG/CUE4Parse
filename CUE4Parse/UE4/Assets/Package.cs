@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics;
 using CUE4Parse.Compression;
 using CUE4Parse.FileProvider;
@@ -7,6 +8,7 @@ using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Assets.Utils;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.IO.Objects;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Objects.UObject;
@@ -33,7 +35,7 @@ namespace CUE4Parse.UE4.Assets
         public List<byte[]>? EditorThumbnails { get; }
         public FPackageTrailer? Trailer { get; }
 
-        private ExportLoader[] _exportLoaders; // Nonnull if useLazySerialization is false
+        private ExportLoader[]? _exportLoaders; // Nonnull if useLazySerialization is false
 
         public Package(FArchive uasset, FArchive? uexp, FArchive? ubulk = null, FArchive? uptnl = null, IFileProvider? provider = null, bool useLazySerialization = true)
             : this(
@@ -282,7 +284,7 @@ namespace CUE4Parse.UE4.Assets
 
                 var buffer = new byte[totalSize];
                 uassetAr.Position = 0;
-                uassetAr.Read(buffer, 0, (int) uassetAr.Length);
+                uassetAr.ReadExactly(buffer, 0, (int) uassetAr.Length);
 
                 foreach (var chunk in Summary.CompressedChunks)
                 {
@@ -397,7 +399,7 @@ namespace CUE4Parse.UE4.Assets
             }
 
             string? outer = null;
-            if (outerMostIndex != import.OuterIndex && import.OuterIndex.IsImport)
+            if (outerMostIndex != import.OuterIndex && import.OuterIndex is { IsImport: true })
             {
                 var outerImport = ImportMap[-import.OuterIndex.Index - 1];
                 outer = ResolveImport(import.OuterIndex)?.GetPathName();
@@ -436,9 +438,9 @@ namespace CUE4Parse.UE4.Assets
             }
 
             public override FName Name => _export?.ObjectName ?? "None";
-            public override ResolvedObject Outer => Package.ResolvePackageIndex(_export.OuterIndex) ?? new ResolvedPackageObject(Package);
-            public override ResolvedObject? Class => Package.ResolvePackageIndex(_export.ClassIndex);
-            public override ResolvedObject? Super => Package.ResolvePackageIndex(_export.SuperIndex);
+            public override ResolvedObject Outer => RequiredPackage.ResolvePackageIndex(_export.OuterIndex) ?? new ResolvedPackageObject(RequiredPackage);
+            public override ResolvedObject? Class => RequiredPackage.ResolvePackageIndex(_export.ClassIndex);
+            public override ResolvedObject? Super => RequiredPackage.ResolvePackageIndex(_export.SuperIndex);
         }
 
         /** Fallback if we cannot resolve the export in another package */
@@ -452,7 +454,7 @@ namespace CUE4Parse.UE4.Assets
             }
 
             public override FName Name => _import.ObjectName;
-            public override ResolvedObject? Outer => Package.ResolvePackageIndex(_import.OuterIndex);
+            public override ResolvedObject? Outer => RequiredPackage.ResolvePackageIndex(_import.OuterIndex);
             public override ResolvedObject Class => new ResolvedLoadedObject(new UScriptClass(_import.ClassName.Text));
             public override Lazy<UObject>? Object => _import.ClassName.Text switch
             {
@@ -470,7 +472,7 @@ namespace CUE4Parse.UE4.Assets
             private Package _package;
             private FObjectExport _export;
             private FAssetArchive _archive;
-            private UObject _object;
+            private UObject? _object;
             private List<LoadDependency>? _dependencies;
             private LoadPhase _phase = LoadPhase.Create;
             public Lazy<UObject> Lazy;
@@ -483,11 +485,12 @@ namespace CUE4Parse.UE4.Assets
                 Lazy = new(() =>
                 {
                     Fire(LoadPhase.Serialize);
-                    return _object;
+                    return _object ?? throw new InvalidOperationException("Export was not created");
                 });
                 package.ExportsLazy[index] = Lazy;
             }
 
+            [MemberNotNull(nameof(_dependencies))]
             private void EnsureDependencies()
             {
                 if (_dependencies != null)
@@ -499,27 +502,30 @@ namespace CUE4Parse.UE4.Assets
                 var runningIndex = _export.FirstExportDependency;
                 if (runningIndex >= 0)
                 {
+                    FPackageIndex ReadDependency() => _package.PreloadDependencies?[runningIndex++] ??
+                        throw new ParserException(_archive, $"Missing preload dependency for {_export.ObjectName}");
+
                     for (var index = _export.SerializationBeforeSerializationDependencies; index > 0; index--)
                     {
-                        var dep = _package.PreloadDependencies[runningIndex++];
+                        var dep = ReadDependency();
                         // don't request IO for this export until these are serialized
                         _dependencies.Add(new(LoadPhase.Serialize, LoadPhase.Serialize, ResolveLoader(dep)));
                     }
                     for (var index = _export.CreateBeforeSerializationDependencies; index > 0; index--)
                     {
-                        var dep = _package.PreloadDependencies[runningIndex++];
+                        var dep = ReadDependency();
                         // don't request IO for this export until these are done
                         _dependencies.Add(new(LoadPhase.Serialize, LoadPhase.Create, ResolveLoader(dep)));
                     }
                     for (var index = _export.SerializationBeforeCreateDependencies; index > 0; index--)
                     {
-                        var dep = _package.PreloadDependencies[runningIndex++];
+                        var dep = ReadDependency();
                         // can't create this export until these things are serialized
                         _dependencies.Add(new(LoadPhase.Create, LoadPhase.Serialize, ResolveLoader(dep)));
                     }
                     for (var index = _export.CreateBeforeCreateDependencies; index > 0; index--)
                     {
-                        var dep = _package.PreloadDependencies[runningIndex++];
+                        var dep = ReadDependency();
                         // can't create this export until these things are created
                         _dependencies.Add(new(LoadPhase.Create, LoadPhase.Create, ResolveLoader(dep)));
                     }
@@ -531,11 +537,11 @@ namespace CUE4Parse.UE4.Assets
                 }
             }
 
-            private ExportLoader? ResolveLoader(FPackageIndex index)
+            private ExportLoader? ResolveLoader(FPackageIndex? index)
             {
-                if (index.IsExport)
+                if (index?.IsExport == true)
                 {
-                    return _package._exportLoaders[index.Index - 1];
+                    return _package._exportLoaders?[index.Index - 1];
                 }
                 return null;
             }
@@ -585,6 +591,7 @@ namespace CUE4Parse.UE4.Assets
                 _phase = LoadPhase.Complete;
                 var Ar = (FAssetArchive) _archive.Clone();
                 Ar.SeekAbsolute(_export.SerialOffset, SeekOrigin.Begin);
+                if (_object is null) throw new InvalidOperationException("Export was not created");
                 _package.DeserializeObject(_object, Ar, _export.SerialSize);
                 _object.Flags |= EObjectFlags.RF_LoadCompleted;
                 _object.PostLoad();

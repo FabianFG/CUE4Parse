@@ -8,7 +8,7 @@ public class UStructCookedMetaData : Assets.Exports.UObject;
 public class UClassCookedMetaData : Assets.Exports.UObject
 {
     public FStructCookedMetaDataStore ClassMetaData;
-    public Dictionary<string, FStructCookedMetaDataStore?> FunctionsMetaData;
+    public Dictionary<string, FStructCookedMetaDataStore?> FunctionsMetaData = new(StringComparer.OrdinalIgnoreCase);
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

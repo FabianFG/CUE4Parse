@@ -6,8 +6,8 @@ namespace CUE4Parse.UE4.Assets.Exports.WorldPartition.DataLayer;
 public class UDataLayerInstance : UObject
 {
     public EDataLayerRuntimeState InitialRuntimeState;
-    public FPackageIndex Parent;
-    public FPackageIndex[] Children;
+    public FPackageIndex? Parent;
+    public FPackageIndex[] Children = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

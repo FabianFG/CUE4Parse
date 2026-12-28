@@ -7,7 +7,7 @@ namespace CUE4Parse.GameTypes.FN.Assets.Exports.Sound;
 [StructFallback]
 public class FSoundSequenceData
 {
-    public FPackageIndex Sound;
+    public FPackageIndex? Sound;
     public float Delay;
 
     public FSoundSequenceData(FStructFallback fallback)

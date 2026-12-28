@@ -9,7 +9,7 @@ namespace CUE4Parse.GameTypes.OtherGames.Objects;
 
 public class UXDataTable : UObject
 {
-    public Dictionary<int, FStructFallback>? Rows;
+    public Dictionary<int, FStructFallback> Rows = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -37,7 +37,7 @@ public class UXDataTable : UObject
 [JsonConverter(typeof(FXDataTableRowValueConverter))]
 public class FXDataTableRowValue : FStructFallback
 {
-    public FPropertyTagType?[][]? Value;
+    public FPropertyTagType?[][] Value = [];
 
     public FXDataTableRowValue(FAssetArchive Ar) : base(Ar, "XDataTableRowValue")
     {

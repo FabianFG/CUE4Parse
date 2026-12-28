@@ -21,8 +21,8 @@ public class FFastGeoInstancedStaticMeshComponent : FFastGeoStaticMeshComponentB
     public float[] PerInstanceSMCustomData;
     public FInstancedStaticMeshRandomSeed[] AdditionalRandomSeeds;
     public FBox NavigationBounds;
-    public FCompressedSpatialHashItem[] SpatialHashes;
-    public float[] PerInstanceRandomIDs;
+    public FCompressedSpatialHashItem[] SpatialHashes = [];
+    public float[] PerInstanceRandomIDs = [];
 
     public FFastGeoInstancedStaticMeshComponent(FFastGeoArchive Ar) : base(Ar)
     {

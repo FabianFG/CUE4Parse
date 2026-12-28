@@ -23,25 +23,25 @@ public class UClass : UStruct
     public EClassFlags ClassFlags; // EClassFlags
 
     /** The required type for the outer of instances of this class */
-    public FPackageIndex ClassWithin;
+    public FPackageIndex? ClassWithin;
 
     /** This is the blueprint that caused the generation of this class, or null if it is a native compiled-in class */
-    public FPackageIndex ClassGeneratedBy;
+    public FPackageIndex? ClassGeneratedBy;
 
     /** Which Name.ini file to load Config variables out of */
     public FName ClassConfigName;
 
     /** The class default object; used for delta serialization and object initialization */
-    public FPackageIndex ClassDefaultObject;
+    public FPackageIndex? ClassDefaultObject;
 
     /** Map of all functions by name contained in this class */
-    public Dictionary<FName, FPackageIndex /*UFunction*/> FuncMap;
+    public Dictionary<FName, FPackageIndex /*UFunction*/> FuncMap = [];
 
     /**
      * The list of interfaces which this class implements, along with the pointer property that is located at the offset of the interface's vtable.
      * If the interface class isn't native, the property will be null.
      */
-    public FImplementedInterface[] Interfaces;
+    public FImplementedInterface[] Interfaces = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -104,12 +104,12 @@ public class UClass : UStruct
 
     public string DecompileBlueprintToPseudo(UClassCookedMetaData? cookedMetaData = null)
     {
-        BlueprintDecompilerUtils.Mappings = this.Owner.Mappings;
+        BlueprintDecompilerUtils.Mappings = Owner?.Mappings;
         var derivedClass = BlueprintDecompilerUtils.GetClassWithPrefix(this);
-        var baseClass = BlueprintDecompilerUtils.GetClassWithPrefix(SuperStruct.Load<UStruct>());
+        var baseClass = BlueprintDecompilerUtils.GetClassWithPrefix(SuperStruct?.Load<UStruct>());
         var accessSpecifier = Flags.HasFlag(EObjectFlags.RF_Public) ? "public" : "private";
 
-        var classDefaultObject = ClassDefaultObject.Load();
+        var classDefaultObject = ClassDefaultObject?.Load();
         bool emptyClass = Properties.Count == 0 && (ChildProperties?.Length ?? 0) == 0 && FuncMap.Count == 0 && (classDefaultObject?.Properties.Count ?? 0) == 0;
 
         var c = $"class {derivedClass} : {accessSpecifier} {baseClass}";
@@ -252,7 +252,7 @@ public class UClass : UStruct
                 parametersList.Add($"{variableType} {property.Name}");
             }
 
-            foreach (var child in function.Children ?? [])
+            foreach (var child in function.Children)
             {
                 if (child?.Load() is not UProperty property || !property.PropertyFlags.HasFlag(EPropertyFlags.Parm))
                     continue;
@@ -293,7 +293,7 @@ public class UClass : UStruct
             functionStringBuilder.AppendLine(functionExpression);
             functionStringBuilder.OpenBlock();
 
-            if (function?.ScriptBytecode == null || function?.ScriptBytecode.Length == 0)
+            if (function?.ScriptBytecode is not { Length: > 0 })
             {
                 functionStringBuilder.AppendLine("// No Script Bytecode");
                 stringBuilder.CloseBlock("};");

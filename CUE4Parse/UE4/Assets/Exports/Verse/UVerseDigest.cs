@@ -1,4 +1,4 @@
-﻿using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.UObject;
 using Newtonsoft.Json;
 
@@ -22,21 +22,21 @@ public enum EVerseDigestDataPayload : long
 /// </summary>
 public class UVerseDigest : UObject
 {
-    public string ProjectName { get; private set; }
+    public string ProjectName { get; private set; } = string.Empty;
     public EVerseDigestVariant Variant { get; private set; }
     public byte[]? DigestCode;
-    public byte[]? ManifestCode;
-    public FManifestDependency[]? DependencyPackages;
-    public FSoftObjectPath[]? ClassImports;
-    public FName[]? DigestDependencyPackageNames;
-    public FPreloadAssetSet[]? PreloadableAssets;
+    public byte[] ManifestCode = [];
+    public FManifestDependency[] DependencyPackages = [];
+    public FSoftObjectPath[] ClassImports = [];
+    public FName[] DigestDependencyPackageNames = [];
+    public FPreloadAssetSet[] PreloadableAssets = [];
 
     public byte[]? ReadableCode => DigestCode ?? GetOrDefault<byte[]>("DigestCode");
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
-        ProjectName = GetOrDefault<string>(nameof(ProjectName));
+        ProjectName = GetOrDefault(nameof(ProjectName), string.Empty);
         Variant = GetOrDefault<EVerseDigestVariant>(nameof(Variant));
         if (Ar.Game >= GAME_UE6_0)
         {

@@ -1,4 +1,4 @@
-﻿using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Utils;
 
 namespace CUE4Parse.UE4.Objects.Engine.Animation;
@@ -45,7 +45,7 @@ public readonly struct FBlendParameter
 
     public FBlendParameter(FStructFallback data) : this()
     {
-        DisplayName = data.GetOrDefault<string>(nameof(DisplayName));
+        DisplayName = data.GetOrDefault(nameof(DisplayName), string.Empty);
         Min = data.GetOrDefault<float>(nameof(Min));
         Max = data.GetOrDefault<float>(nameof(Max));
         GridNum = data.GetOrDefault<int>(nameof(GridNum));

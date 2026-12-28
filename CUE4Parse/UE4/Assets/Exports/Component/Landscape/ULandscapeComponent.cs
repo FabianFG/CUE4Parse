@@ -20,20 +20,20 @@ public class ULandscapeComponent : UPrimitiveComponent
     public FVector4 HeightmapScaleBias;
     public FVector4 WeightmapScaleBias;
     public float WeightmapSubsectionOffset;
-    public FWeightmapLayerAllocationInfo[] WeightmapLayerAllocations;
+    public FWeightmapLayerAllocationInfo[] WeightmapLayerAllocations = [];
     public FBox CachedLocalBox;
     public FGuid MapBuildDataId;
 
     public FPackageIndex? OverrideMaterial;
     public FPackageIndex? OverrideHoleMaterial;
 
-    public Lazy<UTexture2D[]> WeightmapTextures;
+    public Lazy<UTexture2D[]>? WeightmapTextures;
 
     public FMeshMapBuildData? LegacyMapBuildData;
-    public FLandscapeComponentGrassData GrassData;
+    public FLandscapeComponentGrassData? GrassData;
     public bool bCooked;
     public FLandscapeComponentDerivedData? PlatformData;
-    public Dictionary<FName, FPackageIndex> NamedGrassTypes;
+    public Dictionary<FName, FPackageIndex> NamedGrassTypes = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -155,8 +155,8 @@ public class ULandscapeComponent : UPrimitiveComponent
         return new FIntRect(new FIntPoint(minX, minY), new FIntPoint(maxX, maxY));
     }
 
-    public UTexture2D? GetHeightmap() => GetOrDefault<UTexture2D>("HeightmapTexture", null);
-    public UTexture2D[] GetWeightmapTextures() => WeightmapTextures.Value;
+    public UTexture2D? GetHeightmap() => GetOrDefault<UTexture2D?>("HeightmapTexture", null);
+    public UTexture2D[] GetWeightmapTextures() => WeightmapTextures?.Value ?? [];
 
     public FWeightmapLayerAllocationInfo[] GetWeightmapLayerAllocations() => WeightmapLayerAllocations;
 }
@@ -164,7 +164,7 @@ public class ULandscapeComponent : UPrimitiveComponent
 public class FLandscapeComponentDerivedData
 {
     public byte[] CompressedLandscapeData;
-    public FByteBulkData[]? StreamingLODDataArray;
+    public FByteBulkData[] StreamingLODDataArray = [];
 
     public FLandscapeComponentDerivedData(FAssetArchive Ar)
     {

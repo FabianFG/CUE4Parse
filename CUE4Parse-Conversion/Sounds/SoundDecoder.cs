@@ -3,6 +3,7 @@ using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Sound;
 using CUE4Parse.UE4.Assets.Exports.Sound.Node;
 using CUE4Parse.UE4.Assets.Exports.Wwise;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.Utils;
 
@@ -81,8 +82,9 @@ public static class SoundDecoder
             var ret = new byte[soundWave.RunningPlatformData.Chunks.Sum(x => x.AudioDataSize)];
             for (var i = 0; i < soundWave.RunningPlatformData.NumChunks; i++)
             {
-                Buffer.BlockCopy(soundWave.RunningPlatformData.Chunks[i].BulkData.Data, 0, ret, offset, soundWave.RunningPlatformData.Chunks[i].AudioDataSize);
-                offset += soundWave.RunningPlatformData.Chunks[i].AudioDataSize;
+                var chunk = soundWave.RunningPlatformData.Chunks[i];
+                Buffer.BlockCopy(chunk.BulkData.Data ?? throw new ParserException("Missing audio chunk"), 0, ret, offset, chunk.AudioDataSize);
+                offset += chunk.AudioDataSize;
             }
 
             audioFormat = soundWave.RunningPlatformData.AudioFormat.Text;
@@ -97,12 +99,13 @@ public static class SoundDecoder
         var offset = 0;
         audioFormat = "WEM";
 
-        var input = new byte[media.DataChunks.Where(x => !x.IsPrefetch).Sum(x => x.Data.Data.Length)];
+        var input = new byte[media.DataChunks.Where(x => !x.IsPrefetch).Sum(x => x.Data.Data?.Length ?? throw new ParserException("Missing media chunk"))];
         foreach (var dataChunk in media.DataChunks)
         {
             if (dataChunk.IsPrefetch) continue;
-            Buffer.BlockCopy(dataChunk.Data.Data, 0, input, offset, dataChunk.Data.Data.Length);
-            offset += dataChunk.Data.Data.Length;
+            var bytes = dataChunk.Data.Data ?? throw new ParserException("Missing media chunk");
+            Buffer.BlockCopy(bytes, 0, input, offset, bytes.Length);
+            offset += bytes.Length;
         }
 
         data = Decompress(shouldDecompress, ref audioFormat, input);

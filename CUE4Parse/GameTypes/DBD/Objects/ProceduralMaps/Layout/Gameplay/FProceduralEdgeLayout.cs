@@ -86,7 +86,7 @@ internal static class FProceduralEdgeLayout
 
                     if (mesh is UInstancedStaticMeshComponent instanced)
                     {
-                        foreach (var instance in instanced.PerInstanceSMData ?? [])
+                        foreach (var instance in instanced.PerInstanceSMData)
                         {
                             boxes.AddRange(shapes.Select(box => box.TransformBy((instance.TransformData * transform).ToMatrixWithScale())));
                         }
@@ -114,9 +114,10 @@ internal static class FProceduralEdgeLayout
     {
         if (mesh.ResolvedObject is not { } resolved)
             return null;
+        if (resolved.Package is not { } package)
+            return null;
 
         // Read the mesh's body setup without loading its render buffers
-        var package = resolved.Package;
         for (var index = 0; index < package.ExportMapLength; index++)
         {
             var body = package.ResolvePackageIndex(new FPackageIndex(package, index + 1));

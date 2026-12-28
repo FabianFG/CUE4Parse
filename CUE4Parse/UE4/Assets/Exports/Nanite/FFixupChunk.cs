@@ -60,15 +60,15 @@ public class FFixupChunk
     }
 
     public readonly FHeader Header;
-    public FGroupFixup[] GroupFixups;
-    public FPartFixup[] PartFixups;
-    public FParentFixup[] ParentFixups;
-    public FHierarchyLocation[] HierarchyLocations;
-    public ushort[] ReconsiderPageIndexes;
-    public byte[] ClusterIndex;
+    public FGroupFixup[] GroupFixups = [];
+    public FPartFixup[] PartFixups = [];
+    public FParentFixup[] ParentFixups = [];
+    public FHierarchyLocation[] HierarchyLocations = [];
+    public ushort[] ReconsiderPageIndexes = [];
+    public byte[] ClusterIndex = [];
 
-    public FHierarchyFixup[] HierarchyFixups;
-    public FClusterFixup[] ClusterFixups;
+    public FHierarchyFixup[] HierarchyFixups = [];
+    public FClusterFixup[] ClusterFixups = [];
 
     public FFixupChunk(FArchive Ar)
     {

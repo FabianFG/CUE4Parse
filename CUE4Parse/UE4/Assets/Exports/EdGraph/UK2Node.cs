@@ -7,7 +7,7 @@ public class UK2Node : UEdGraphNode;
 
 public class UK2Node_EditablePinBase : UK2Node
 {
-    public FUserPinInfo[]? SerializedItems;
+    public FUserPinInfo[] SerializedItems = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

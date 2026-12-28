@@ -7,10 +7,10 @@ namespace CUE4Parse.UE4.Assets.Exports.Rig;
 
 public class UDNAAsset : UObject
 {
-    public DNAVersion Version;
-    public DNAVersion LayerVersion;
-    public Dictionary<string, IRawBase> Sections;
-    public Dictionary<string, IRawBase> Layers;
+    public DNAVersion? Version;
+    public DNAVersion? LayerVersion;
+    public Dictionary<string, IRawBase> Sections = [];
+    public Dictionary<string, IRawBase> Layers = [];
     public Lazy<byte[]>? DNAData;
     public string? DnaFileName;
 

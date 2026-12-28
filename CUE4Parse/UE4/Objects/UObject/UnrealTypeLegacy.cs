@@ -65,7 +65,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UByteProperty : UNumericProperty
     {
-        public FPackageIndex Enum; // UEnum
+        public FPackageIndex? Enum; // UEnum
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -125,7 +125,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UObjectPropertyBase : UProperty
     {
-        public FPackageIndex PropertyClass; // UClass
+        public FPackageIndex? PropertyClass; // UClass
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -164,7 +164,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UAssetClassProperty : UObjectPropertyBase
     {
-        public FPackageIndex MetaClass; // UClass
+        public FPackageIndex? MetaClass; // UClass
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -185,7 +185,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UClassProperty : UObjectProperty
     {
-        public FPackageIndex MetaClass; // UClass
+        public FPackageIndex? MetaClass; // UClass
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -204,7 +204,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class USoftClassProperty : UObjectPropertyBase
     {
-        public FPackageIndex MetaClass; // UClass
+        public FPackageIndex? MetaClass; // UClass
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -223,7 +223,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UInterfaceProperty : UProperty
     {
-        public FPackageIndex InterfaceClass; // UClass
+        public FPackageIndex? InterfaceClass; // UClass
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -250,7 +250,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UArrayProperty : UProperty
     {
-        public FPackageIndex Inner; // UProperty
+        public FPackageIndex? Inner; // UProperty
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -269,8 +269,8 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UMapProperty : UProperty
     {
-        public FPackageIndex KeyProp; // UProperty
-        public FPackageIndex ValueProp; // UProperty
+        public FPackageIndex? KeyProp; // UProperty
+        public FPackageIndex? ValueProp; // UProperty
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -293,7 +293,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class USetProperty : UProperty
     {
-        public FPackageIndex ElementProp; // UProperty
+        public FPackageIndex? ElementProp; // UProperty
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -312,7 +312,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UStructProperty : UProperty
     {
-        public FPackageIndex Struct; // UScriptStruct
+        public FPackageIndex? Struct; // UScriptStruct
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -331,7 +331,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UDelegateProperty : UProperty
     {
-        public FPackageIndex SignatureFunction; // UFunction
+        public FPackageIndex? SignatureFunction; // UFunction
         public FPackageIndex? SourceDelegate;
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
@@ -369,7 +369,7 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UMulticastDelegateProperty : UProperty
     {
-        public FPackageIndex SignatureFunction; // UFunction
+        public FPackageIndex? SignatureFunction; // UFunction
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -392,8 +392,8 @@ namespace CUE4Parse.UE4.Objects.UObject
 
     public class UEnumProperty : UProperty
     {
-        public FPackageIndex UnderlyingProp; // UNumericProperty
-        public FPackageIndex Enum; // UEnum
+        public FPackageIndex? UnderlyingProp; // UNumericProperty
+        public FPackageIndex? Enum; // UEnum
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {

@@ -43,7 +43,7 @@ public class FLegoPartLODGeometry : IUStruct
 
 public class ULegoPartGeometry : UObject
 {
-    public byte[] Buffer;
+    public byte[] Buffer = [];
     public FIntVector Size;
     public FBox Box;
     public FVector2D SomeVector;

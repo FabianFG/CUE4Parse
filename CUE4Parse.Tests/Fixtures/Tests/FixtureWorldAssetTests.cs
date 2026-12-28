@@ -43,6 +43,7 @@ public class FixtureWorldAssetTests
             "CUE4ParseFixtures/Content/Fixtures/Maps/Landscape.umap");
         var landscape = Assert.Single(exports.OfType<ALandscape>());
 
+        Assert.NotNull(landscape.LandscapeMaterial);
         var material = Assert.IsType<UMaterial>(landscape.LandscapeMaterial.Load<UMaterial>());
         Assert.Equal("M_Landscape", material.Name);
         Assert.Equal((63, 63, 1),
@@ -123,10 +124,11 @@ public class FixtureWorldAssetTests
             provider,
             $"CUE4ParseFixtures/Content/{runtimeCellPackage["/Game/".Length..]}.umap");
         var world = Assert.Single(exports.OfType<UWorld>());
+        Assert.NotNull(world.PersistentLevel);
         var level = Assert.IsType<ULevel>(world.PersistentLevel.Load<ULevel>());
         var actor = Assert.IsType<AStaticMeshActor>(Assert.Single(
             level.Actors,
-            actor => actor?.Load<AActor>()?.Name == "PartitionedMesh")?.Load<AActor>());
+            actor => actor.Load<AActor>()?.Name == "PartitionedMesh").Load<AActor>());
         var component = Assert.IsType<UStaticMeshComponent>(
             actor.Get<FPackageIndex>("StaticMeshComponent")
                 .Load<UStaticMeshComponent>());

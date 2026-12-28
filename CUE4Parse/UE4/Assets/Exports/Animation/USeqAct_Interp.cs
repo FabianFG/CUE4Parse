@@ -16,7 +16,7 @@ public struct FSavedTransform
 
 public class USeqAct_Interp : UObject
 {
-    public Dictionary<FPackageIndex, FSavedTransform>? SavedActorTransforms;
+    public Dictionary<FPackageIndex, FSavedTransform> SavedActorTransforms = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

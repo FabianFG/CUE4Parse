@@ -10,7 +10,7 @@ public class UBitMapData : UObject
     public int m_SizeX;
     public int m_SizeY;
     public int m_BitsPerWord;
-    public BitArray Data;
+    public BitArray? Data;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -26,7 +26,7 @@ public class UBitMapData : UObject
         base.WriteJson(writer, serializer);
         writer.WritePropertyName(nameof(Data));
         writer.WriteStartObject();
-        for (var i = 0; i < m_SizeX; i++)
+        for (var i = 0; Data != null && i < m_SizeX; i++)
         {
             for (var j = 0; j < m_SizeY; j++)
             {

@@ -9,7 +9,7 @@ public class ARecastNavMesh : ANavigationData
 
     public float AgentHeight;
     public float AgentRadius;
-    public FNavMeshResolutionParam[] NavMeshResolutionParams;
+    public FNavMeshResolutionParam[] NavMeshResolutionParams = [];
 
     public ENavMeshVersion NavMeshVersion;
     public FPImplRecastNavMesh? RecastNavMeshImpl;
@@ -18,13 +18,14 @@ public class ARecastNavMesh : ANavigationData
     {
         base.Deserialize(Ar, validPos);
 
-        if (Ar.Game is GAME_TheFirstDescendant && Class?.Name.Text.Contains("M1RecastNavMesh") is true) return;
+        if (Ar.Game is GAME_TheFirstDescendant && Class?.Name.Text.Contains("M1RecastNavMesh") is true)
+            return;
 
         AgentHeight = GetOrDefault<float>(nameof(AgentHeight));
         AgentRadius = GetOrDefault<float>(nameof(AgentRadius));
 
         if (!TryGetAllValues(out NavMeshResolutionParams, nameof(NavMeshResolutionParams)))
-            NavMeshResolutionParams = new FNavMeshResolutionParam[3];
+            NavMeshResolutionParams = new FNavMeshResolutionParam[(int)ENavigationDataResolution.MAX];
 
         NavMeshVersion = Ar.Read<ENavMeshVersion>();
 

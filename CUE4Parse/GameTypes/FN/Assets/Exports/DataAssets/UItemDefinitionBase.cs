@@ -5,7 +5,7 @@ namespace CUE4Parse.GameTypes.FN.Assets.Exports.DataAssets;
 
 public class UItemDefinitionBase : UMcpItemDefinitionBase
 {
-    public FInstancedStruct[] DataList;
+    public FInstancedStruct[] DataList = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

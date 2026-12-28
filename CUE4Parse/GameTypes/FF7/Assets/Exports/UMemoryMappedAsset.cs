@@ -7,8 +7,8 @@ namespace CUE4Parse.GameTypes.FF7.Assets.Exports;
 
 public class UMemoryMappedAsset : UObject
 {
-    protected FMemoryMappedImageResult FrozenArchive;
-    public FMemoryMappedImageArchive InnerArchive;
+    protected FMemoryMappedImageResult? FrozenArchive;
+    public FMemoryMappedImageArchive? InnerArchive;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

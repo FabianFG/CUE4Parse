@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CUE4Parse.UE4.AssetRegistry.Readers;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Versions;
@@ -12,8 +13,8 @@ public class FAssetData
     public readonly FName PackagePath;
     public readonly FName AssetName;
     public readonly FName AssetClass;
-    public IDictionary<FName, string> TagsAndValues;
-    public FAssetBundleData TaggedAssetBundles;
+    public IDictionary<FName, string> TagsAndValues = ReadOnlyDictionary<FName, string>.Empty;
+    public FAssetBundleData? TaggedAssetBundles;
     public readonly int[] ChunkIDs;
     public readonly EPackageFlags PackageFlags;
 

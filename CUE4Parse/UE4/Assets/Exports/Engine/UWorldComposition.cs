@@ -11,9 +11,9 @@ public class UWorldComposition : UObject
     // Path to current world composition (long PackageName)
     public string? WorldRoot;
     // List of all tiles participating in the world composition
-    public FWorldCompositionTile[]? Tiles;
+    public FWorldCompositionTile[] Tiles = [];
     // Streaming level objects for each tile
-    public FPackageIndex[]? TilesStreaming;
+    public FPackageIndex[] TilesStreaming = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -77,7 +77,7 @@ public class FWorldTileInfo
     /** Parent tile package name */
     public string? ParentTilePackageName;
     /** LOD information */
-    public FWorldTileLODInfo[] LODList;
+    public FWorldTileLODInfo[] LODList = [];
     /** Sorting order */
     public int ZOrder;
 

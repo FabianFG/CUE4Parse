@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.CustomizableObject.Mutable.Mesh.Surface;
 public class FMeshSurface
 {
     public int Version = 1;
-    public FSurfaceSubMesh[] SubMeshes;
+    public FSurfaceSubMesh[] SubMeshes = [];
     public uint BoneMapIndex;
     public uint BoneMapCount;
     public uint Id;

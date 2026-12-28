@@ -9,8 +9,7 @@ namespace CUE4Parse.GameTypes.HonorOfKings.FileProvider;
 
 public class HoKWDefaultFileProvider : DefaultFileProvider
 {
-    
-    public static string GeneratedIndexFolder;
+    public static string GeneratedIndexFolder { get; private set; } = string.Empty;
 
     public HoKWDefaultFileProvider(string directory, SearchOption searchOption, VersionContainer? versions = null,
         StringComparer? pathComparer = null) : base(directory, searchOption, versions, pathComparer)
@@ -65,7 +64,9 @@ public class HoKWDefaultFileProvider : DefaultFileProvider
     {
         foreach (var files in directory.EnumerateFiles("*.db", option).GroupBy(x => x.DirectoryName))
         {
-            var dir = files.Key;
+            if (files.Key is not { } dir)
+                continue;
+
             var file = Path.Combine(dir, dir.SubstringAfterLast('\\') + ".db");
             if (File.Exists(file) && RegisterDbVfs(new FileInfo(file), out var reader))
             {

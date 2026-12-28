@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.UObject;
@@ -9,7 +10,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Engine;
 public class UDataTable : UObject
 {
     
-    public Dictionary<FName, FStructFallback> RowMap { get; protected set; }
+    public Dictionary<FName, FStructFallback> RowMap { get; protected set; } = [];
     public string? RowStructName { get; protected set; } // Set by inheritor or during deserialization
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
@@ -75,7 +76,7 @@ public class UDataTable : UObject
 
 public static class UDataTableUtility
 {
-    public static bool TryGetDataTableRow(this UDataTable dataTable, string rowKey, StringComparison comparisonType, out FStructFallback rowValue)
+    public static bool TryGetDataTableRow(this UDataTable dataTable, string rowKey, StringComparison comparisonType, [MaybeNullWhen(false)] out FStructFallback rowValue)
     {
         foreach (var kvp in dataTable.RowMap)
         {

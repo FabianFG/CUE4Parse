@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Sound.Node;
 public struct FDialogueContextMapping
 {
     public FDialogueContext Context;
-    public FPackageIndex SoundWave;
+    public FPackageIndex? SoundWave;
 
     public FDialogueContextMapping(FStructFallback fallback)
     {

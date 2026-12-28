@@ -5,7 +5,7 @@ namespace CUE4Parse.UE4.Assets.Exports.MovieScene;
 
 public class UMovieSceneSequence : UMovieSceneSignedObject
 {
-    public FPackageIndex CompiledData;
+    public FPackageIndex? CompiledData;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

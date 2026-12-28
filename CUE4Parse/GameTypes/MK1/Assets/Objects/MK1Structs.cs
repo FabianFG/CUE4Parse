@@ -29,7 +29,7 @@ public static class MK1Structs
             string? superStructName = mappingType?.SuperType;
             while (mappingType is not null)
             {
-                var super = mappingType.Super.Value;
+                var super = mappingType.Super?.Value;
                 if (super is null)
                     return superStructName;
                 superStructName = mappingType.SuperType;
@@ -85,9 +85,9 @@ public class FCompiledTimelinePredicate(FAssetArchive Ar) : IUStruct
 {
 
     public byte[] Unknown = Ar.ReadArray<byte>();
-    public object[] Parameters = Ar.ReadArray(() => ReadParameterValue(Ar));
+    public object?[] Parameters = Ar.ReadArray(() => ReadParameterValue(Ar));
 
-    public static object ReadParameterValue(FAssetArchive Ar)
+    public static object? ReadParameterValue(FAssetArchive Ar)
     {
         var type = Ar.ReadFName();
         object? res = type.Text switch
@@ -110,7 +110,7 @@ public class FCompiledTimelinePredicate(FAssetArchive Ar) : IUStruct
 
 public class FGameParameterBase(FAssetArchive Ar) : IUStruct
 {
-    public object Value = FCompiledTimelinePredicate.ReadParameterValue(Ar);
+    public object? Value = FCompiledTimelinePredicate.ReadParameterValue(Ar);
     public byte[] data = Ar.ReadArray<byte>(6);
     public FName Type = Ar.ReadFName();
 }

@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Objects.Engine;
 
 public class UBlueprintGeneratedClass : UClass
 {
-    public Dictionary<FName, string>? EditorTags;
+    public Dictionary<FName, string> EditorTags = [];
 
     public int NumReplicatedProperties;
     public FPackageIndex?[] DynamicBindingObjects = [];

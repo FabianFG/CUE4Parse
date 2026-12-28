@@ -22,7 +22,7 @@ public static class BlueprintDecompilerUtils
 {
 
     public static TypeMappings? Mappings { get; set; }
-    public static UFunction Function { get; set; }
+    public static UFunction? Function { get; set; }
     private static readonly Stack<int> _executionFlowStack = new();
 
     public static string GetClassWithPrefix(UStruct? prefixClassStruct)
@@ -346,29 +346,29 @@ public static class BlueprintDecompilerUtils
         {
             case FSoftClassProperty softClassProperty:
             {
-                type += $"TSoftClassPtr<{GetClassWithPrefix(softClassProperty.MetaClass.Load<UStruct>())}>";
+                type += $"TSoftClassPtr<{GetClassWithPrefix(softClassProperty.MetaClass?.Load<UStruct>())}>";
                 break;
             }
             case FClassProperty classProperty:
             {
-                type += $"TSubclassOf<{GetClassWithPrefix(classProperty.MetaClass.Load<UStruct>())}>";
+                type += $"TSubclassOf<{GetClassWithPrefix(classProperty.MetaClass?.Load<UStruct>())}>";
                 break;
             }
             case FSoftObjectProperty softObjectProperty:
             {
-                type += $"TSoftObjectPtr<{GetClassWithPrefix(softObjectProperty.PropertyClass.Load<UStruct>())}>";
+                type += $"TSoftObjectPtr<{GetClassWithPrefix(softObjectProperty.PropertyClass?.Load<UStruct>())}>";
                 break;
             }
             case FWeakObjectProperty weakObjectProperty:
             {
-                type += $"TWeakObjectPtr<{GetClassWithPrefix(weakObjectProperty.PropertyClass.Load<UStruct>())}>";
+                type += $"TWeakObjectPtr<{GetClassWithPrefix(weakObjectProperty.PropertyClass?.Load<UStruct>())}>";
                 break;
             }
             case FObjectProperty objectProperty:
             {
                 // Looks bad and provides useless information.
                 // value = objectProperty.PropertyClass.ToString();
-                type += $"class {GetClassWithPrefix(objectProperty.PropertyClass.Load<UStruct>())}";
+                type += $"class {GetClassWithPrefix(objectProperty.PropertyClass?.Load<UStruct>())}";
                 break;
             }
             case FArrayProperty arrayProperty:
@@ -393,15 +393,15 @@ public static class BlueprintDecompilerUtils
             }
             case FStructProperty structProperty:
             {
-                var structType = structProperty.Struct.Name;
+                var structType = structProperty.Struct?.Name;
 
                 type += $"struct F{structType}";
-                value = structProperty.Struct.ToString();
+                value = structProperty.Struct?.ToString() ?? string.Empty;
                 break;
             }
             case FNumericProperty:
             {
-                if (property is FByteProperty byteProperty && byteProperty.Enum.TryLoad(out var enumObj))
+                if (property is FByteProperty byteProperty && byteProperty.Enum?.TryLoad(out var enumObj) == true)
                 {
                     type = enumObj.Name;
                 }
@@ -413,7 +413,7 @@ public static class BlueprintDecompilerUtils
             }
             case FInterfaceProperty interfaceProperty:
             {
-                type = $"I{interfaceProperty.InterfaceClass.Name}";
+                type = $"I{interfaceProperty.InterfaceClass?.Name}";
                 break;
             }
             case FBoolProperty boolProperty:
@@ -451,13 +451,13 @@ public static class BlueprintDecompilerUtils
             }
             case FEnumProperty enumProperty:
             {
-                type = $"{enumProperty.Enum.Name}";
+                type = $"{enumProperty.Enum?.Name}";
                 break;
             }
             case FMulticastInlineDelegateProperty multicastInlineDelegate:
             {
                 var signature = multicastInlineDelegate.SignatureFunction;
-                var functionSignature = signature.Load<UFunction>();
+                var functionSignature = signature?.Load<UFunction>();
 
                 string returnType = "void";
                 var parametersList = new List<string>();
@@ -524,12 +524,12 @@ public static class BlueprintDecompilerUtils
             }
             case FMulticastDelegateProperty multicastDelegateProperty:
             {
-                type = $"F{multicastDelegateProperty.SignatureFunction.Name.SubstringBefore("__DelegateSignature")}";
+                type = $"F{multicastDelegateProperty.SignatureFunction?.Name.SubstringBefore("__DelegateSignature")}";
                 break;
             }
             case FDelegateProperty delegateProperty:
             {
-                type = $"F{delegateProperty.SignatureFunction.Name.SubstringBefore("__DelegateSignature")}";
+                type = $"F{delegateProperty.SignatureFunction?.Name.SubstringBefore("__DelegateSignature")}";
                 break;
             }
             case FReferenceProperty:
@@ -569,39 +569,39 @@ public static class BlueprintDecompilerUtils
         {
             case USoftClassProperty softClassProperty:
             {
-                type += $"TSoftClassPtr<{GetClassWithPrefix(softClassProperty.MetaClass.Load<UStruct>())}>";
+                type += $"TSoftClassPtr<{GetClassWithPrefix(softClassProperty.MetaClass?.Load<UStruct>())}>";
                 break;
             }
             case UClassProperty classProperty:
             {
-                type += $"TSubclassOf<{GetClassWithPrefix(classProperty.MetaClass.Load<UStruct>())}>";
+                type += $"TSubclassOf<{GetClassWithPrefix(classProperty.MetaClass?.Load<UStruct>())}>";
                 break;
             }
             case USoftObjectProperty softObjectProperty:
             {
-                type += $"TSoftObjectPtr<{GetClassWithPrefix(softObjectProperty.PropertyClass.Load<UStruct>())}>";
+                type += $"TSoftObjectPtr<{GetClassWithPrefix(softObjectProperty.PropertyClass?.Load<UStruct>())}>";
                 break;
             }
             case UWeakObjectProperty weakObjectProperty:
             {
-                type += $"TWeakObjectPtr<{GetClassWithPrefix(weakObjectProperty.PropertyClass.Load<UStruct>())}>";
+                type += $"TWeakObjectPtr<{GetClassWithPrefix(weakObjectProperty.PropertyClass?.Load<UStruct>())}>";
                 break;
             }
             case ULazyObjectProperty lazyObjectProperty:
             {
-                type += $"TLazyObjectPtr<{GetClassWithPrefix(lazyObjectProperty.PropertyClass.Load<UStruct>())}>";
+                type += $"TLazyObjectPtr<{GetClassWithPrefix(lazyObjectProperty.PropertyClass?.Load<UStruct>())}>";
                 break;
             }
             case UObjectProperty objectProperty:
             {
                 // Looks bad and provides useless information.
                 // value = objectProperty.PropertyClass.ToString();
-                type += $"class {GetClassWithPrefix(objectProperty.PropertyClass.Load<UStruct>())}";
+                type += $"class {GetClassWithPrefix(objectProperty.PropertyClass?.Load<UStruct>())}";
                 break;
             }
             case USetProperty setProperty:
             {
-                if (setProperty.ElementProp.Load() is UProperty elementProp)
+                if (setProperty.ElementProp?.Load() is UProperty elementProp)
                 {
                     var (_, innerType) = GetPropertyType(elementProp);
                     type += $"TSet<{innerType}>";
@@ -610,7 +610,7 @@ public static class BlueprintDecompilerUtils
             }
             case UArrayProperty arrayProperty:
             {
-                if (arrayProperty.Inner.Load() is UProperty innerProp)
+                if (arrayProperty.Inner?.Load() is UProperty innerProp)
                 {
                     var (_, innerType) = GetPropertyType(innerProp);
 
@@ -627,15 +627,15 @@ public static class BlueprintDecompilerUtils
             }
             case UStructProperty structProperty:
             {
-                var structType = structProperty.Struct.Name;
+                var structType = structProperty.Struct?.Name;
 
                 type += $"struct F{structType}";
-                value = structProperty.Struct.ToString();
+                value = structProperty.Struct?.ToString() ?? string.Empty;
                 break;
             }
             case UNumericProperty:
             {
-                if (property is UByteProperty byteProperty && byteProperty.Enum.TryLoad(out var enumObj))
+                if (property is UByteProperty byteProperty && byteProperty.Enum?.TryLoad(out var enumObj) == true)
                 {
                     type = enumObj.Name;
                 }
@@ -647,7 +647,7 @@ public static class BlueprintDecompilerUtils
             }
             case UInterfaceProperty interfaceProperty:
             {
-                type = $"I{interfaceProperty.InterfaceClass.Name}";
+                type = $"I{interfaceProperty.InterfaceClass?.Name}";
                 break;
             }
             case UBoolProperty boolProperty:
@@ -672,7 +672,7 @@ public static class BlueprintDecompilerUtils
             }
             case UMapProperty mapProperty:
             {
-                if (mapProperty.KeyProp.Load() is UProperty innerProp && mapProperty.ValueProp.Load() is UProperty valueProp)
+                if (mapProperty.KeyProp?.Load() is UProperty innerProp && mapProperty.ValueProp?.Load() is UProperty valueProp)
                 {
                     var (_, keyinnerType) = GetPropertyType(innerProp);
                     var (_, valueinnerType) = GetPropertyType(valueProp);
@@ -682,22 +682,22 @@ public static class BlueprintDecompilerUtils
             }
             case UMulticastInlineDelegateProperty multicastInlineDelegateProperty:
             {
-                type = $"F{multicastInlineDelegateProperty.SignatureFunction.Name.SubstringBefore("__DelegateSignature")}";
+                type = $"F{multicastInlineDelegateProperty.SignatureFunction?.Name.SubstringBefore("__DelegateSignature")}";
                 break;
             }
             case UMulticastDelegateProperty multicastDelegateProperty:
             {
-                type = $"F{multicastDelegateProperty.SignatureFunction.Name.SubstringBefore("__DelegateSignature")}";
+                type = $"F{multicastDelegateProperty.SignatureFunction?.Name.SubstringBefore("__DelegateSignature")}";
                 break;
             }
             case UDelegateProperty delegateProperty:
             {
-                type = $"F{delegateProperty.SignatureFunction.Name.SubstringBefore("__DelegateSignature")}";
+                type = $"F{delegateProperty.SignatureFunction?.Name.SubstringBefore("__DelegateSignature")}";
                 break;
             }
             case UEnumProperty enumProperty:
             {
-                type = $"{enumProperty.Enum.Name}";
+                type = $"{enumProperty.Enum?.Name}";
                 break;
             }
             default:
@@ -907,7 +907,7 @@ public static class BlueprintDecompilerUtils
             }
             case EPropertyType.AssetObjectProperty: // AssetObjectProperty is the old name of SoftObjectProperty
             {
-                var softObjectPath = propertyTag.Tag.GenericValue;
+                var softObjectPath = propertyTag.Tag?.GenericValue;
 
                 type = "FSoftObjectPath";
                 value = $"FSoftObjectPath(\"{softObjectPath}\")";
@@ -994,7 +994,7 @@ public static class BlueprintDecompilerUtils
                         if (!GetPropertyTagVariable(valueProperty, out valueType, out var valueValue))
                         {
                             Log.Warning("Unable to get MapValue for UScriptMap of type: {type}",
-                                mapValue.GetType().Name);
+                                mapValue?.GetType().Name);
                         }
 
                         keyValueList.Add($"{{ {keyValue}, {valueValue} }}");
@@ -1067,7 +1067,7 @@ public static class BlueprintDecompilerUtils
                 }
 
                 var signature = propertyTag.GetGenericValue<FMulticastInlineDelegateProperty>().SignatureFunction;
-                var functionSignature = signature.Load<UFunction>();
+                var functionSignature = signature?.Load<UFunction>();
 
                 string returnType = "void";
                 var parametersList = new List<string>();
@@ -1421,8 +1421,8 @@ public static class BlueprintDecompilerUtils
             }
             case EX_Context context:
             {
-                var function = GetLineExpression(context?.ContextExpression).SubstringAfter("::");
-                var obj = GetLineExpression(context?.ObjectExpression);
+                var function = GetLineExpression(context.ContextExpression).SubstringAfter("::");
+                var obj = GetLineExpression(context.ObjectExpression);
 
                 var customStringBuilder = new CustomStringBuilder();
                 if (expression is EX_Context_FailSilent)
@@ -1479,7 +1479,7 @@ public static class BlueprintDecompilerUtils
             }
             case EX_TextConst textConst:
             {
-                return textConst.Value.SourceString is null ? "nullptr" : GetLineExpression(textConst.Value.SourceString);
+                return textConst.Value?.SourceString is null ? "nullptr" : GetLineExpression(textConst.Value.SourceString);
             }
             case EX_SetSet setSet:
             {
@@ -1536,7 +1536,7 @@ public static class BlueprintDecompilerUtils
             }
             case EX_SetArray setArray:
             {
-                var variable = GetLineExpression(setArray.AssigningProperty);
+                var variable = setArray.AssigningProperty is { } target ? GetLineExpression(target) : string.Empty;
 
                 var values = new List<string>(setArray.Elements.Length);
                 foreach (var element in setArray.Elements)
@@ -1556,7 +1556,7 @@ public static class BlueprintDecompilerUtils
             }
             case EX_ObjectConst objectConst:
             {
-                var pkgIndex = objectConst.Value.ToString();
+                var pkgIndex = objectConst.Value?.ToString();
 
                 if (!string.IsNullOrEmpty(pkgIndex) && pkgIndex.Contains('\''))
                 {
@@ -1604,7 +1604,7 @@ public static class BlueprintDecompilerUtils
             }
             case KismetExpression<string> stringConst:
             {
-                return $"\"{stringConst.Value.Replace("\r\n", "\\n").Replace("\n", "\\n")}\"";
+                return $"\"{stringConst.Value?.Replace("\r\n", "\\n").Replace("\n", "\\n")}\"";
             }
             case EX_InstanceDelegate del:
             {
@@ -1686,8 +1686,9 @@ public static class BlueprintDecompilerUtils
                 customStringBuilder.AppendLine($"if (!{booleanExpression})");
                 customStringBuilder.IncreaseIndentation();
                 var targetIndex = (int)jumpIfNot.CodeOffset;
-                targetIndex = Array.FindIndex(Function.ScriptBytecode, stmt => stmt.StatementIndex == targetIndex);
-                if (targetIndex >= 0 && targetIndex < Function.ScriptBytecode.Length && (Function.ScriptBytecode[targetIndex] is EX_Return || Function.ScriptBytecode[targetIndex++] is EX_Return))
+                var bytecode = Function?.ScriptBytecode ?? [];
+                targetIndex = Array.FindIndex(bytecode, stmt => stmt.StatementIndex == targetIndex);
+                if (targetIndex >= 0 && targetIndex < bytecode.Length && (bytecode[targetIndex] is EX_Return || bytecode[targetIndex++] is EX_Return))
                 {
                     customStringBuilder.Append($"return");
                 }
@@ -1705,8 +1706,9 @@ public static class BlueprintDecompilerUtils
             case EX_Jump jump:
             {
                 var targetIndex = (int)jump.CodeOffset;
-                targetIndex = Array.FindIndex(Function.ScriptBytecode, stmt => stmt.StatementIndex == targetIndex);
-                if (targetIndex >= 0 && targetIndex < Function.ScriptBytecode.Length && (Function.ScriptBytecode[targetIndex] is EX_Return || Function.ScriptBytecode[targetIndex++] is EX_Return))
+                var bytecode = Function?.ScriptBytecode ?? [];
+                targetIndex = Array.FindIndex(bytecode, stmt => stmt.StatementIndex == targetIndex);
+                if (targetIndex >= 0 && targetIndex < bytecode.Length && (bytecode[targetIndex] is EX_Return || bytecode[targetIndex++] is EX_Return))
                 {
                     return "return";
                 }
@@ -1754,12 +1756,12 @@ public static class BlueprintDecompilerUtils
             }
             case EX_SoftObjectConst objectConst:
             {
-                var value = GetLineExpression(objectConst.Value);
+                var value = objectConst.Value is { } obj ? GetLineExpression(obj) : "nullptr";
                 return $"FSoftObjectPath({value})";
             }
             case EX_FieldPathConst fieldPathConst:
             {
-                var value = GetLineExpression(fieldPathConst.Value);
+                var value = fieldPathConst.Value is { } field ? GetLineExpression(field) : "nullptr";
                 return value;
             }
             case EX_CastBase cast:
@@ -1970,15 +1972,17 @@ public static class BlueprintDecompilerUtils
             {
 #if DEBUG
                 return "throw std::runtime_error(\"TracePoint hit\");";
-#endif
+#else
                 return "";
+#endif
             }
             case EX_Breakpoint:
             {
 #if DEBUG
                 return "breakpoint;";
-#endif
+#else
                 return "";
+#endif
             }
             case EX_Nothing:
             case EX_NothingInt32:

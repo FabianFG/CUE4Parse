@@ -31,7 +31,7 @@ public class AnimationDto : ObjectDto
             case UAnimMontage montage:
             {
                 foreach (var track in montage.SlotAnimTracks)
-                foreach (var segment in track.AnimTrack.AnimSegments)
+                foreach (var segment in track.AnimTrack?.AnimSegments ?? [])
                 {
                     AddSegment(segment, track.SlotName.Text);
                 }
@@ -39,7 +39,7 @@ public class AnimationDto : ObjectDto
             }
             case UAnimComposite composite:
             {
-                foreach (var segment in composite.AnimationTrack.AnimSegments)
+                foreach (var segment in composite.AnimationTrack?.AnimSegments ?? [])
                 {
                     AddSegment(segment);
                 }
@@ -57,7 +57,7 @@ public class AnimationDto : ObjectDto
 
     private void AddSegment(FAnimSegment segment, string? name = null)
     {
-        if (!segment.AnimReference.TryLoad<UAnimSequence>(out var sequence))
+        if (segment.AnimReference is null || !segment.AnimReference.TryLoad<UAnimSequence>(out var sequence))
             return;
 
         // seq.AnimEndTime = segment.AnimEndTime;

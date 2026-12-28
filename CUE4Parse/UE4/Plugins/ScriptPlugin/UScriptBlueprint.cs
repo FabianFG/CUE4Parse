@@ -9,8 +9,8 @@ public class UScriptBlueprint : UBlueprint;
 
 public class UScriptBlueprintGeneratedClass : UBlueprintGeneratedClass
 {
-    public List<FFieldPath> ScriptProperties;
-    private UProperty[] ScriptProperties_DEPRECATED;
+    public List<FFieldPath> ScriptProperties = [];
+    private UProperty[] ScriptProperties_DEPRECATED = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

@@ -7,8 +7,8 @@ namespace CUE4Parse.UE4.Assets.Exports.CustomizableObject;
 public class FModelStreamableBulkData
 {
     public Dictionary<uint, FMutableStreamableBlock> ModelStreamables;
-    public Dictionary<uint, FClothingStreamable> ClothingStreamables;
-    public Dictionary<uint, FRealTimeMorphStreamable> RealTimeMorphStreamables;
+    public Dictionary<uint, FClothingStreamable> ClothingStreamables = [];
+    public Dictionary<uint, FRealTimeMorphStreamable> RealTimeMorphStreamables = [];
     public FByteBulkData[] StreamableBulkData;
 
     public FModelStreamableBulkData(FAssetArchive Ar)

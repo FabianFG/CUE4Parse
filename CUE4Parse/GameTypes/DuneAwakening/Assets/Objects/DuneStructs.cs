@@ -28,7 +28,7 @@ public static class DAStructs
             string? superStructName = mappingType?.SuperType;
             while (mappingType is not null)
             {
-                var super = mappingType.Super.Value;
+                var super = mappingType.Super?.Value;
                 if (super is null) return superStructName;
                 superStructName = mappingType.SuperType;
                 mappingType = super;

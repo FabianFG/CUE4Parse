@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Engine.Font;
 
 public class UFont : UObject
 {
-    public Dictionary<ushort, ushort> CharRemap;
+    public Dictionary<ushort, ushort> CharRemap = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

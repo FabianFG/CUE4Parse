@@ -8,12 +8,12 @@ namespace CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
 
 public class UInstancedStaticMeshComponent : UStaticMeshComponent
 {
-    public FInstancedStaticMeshInstanceData[]? PerInstanceSMData;
-    public float[]? PerInstanceSMCustomData;
+    public FInstancedStaticMeshInstanceData[] PerInstanceSMData = [];
+    public float[] PerInstanceSMCustomData = [];
     public int InstanceStartCullDistance { get; private set; }
     public int InstanceEndCullDistance { get; private set; }
 
-    public FVector4[][]? MotoGP24Data; // PackedData
+    public FVector4[][] MotoGP24Data = []; // PackedData
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

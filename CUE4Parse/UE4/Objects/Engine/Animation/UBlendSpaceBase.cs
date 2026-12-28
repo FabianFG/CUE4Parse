@@ -13,17 +13,17 @@ namespace CUE4Parse.UE4.Objects.Engine.Animation
         /// <summary>
         /// Sample animation data
         /// </summary>
-        public FBlendSample[] SampleData;
+        public FBlendSample[] SampleData = [];
 
         /// <summary>
         /// Grid samples, indexing scheme imposed by subclass
         /// </summary>
-        public FEditorElement[] GridSamples;
+        public FEditorElement[] GridSamples = [];
 
         /// <summary>
         /// Blend Parameters for each axis.
         /// </summary>
-        public FBlendParameter[] BlendParameters;
+        public FBlendParameter[] BlendParameters = [];
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {

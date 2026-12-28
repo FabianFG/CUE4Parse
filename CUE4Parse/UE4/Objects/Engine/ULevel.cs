@@ -94,7 +94,7 @@ public readonly struct FPrecomputedVolumeDistanceField : IUStruct
     public readonly int VolumeSizeX;
     public readonly int VolumeSizeY;
     public readonly int VolumeSizeZ;
-    public readonly FColor[] Data;
+    public readonly FColor[] Data = [];
 
     public FPrecomputedVolumeDistanceField(FAssetArchive Ar)
     {
@@ -110,16 +110,16 @@ public readonly struct FPrecomputedVolumeDistanceField : IUStruct
 
 public class ULevel : Assets.Exports.UObject, IAssetUserData
 {
-    public FPackageIndex WorldSettings;
-    public FPackageIndex WorldDataLayers;
+    public FPackageIndex? WorldSettings;
+    public FPackageIndex? WorldDataLayers;
     public FSoftObjectPath WorldPartitionRuntimeCell;
-    public FPackageIndex?[]? AssetUserData { get; private set; }
+    public FPackageIndex?[] AssetUserData { get; private set; } = [];
 
-    public FPackageIndex?[] Actors;
-    public FURL URL;
-    public FPackageIndex Model;
-    public FPackageIndex[] ModelComponents;
-    public FPackageIndex LevelScriptActor;
+    public FPackageIndex[] Actors = [];
+    public FURL? URL;
+    public FPackageIndex? Model;
+    public FPackageIndex[] ModelComponents = [];
+    public FPackageIndex? LevelScriptActor;
     public FPackageIndex? NavListStart;
     public FPackageIndex? NavListEnd;
     public FPrecomputedVisibilityHandler? PrecomputedVisibilityHandler;
@@ -131,7 +131,7 @@ public class ULevel : Assets.Exports.UObject, IAssetUserData
         WorldSettings = GetOrDefault(nameof(WorldSettings), new FPackageIndex());
         WorldDataLayers = GetOrDefault(nameof(WorldDataLayers), new FPackageIndex());
         WorldPartitionRuntimeCell = GetOrDefault<FSoftObjectPath>(nameof(WorldPartitionRuntimeCell));
-        AssetUserData = GetOrDefault<FPackageIndex?[]?>(nameof(AssetUserData));
+        AssetUserData = GetOrDefault<FPackageIndex?[]>(nameof(AssetUserData), []);
 
         if (Ar.Game == GAME_WorldofJadeDynasty) Ar.Position += 16;
         if (Flags.HasFlag(EObjectFlags.RF_ClassDefaultObject) || Ar.Position >= validPos) return;

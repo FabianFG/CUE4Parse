@@ -57,7 +57,7 @@ public class AInstancedFoliageActor : AISMPartitionActor
 public struct FFoliageMeshInfo_Deprecated
 {
     public FPackageIndex? Component;
-    public FFoliageInstanceCluster_Deprecated[]? OldInstanceClusters;
+    public FFoliageInstanceCluster_Deprecated[] OldInstanceClusters = [];
 
     public FFoliageMeshInfo_Deprecated(FAssetArchive Ar)
     {
@@ -165,8 +165,8 @@ public class FFoliageStaticMesh(FAssetArchive Ar) : FFoliageImpl
 
 public class FFoliageActor : FFoliageImpl
 {
-    public FPackageIndex[] ActorInstances;
-    public FPackageIndex[] ActorInstances_Deprecated;
+    public FPackageIndex[] ActorInstances = [];
+    public FPackageIndex[] ActorInstances_Deprecated = [];
     public FPackageIndex ActorClass;
 
     public FFoliageActor(FAssetArchive Ar)

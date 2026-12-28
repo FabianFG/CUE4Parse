@@ -236,7 +236,7 @@ public abstract class MeshComponentDto : PrimitiveComponentDto
 /// </summary>
 public class LandscapeMeshComponentDto : PrimitiveComponentDto
 {
-    public const bool PerComponentExport = true;
+    public static readonly bool PerComponentExport = true;
 
     public readonly ALandscapeProxy? OuterProxy;
     internal readonly ULandscapeComponent _component;

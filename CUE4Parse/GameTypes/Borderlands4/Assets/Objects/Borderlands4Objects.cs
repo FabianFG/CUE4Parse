@@ -16,7 +16,7 @@ namespace CUE4Parse.GameTypes.Borderlands4.Assets.Objects;
 public class FGbxTrickRef : IUStruct
 {
     public int Type;
-    public FPackageIndex Trick;
+    public FPackageIndex? Trick;
     public FGameplayTag TrickTag;
 
     public FGbxTrickRef(FAssetArchive Ar)
@@ -176,7 +176,7 @@ public class FGbxParam : IUStruct
 
 public class FHavokNavMesh : IUStruct
 {
-    public byte[] HavokNavMeshData;
+    public byte[] HavokNavMeshData = [];
 
     public FHavokNavMesh(FAssetArchive Ar)
     {
@@ -244,8 +244,8 @@ public class FSName : IUStruct
 {
     public int TokenCount;
     public int SummaryHash;
-    public FStructFallback InlineTokens;
-    public FStructFallback[] ExternalTokens;
+    public FStructFallback? InlineTokens;
+    public FStructFallback[] ExternalTokens = [];
 
     public FSName(FAssetArchive Ar)
     {

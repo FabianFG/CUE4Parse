@@ -10,7 +10,7 @@ public class FPhysicsBody
     [JsonIgnore] public int Version = 4;
     public int CustomId;
     public FPhysicsBodyAggregate[] Bodies;
-    public FBoneName[] BoneIds;
+    public FBoneName[] BoneIds = [];
     public ushort[] BoneIds_DEPRECATED = [];
     public string[] BonesNames_Deprecated = [];
     public int[] BodiesCustomIds;

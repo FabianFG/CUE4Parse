@@ -7,7 +7,7 @@ public sealed class FlipbookExporter(UPaperFlipbook flipbook) : ExporterBase(fli
 {
     protected override IReadOnlyList<ExportFile> BuildExportFiles(CancellationToken ct = default)
     {
-        var decoded = flipbook.Decode(Session.Options, cancellationToken: ct) ?? throw new Exception("Failed to decode flipbook");
+        var decoded = flipbook.Decode(Session.Options, ct: ct) ?? throw new Exception("Failed to decode flipbook");
         var data = decoded.Encode(Session.Options, out var ext, ct);
         return [new ExportFile(ext, data)];
     }

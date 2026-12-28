@@ -41,9 +41,9 @@ namespace CUE4Parse_Conversion.Animations
             var animSet = skeleton.ConvertToAnimSet();
             if (animComposite == null) return animSet;
 
-            foreach (var segment in animComposite.AnimationTrack.AnimSegments)
+            foreach (var segment in animComposite.AnimationTrack?.AnimSegments ?? [])
             {
-                if (!segment.AnimReference.TryLoad(out UAnimSequence animSequence))
+                if (segment.AnimReference is null || !segment.AnimReference.TryLoad<UAnimSequence>(out var animSequence))
                     continue;
 
                 var seq = animSequence.ConvertSequence(skeleton);
@@ -53,7 +53,7 @@ namespace CUE4Parse_Conversion.Animations
                 animSet.Sequences.Add(seq);
             }
 
-            animSet.TotalAnimTime = animComposite.AnimationTrack.GetLength();
+            animSet.TotalAnimTime = animComposite.AnimationTrack?.GetLength() ?? 0;
             return animSet;
         }
 
@@ -64,9 +64,9 @@ namespace CUE4Parse_Conversion.Animations
 
             foreach (var slotAnimTrack in animMontage.SlotAnimTracks)
             {
-                foreach (var segment in slotAnimTrack.AnimTrack.AnimSegments)
+                foreach (var segment in slotAnimTrack.AnimTrack?.AnimSegments ?? [])
                 {
-                    if (!segment.AnimReference.TryLoad(out UAnimSequence animSequence))
+                    if (segment.AnimReference is null || !segment.AnimReference.TryLoad<UAnimSequence>(out var animSequence))
                         continue;
 
                     var seq = animSequence.ConvertSequence(skeleton);
@@ -194,7 +194,7 @@ namespace CUE4Parse_Conversion.Animations
                     var atomKeys = new FTransform[animSeq.Tracks.Capacity * numSamples];
                     unsafe
                     {
-                        fixed (FTransform* refPosePtr = animSeq.RetargetBasePose ?? skeleton.ReferenceSkeleton.FinalRefBonePose)
+                        fixed (FTransform* refPosePtr = animSeq.RetargetBasePose ?? skeleton.ReferenceSkeleton?.FinalRefBonePose ?? throw new ParserException($"Missing reference pose for {skeleton.Name}"))
                         fixed (FTrackToSkeletonMap* trackToSkeletonMapPtr = animSequence.GetTrackMap())
                         fixed (FTransform* atomKeysPtr = atomKeys)
                         {
@@ -496,7 +496,8 @@ namespace CUE4Parse_Conversion.Animations
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void ReadPerTrackData(FArchive reader, UAnimSequence animSequence, CAnimTrack track, int trackIndex)
         {
-            var compressedData = (FUECompressedAnimData) animSequence.CompressedDataStructure;
+            if (animSequence.CompressedDataStructure is not FUECompressedAnimData compressedData)
+                throw new ParserException(reader, $"Expected compressed animation data for {animSequence.Name}");
 
             // this format uses different key storage
             Trace.Assert(compressedData.TranslationCompressionFormat == ACF_Identity);
@@ -543,7 +544,9 @@ namespace CUE4Parse_Conversion.Animations
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void ReadKeyLerpData(FArchive reader, UAnimSequence animSequence, CAnimTrack track, int trackIndex, bool hasTimeTracks)
         {
-            var compressedData = (FUECompressedAnimData) animSequence.CompressedDataStructure;
+            if (animSequence.CompressedDataStructure is not FUECompressedAnimData compressedData)
+                throw new ParserException(reader, $"Expected compressed animation data for {animSequence.Name}");
+
             var transOffset = compressedData.CompressedTrackOffsets[trackIndex * 4];
             var transKeys = compressedData.CompressedTrackOffsets[trackIndex * 4 + 1];
             var rotOffset = compressedData.CompressedTrackOffsets[trackIndex * 4 + 2];

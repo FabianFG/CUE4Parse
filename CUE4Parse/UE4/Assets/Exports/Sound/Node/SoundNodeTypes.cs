@@ -9,7 +9,7 @@ public class USoundNodeEnveloper : USoundNode;
 public class USoundNodeDelay : USoundNode;
 public class USoundNodeMixer : USoundNode
 {
-    public float[] InputVolume;
+    public float[] InputVolume = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -20,7 +20,7 @@ public class USoundNodeMixer : USoundNode
 public class USoundNodeModulator : USoundNode;
 public class USoundNodeRandom : USoundNode
 {
-    public float[] Weights;
+    public float[] Weights = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

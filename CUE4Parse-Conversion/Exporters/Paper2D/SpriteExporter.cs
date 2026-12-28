@@ -8,7 +8,7 @@ public sealed class SpriteExporter(UPaperSprite sprite) : ExporterBase(sprite)
 {
     protected override IReadOnlyList<ExportFile> BuildExportFiles(CancellationToken ct = default)
     {
-        var decoded = sprite.Decode(Session.Options, cancellationToken: ct) ?? throw new Exception("Failed to decode sprite");
+        var decoded = sprite.Decode(Session.Options, ct: ct) ?? throw new Exception("Failed to decode sprite");
         var data = decoded.Encode(Session.Options, out var ext, ct);
         return [new ExportFile(ext, data)];
     }

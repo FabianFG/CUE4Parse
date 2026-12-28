@@ -54,6 +54,7 @@ public class FixtureEngineAssetTests
             "CUE4ParseFixtures/Content/Fixtures/Sequences/LS_Fixture.uasset",
             "LS_Fixture");
 
+        Assert.NotNull(sequence.MovieScene);
         var movieScene = Assert.IsAssignableFrom<UObject>(sequence.MovieScene.Load<UObject>());
         AssertFrameRate(movieScene.Get<FStructFallback>("TickResolution"), 24_000, 1);
         AssertFrameRate(movieScene.Get<FStructFallback>("DisplayRate"), 24, 1);
@@ -92,6 +93,7 @@ public class FixtureEngineAssetTests
             "CUE4ParseFixtures/Content/Fixtures/Sequences/LS_Nested.uasset",
             "LS_Nested");
 
+        Assert.NotNull(sequence.MovieScene);
         var movieScene = Assert.IsAssignableFrom<UObject>(sequence.MovieScene.Load<UObject>());
         AssertFrameRate(movieScene.Get<FStructFallback>("TickResolution"), 24_000, 1);
         AssertFrameRate(movieScene.Get<FStructFallback>("DisplayRate"), 24, 1);
@@ -125,6 +127,7 @@ public class FixtureEngineAssetTests
             "CUE4ParseFixtures/Content/Fixtures/Blueprints/BP_Fixture.uasset");
         var generatedClass = Assert.IsType<UBlueprintGeneratedClass>(
             Assert.Single(exports, export => export.Name == "BP_Fixture_C"));
+        Assert.NotNull(generatedClass.ClassDefaultObject);
         var defaultObject = Assert.IsType<UObject>(generatedClass.ClassDefaultObject.Load<UObject>());
 
         Assert.True(generatedClass.bCooked);

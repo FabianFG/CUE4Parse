@@ -100,7 +100,7 @@ namespace CUE4Parse.FileProvider
                                 {
                                     var stringTablePath = g.Value.SubstringAfter("LOCTABLE(\"").SubstringBeforeLast("\",");
 
-                                    if (UStringTable.TryGet(this, stringTablePath, out var stringTable))
+                                    if (UStringTable.TryGet(this, stringTablePath, out var stringTable) && stringTable.StringTable != null)
                                     {
                                         var keyName = g.Value.SubstringAfterLast(", \"").SubstringBeforeLast("\")"); // LOCTABLE("/Game/Narrative/LocalisedStrings/UI_Strings.UI_Strings", "23138_ui_pc_game_name_titlebar")
                                         var stringTableEntry = stringTable.StringTable.KeysToEntries;
@@ -190,11 +190,14 @@ namespace CUE4Parse.FileProvider
         public bool TryGetGameFile(string path, [MaybeNullWhen(false)] out GameFile file) =>
             TryGetGameFile(path, Files, out file);
 
-        public int LoadLocalization(ELanguage language = ELanguage.English, CancellationToken cancellationToken = default)
-            => LoadLocalization(GetLanguageCode(language), cancellationToken);
+        public int LoadLocalization(ELanguage language = ELanguage.English, CancellationToken ct = default)
+        {
+            ChangeCulture(GetLanguageCode(language));
+            return Internationalization.Count;
+        }
 
         [Obsolete("use Provider.ChangeCulture instead")]
-        public int LoadLocalization(string culture, CancellationToken cancellationToken = default)
+        public int LoadLocalization(string culture, CancellationToken ct = default)
         {
             ChangeCulture(culture);
             return Internationalization.Count;
@@ -372,16 +375,16 @@ namespace CUE4Parse.FileProvider
         private static readonly string[] _pluginExtensions = [".uplugin", ".upluginmanifest", "AssetRegistry.bin"];
 
         public int LoadVirtualPaths() => LoadVirtualPaths(Versions.Ver);
-        public virtual int LoadVirtualPaths(FPackageFileVersion version, CancellationToken cancellationToken = default)
+        public virtual int LoadVirtualPaths(FPackageFileVersion version, CancellationToken ct = default)
         {
             var pluginsRoot = $"{ProjectName}/Plugins/";
             var regex = new Regex($"^{Regex.Escape(pluginsRoot)}.+.upluginmanifest$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
             VirtualPaths.Clear();
-            cancellationToken.ThrowIfCancellationRequested();
+            ct.ThrowIfCancellationRequested();
             var matchingPlugins = new Stack<GameFile>();
             foreach (var file in Files.Values)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                ct.ThrowIfCancellationRequested();
                 foreach (var suffix in _pluginExtensions)
                 {
                     if (file.Name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
@@ -394,7 +397,7 @@ namespace CUE4Parse.FileProvider
 
             foreach (var gameFile in matchingPlugins)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                ct.ThrowIfCancellationRequested();
 
                 switch (gameFile.Extension)
                 {
@@ -405,11 +408,11 @@ namespace CUE4Parse.FileProvider
                         using var reader = new StreamReader(stream);
                         var manifest = JsonConvert.DeserializeObject<UPluginManifest>(reader.ReadToEnd());
 
-                        foreach (var content in manifest!.Contents)
+                        foreach (var content in manifest?.Contents ?? [])
                         {
-                            cancellationToken.ThrowIfCancellationRequested();
+                            ct.ThrowIfCancellationRequested();
 
-                            if (!content.Descriptor.CanContainContent)
+                            if (content.Descriptor?.CanContainContent != true || content.File is null)
                                 continue;
 
                             var virtPath = content.File.SubstringAfterLast('/').SubstringBeforeLast('.');

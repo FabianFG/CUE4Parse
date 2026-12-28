@@ -7,11 +7,11 @@ namespace CUE4Parse.UE4.Objects.PhysicsEngine;
 
 public class UPhysicsAsset : Assets.Exports.UObject
 {
-    public int[] BoundsBodies;
-    public FPackageIndex[] SkeletalBodySetups; // USkeletalBodySetup
-    public FPackageIndex[] ConstraintSetup; // UPhysicsConstraintTemplate
+    public int[] BoundsBodies = [];
+    public FPackageIndex[] SkeletalBodySetups = []; // USkeletalBodySetup
+    public FPackageIndex[] ConstraintSetup = []; // UPhysicsConstraintTemplate
 
-    public Dictionary<FRigidBodyIndexPair, bool>? CollisionDisableTable;
+    public Dictionary<FRigidBodyIndexPair, bool> CollisionDisableTable = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

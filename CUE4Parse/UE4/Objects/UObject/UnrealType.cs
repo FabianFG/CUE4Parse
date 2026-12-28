@@ -464,7 +464,7 @@ public class FBoolProperty : FProperty
 
 public class FByteProperty : FNumericProperty
 {
-    public FPackageIndex Enum;
+    public FPackageIndex? Enum;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -483,7 +483,7 @@ public class FByteProperty : FNumericProperty
 
 public class FClassProperty : FObjectProperty
 {
-    public FPackageIndex MetaClass;
+    public FPackageIndex? MetaClass;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -502,7 +502,7 @@ public class FClassProperty : FObjectProperty
 
 public class FDelegateProperty : FProperty
 {
-    public FPackageIndex SignatureFunction;
+    public FPackageIndex? SignatureFunction;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -522,7 +522,7 @@ public class FDelegateProperty : FProperty
 public class FEnumProperty : FProperty
 {
     public FNumericProperty? UnderlyingProp;
-    public FPackageIndex Enum;
+    public FPackageIndex? Enum;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -568,7 +568,7 @@ public class FIntProperty : FNumericProperty;
 
 public class FInterfaceProperty : FProperty
 {
-    public FPackageIndex InterfaceClass;
+    public FPackageIndex? InterfaceClass;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -611,7 +611,7 @@ public class FMapProperty : FProperty
 
 public class FMulticastDelegateProperty : FProperty
 {
-    public FPackageIndex SignatureFunction;
+    public FPackageIndex? SignatureFunction;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -630,7 +630,7 @@ public class FMulticastDelegateProperty : FProperty
 
 public class FMulticastInlineDelegateProperty : FProperty
 {
-    public FPackageIndex SignatureFunction;
+    public FPackageIndex? SignatureFunction;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -653,7 +653,7 @@ public class FNumericProperty : FProperty;
 
 public class FObjectProperty : FProperty
 {
-    public FPackageIndex PropertyClass;
+    public FPackageIndex? PropertyClass;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -698,7 +698,7 @@ public class FUtf8StrProperty : FProperty;
 
 public class FStructProperty : FProperty
 {
-    public FPackageIndex Struct;
+    public FPackageIndex? Struct;
 
     public override void Deserialize(FAssetArchive Ar)
     {
@@ -765,7 +765,7 @@ public class FVerseStringProperty : FProperty
 
 public class FVerseFunctionProperty : FProperty
 {
-    public FPackageIndex Function;
+    public FPackageIndex? Function;
 
     public override void Deserialize(FAssetArchive Ar)
     {

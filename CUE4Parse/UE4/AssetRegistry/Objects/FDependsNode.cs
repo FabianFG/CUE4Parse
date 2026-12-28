@@ -18,12 +18,12 @@ public class FDependsNode
     private int ManageFlagSetWidth(FArchive Ar) => Ar.Game >= GAME_UE5_7 ? 3 : 1;
 
     public FAssetIdentifier? Identifier;
-    public int[] PackageDependencies;
-    public int[] NameDependencies;
-    public int[] ManageDependencies;
-    public int[] Referencers;
-    public BitArray PackageFlags;
-    public BitArray ManageFlags;
+    public int[] PackageDependencies = [];
+    public int[] NameDependencies = [];
+    public int[] ManageDependencies = [];
+    public int[] Referencers = [];
+    public BitArray? PackageFlags;
+    public BitArray? ManageFlags;
 
     internal readonly int _index;
 

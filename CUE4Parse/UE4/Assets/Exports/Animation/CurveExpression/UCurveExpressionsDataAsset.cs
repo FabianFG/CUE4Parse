@@ -7,8 +7,8 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation.CurveExpression;
 
 public class UCurveExpressionsDataAsset : UObject
 {
-    public FName[] NamedConstants;
-    public FExpressionData ExpressionData;
+    public FName[] NamedConstants = [];
+    public FExpressionData? ExpressionData;
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

@@ -1,4 +1,5 @@
-﻿using CUE4Parse.UE4.Assets.Exports.Animation;
+using CUE4Parse.UE4.Assets.Exports.Animation;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 
 namespace CUE4Parse_Conversion.Writers.ActorX.Structs.Animations
@@ -7,6 +8,9 @@ namespace CUE4Parse_Conversion.Writers.ActorX.Structs.Animations
     {
         public static FCompactPose[] LoadRestAsPoses(USkeleton skeleton)
         {
+            if (skeleton.ReferenceSkeleton is null)
+                throw new ParserException($"Missing reference skeleton for {skeleton.Name}");
+
             var poses = new FCompactPose[1];
             for (int frameIndex = 0; frameIndex < poses.Length; frameIndex++)
             {
@@ -28,6 +32,9 @@ namespace CUE4Parse_Conversion.Writers.ActorX.Structs.Animations
 
         public static FCompactPose[] LoadAsPoses(CAnimSequence sequence, USkeleton skeleton, int refFrame)
         {
+            if (skeleton.ReferenceSkeleton is null)
+                throw new ParserException($"Missing reference skeleton for {skeleton.Name}");
+
             var poses = new FCompactPose[1];
             for (int frameIndex = 0; frameIndex < poses.Length; frameIndex++)
             {
@@ -62,6 +69,9 @@ namespace CUE4Parse_Conversion.Writers.ActorX.Structs.Animations
 
         public static FCompactPose[] LoadAsPoses(CAnimSequence sequence, USkeleton skeleton)
         {
+            if (skeleton.ReferenceSkeleton is null)
+                throw new ParserException($"Missing reference skeleton for {skeleton.Name}");
+
             var poses = new FCompactPose[sequence.NumFrames];
             for (int frameIndex = 0; frameIndex < poses.Length; frameIndex++)
             {

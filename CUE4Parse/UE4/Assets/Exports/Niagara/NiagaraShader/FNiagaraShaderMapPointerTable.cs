@@ -4,7 +4,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Niagara.NiagaraShader;
 
 public class FNiagaraShaderMapPointerTable : FShaderMapPointerTable
 {
-    public string[] DIClassName;
+    public string[] DIClassName = [];
 
     public override void LoadFromArchive(FMaterialResourceProxyReader Ar)
     {

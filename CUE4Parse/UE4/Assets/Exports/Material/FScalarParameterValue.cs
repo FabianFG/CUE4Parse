@@ -11,10 +11,10 @@ namespace CUE4Parse.UE4.Assets.Exports.Material
     public class FScalarParameterValue : IUStruct
     {
         [JsonIgnore]
-        public string Name => (!ParameterName.IsNone ? ParameterName : ParameterInfo.Name).Text;
+        public string Name => (ParameterName.IsNone ? ParameterInfo?.Name ?? ParameterName : ParameterName).Text;
         public readonly FName ParameterName;
         public readonly float ParameterValue;
-        public readonly FMaterialParameterInfo ParameterInfo;
+        public readonly FMaterialParameterInfo? ParameterInfo;
         public readonly FGuid ExpressionGUID;
 
         public FScalarParameterValue(FStructFallback fallback)

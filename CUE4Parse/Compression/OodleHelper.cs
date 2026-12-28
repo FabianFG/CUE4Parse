@@ -34,7 +34,7 @@ public static class OodleHelper
     public static void Initialize(string? path = null) =>
         InitializeAsync(path).GetAwaiter().GetResult();
 
-    public static async Task InitializeAsync(string? path = null, CancellationToken cancellationToken = default)
+    public static async Task InitializeAsync(string? path = null, CancellationToken ct = default)
     {
         if (Instance is not null) return;
 
@@ -45,7 +45,7 @@ public static class OodleHelper
         }
 
         var oodlePath = path;
-        if (await DownloadOodleDllAsync(ref oodlePath, cancellationToken).ConfigureAwait(false) &&
+        if (await DownloadOodleDllAsync(ref oodlePath, ct).ConfigureAwait(false) &&
             !string.IsNullOrWhiteSpace(oodlePath))
         {
             Initialize(new Oodle(oodlePath));
@@ -94,21 +94,21 @@ public static class OodleHelper
         }
     }
 
-    public static Task<bool> DownloadOodleDllAsync(CancellationToken cancellationToken = default)
+    public static Task<bool> DownloadOodleDllAsync(CancellationToken ct = default)
     {
         string? path = null;
-        return DownloadOodleDllAsync(ref path, cancellationToken);
+        return DownloadOodleDllAsync(ref path, ct);
     }
 
-    public static Task<bool> DownloadOodleDllAsync(ref string? path, CancellationToken cancellationToken = default)
+    public static Task<bool> DownloadOodleDllAsync(ref string? path, CancellationToken ct = default)
     {
         path = ResolvePath(path);
         return File.Exists(path)
             ? Task.FromResult(true)
-            : DownloadOodleDllFromOodleUEAsync(HttpUtils.DownloadClient, path, cancellationToken);
+            : DownloadOodleDllFromOodleUEAsync(HttpUtils.DownloadClient, path, ct);
     }
 
-    public static async Task<bool> DownloadOodleDllFromOodleUEAsync(HttpClient client, string path, CancellationToken cancellationToken = default)
+    public static async Task<bool> DownloadOodleDllFromOodleUEAsync(HttpClient client, string path, CancellationToken ct = default)
     {
         (string? url, string? entryName) = OperatingSystem.IsLinux()
             ? ($"{RELEASE_URL}/{LINUX_ZIP}", $"lib/{OODLE_NAME_LINUX}")
@@ -116,15 +116,15 @@ public static class OodleHelper
 
         try
         {
-            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
-            await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-            await using var zip = await ZipArchive.CreateAsync(responseStream, ZipArchiveMode.Read, true, null, cancellationToken).ConfigureAwait(false);
+            await using var responseStream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+            await using var zip = await ZipArchive.CreateAsync(responseStream, ZipArchiveMode.Read, true, null, ct).ConfigureAwait(false);
             var entry = zip.GetEntry(entryName);
             ArgumentNullException.ThrowIfNull(entry, "oodle entry in zip not found");
-            await using var entryStream = await entry.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await using var entryStream = await entry.OpenAsync(ct).ConfigureAwait(false);
             await using var fs = File.Create(path);
-            await entryStream.CopyToAsync(fs, cancellationToken).ConfigureAwait(false);
+            await entryStream.CopyToAsync(fs, ct).ConfigureAwait(false);
 
             if (OperatingSystem.IsLinux())
             {

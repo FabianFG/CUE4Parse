@@ -815,9 +815,9 @@ public sealed class IoPackage : AbstractUePackage
         private readonly FObjectExport _export = package.ExportMap[exportIndex];
 
         public override FName Name => _export.ObjectName;
-        public override ResolvedObject Outer => Package.ResolvePackageIndex(_export.OuterIndex) ?? new ResolvedPackageObject(Package);
-        public override ResolvedObject? Class => Package.ResolvePackageIndex(_export.ClassIndex);
-        public override ResolvedObject? Super => Package.ResolvePackageIndex(_export.SuperIndex);
+        public override ResolvedObject Outer => RequiredPackage.ResolvePackageIndex(_export.OuterIndex) ?? new ResolvedPackageObject(RequiredPackage);
+        public override ResolvedObject? Class => RequiredPackage.ResolvePackageIndex(_export.ClassIndex);
+        public override ResolvedObject? Super => RequiredPackage.ResolvePackageIndex(_export.SuperIndex);
     }
 
     private class ResolvedExportObject : ResolvedObject
@@ -846,8 +846,8 @@ public sealed class IoPackage : AbstractUePackage
     {
         public readonly FScriptObjectEntry ScriptImport = scriptImport;
 
-        public override FName Name => ((IoPackage) Package).CreateFNameFromMappedName(ScriptImport.ObjectName);
-        public override ResolvedObject? Outer => ((IoPackage) Package).ResolveObjectIndex(ScriptImport.OuterIndex);
+        public override FName Name => ((IoPackage) RequiredPackage).CreateFNameFromMappedName(ScriptImport.ObjectName);
+        public override ResolvedObject? Outer => ((IoPackage) RequiredPackage).ResolveObjectIndex(ScriptImport.OuterIndex);
         // This means we'll have UScriptStruct's shown as UClass which is wrong.
         // Unfortunately because the mappings format does not distinguish between classes and structs, there's no other way around :(
         public override ResolvedObject Class => new ResolvedLoadedObject(new UScriptClass("Class"));

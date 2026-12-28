@@ -6,10 +6,10 @@ namespace CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 public class FRuntimeSkinWeightProfileData
 {
     public readonly Dictionary<uint, uint> VertexIndexToInfluenceOffset;
-    public readonly FSkinWeightOverrideInfo[] OverridesInfo;
-    public readonly ushort[] Weights;
-    public readonly byte[] BoneIDs;
-    public readonly byte[] BoneWeights;
+    public readonly FSkinWeightOverrideInfo[] OverridesInfo = [];
+    public readonly ushort[] Weights = [];
+    public readonly byte[] BoneIDs = [];
+    public readonly byte[] BoneWeights = [];
     public readonly byte NumWeightsPerVertex;
 
     public FRuntimeSkinWeightProfileData(FArchive Ar)

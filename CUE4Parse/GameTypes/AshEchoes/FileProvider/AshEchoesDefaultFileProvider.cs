@@ -38,9 +38,9 @@ public class AEDefaultFileProvider : DefaultFileProvider
         }
     }
 
-    public override int LoadVirtualPaths(FPackageFileVersion version, CancellationToken cancellationToken = default)
+    public override int LoadVirtualPaths(FPackageFileVersion version, CancellationToken ct = default)
     {
-        base.LoadVirtualPaths(version, cancellationToken);
+        base.LoadVirtualPaths(version, ct);
         VirtualPaths["Paper2D"] = "Engine/Plugins/2D/Paper2D";
         VirtualPaths["Composure"] = "Engine/Plugins/Compositing/Composure";
         VirtualPaths["SpeedTreeImporter"] = "Engine/Plugins/Editor/SpeedTreeImporter";
@@ -62,7 +62,7 @@ public class AEDefaultFileProvider : DefaultFileProvider
             // Only load containers if .uproject file is not found
             if (upperExt is "PAK")
             {
-                if (file.Directory.FullName.EndsWith("Content\\Paks", StringComparison.OrdinalIgnoreCase))
+                if (file.Directory?.FullName.EndsWith("Content\\Paks", StringComparison.OrdinalIgnoreCase) == true)
                 {
                     string? contentPath = file.Directory.Parent?.Parent?.FullName;
                     var storePath = Path.Combine(contentPath ?? "", "Store");
@@ -113,7 +113,7 @@ public class AEDefaultFileProvider : DefaultFileProvider
             fileEntries.Add(entry);
         }
 
-        var repoPath = Path.Combine(Directory.GetParent(indexPath).FullName, "repo6");
+        var repoPath = Path.Combine(Directory.GetParent(indexPath)?.FullName ?? throw new InvalidDataException("Missing index directory"), "repo6");
         foreach (var entry in fileEntries)
         {
             if (string.IsNullOrEmpty(entry.Name) || entry.Size <= 0)
@@ -208,14 +208,14 @@ public class AEPakFileReader : AbstractAesVfsReader
     private readonly string _indexName;
     public readonly FArchive Ar;
 
-    public AEPakFileReader(string filePath, string name, VersionContainer? versions = null) : base(filePath + ".pak", versions)
+    public AEPakFileReader(string filePath, string name, VersionContainer? versions = null) : base(filePath + ".pak", versions ?? new VersionContainer())
     {
         Ar = new FRandomAccessFileStreamArchive(filePath, Versions);
         Length = Ar.Length;
         _indexName = name;
     }
 
-    public override string MountPoint { get; protected set; }
+    public override string MountPoint { get; protected set; } = string.Empty;
     public override bool HasDirectoryIndex { get => true; }
     public override FGuid EncryptionKeyGuid { get; } = new();
     public override bool IsEncrypted { get => false; }
@@ -334,7 +334,7 @@ public class FAssetEntry
     public uint Offset;
     public uint Size;
     public uint Hash;
-    public byte[] data;
+    public byte[]? data;
 
     public FAssetEntry(GenericBufferReader Ar)
     {

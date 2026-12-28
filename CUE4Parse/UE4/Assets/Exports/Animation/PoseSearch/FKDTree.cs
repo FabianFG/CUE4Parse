@@ -8,10 +8,10 @@ public class FKDTree
 {
     public int KDTreeSize;
     public int dim;
-    public FVector2D[] BoundingBox;
+    public FVector2D[] BoundingBox = [];
     public int KDTreeLeafMaxSize;
     //Array of indices to vectors in the dataset_.
-    public int[] vAcc;
+    public int[] vAcc = [];
     public List<FKDTreeNode> Nodes = [];
     private int index;
 
@@ -72,6 +72,7 @@ public class FKDTreeNode
         Index = index;
     }
 
+#pragma warning disable CS8981 // Keep the public nested type names for compatibility
     public struct leaf
     {
         public int left;
@@ -85,12 +86,19 @@ public class FKDTreeNode
         public float divlow;
         public float divhigh;
     }
+#pragma warning restore CS8981
 }
 
 public class KDTreeNodeConverter : JsonConverter<FKDTreeNode>
 {
-    public override void WriteJson(JsonWriter writer, FKDTreeNode value, JsonSerializer serializer)
+    public override void WriteJson(JsonWriter writer, FKDTreeNode? value, JsonSerializer serializer)
     {
+        if (value is null)
+        {
+            writer.WriteNull();
+            return;
+        }
+
         writer.WriteStartObject();
         if (value.Leaf != null)
         {

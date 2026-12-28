@@ -28,9 +28,9 @@ public class FLinearDriveConstraint
 {
     public FVector PositionTarget;
     public FVector VelocityTarget;
-    public FConstraintDrive XDrive;
-    public FConstraintDrive YDrive;
-    public FConstraintDrive ZDrive;
+    public FConstraintDrive? XDrive;
+    public FConstraintDrive? YDrive;
+    public FConstraintDrive? ZDrive;
     
     public FLinearDriveConstraint(FStructFallback fallback)
     {
@@ -45,9 +45,9 @@ public class FLinearDriveConstraint
 [StructFallback]
 public class FAngularDriveConstraint
 {
-    public FConstraintDrive TwistDrive;
-    public FConstraintDrive SwingDrive;
-    public FConstraintDrive SlerpDrive;
+    public FConstraintDrive? TwistDrive;
+    public FConstraintDrive? SwingDrive;
+    public FConstraintDrive? SlerpDrive;
     public FRotator OrientationTarget;
     public FVector AngularVelocityTarget;
     public EAngularDriveMode AngularDriveMode;

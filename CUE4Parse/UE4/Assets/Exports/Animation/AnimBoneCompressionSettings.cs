@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation;
 
 public class UAnimBoneCompressionSettings : UObject
 {
-    public FPackageIndex[] Codecs; // UAnimBoneCompressionCodec[]
+    public FPackageIndex[] Codecs = []; // UAnimBoneCompressionCodec[]
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

@@ -7,8 +7,8 @@ public class UConstantQNRT : UObject
 {
     public float DurationInSeconds;
     public bool bIsSortedChronologically;
-    public Dictionary<int, FConstantQFrame[]> ChannelCQTFrames;
-    public Dictionary<int, FFloatInterval> ChannelCQTIntervals;
+    public Dictionary<int, FConstantQFrame[]> ChannelCQTFrames = [];
+    public Dictionary<int, FFloatInterval> ChannelCQTIntervals = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

@@ -78,7 +78,7 @@ public class USimpleConstructionScript : UObject
 
         void AddChildren(USCS_Node node) {
             res.Add(node);
-            foreach (var child in node.GetOrDefault<USCS_Node[]>("ChildNodes")) {
+            foreach (var child in node.GetOrDefault<USCS_Node[]>("ChildNodes", [])) {
                 AddChildren(child);
             }
         }

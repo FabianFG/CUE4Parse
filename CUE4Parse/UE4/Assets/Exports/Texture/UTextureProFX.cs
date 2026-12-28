@@ -8,7 +8,7 @@ public class UTextureProFXParent : UTexture
 {
     public int SizeX;
     public int SizeY;
-    public FByteBulkData RawData;
+    public FByteBulkData? RawData;
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

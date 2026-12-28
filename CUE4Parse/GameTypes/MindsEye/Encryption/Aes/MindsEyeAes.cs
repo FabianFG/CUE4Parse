@@ -9,8 +9,8 @@ public static class MindsEyeAes
 
     private static readonly byte[] LookupTable = GenerateLookupTable();
     private static readonly object LockObj = new();
-    private static FAesKey CachedKey;
-    private static FAesKey OrigKey;
+    private static FAesKey? CachedKey;
+    private static FAesKey? OrigKey;
 
     private static void FlipEndian(byte[] arr)
     {
@@ -42,7 +42,7 @@ public static class MindsEyeAes
         // Cache key so we don't have to create a new flipped key every invocation
         lock (LockObj)
         {
-            if (OrigKey != reader.AesKey)
+            if (CachedKey == null || OrigKey != reader.AesKey)
             {
                 // Make key with swapped endianess
                 var keyBytes = (byte[]) reader.AesKey.Key.Clone();

@@ -6,10 +6,10 @@ namespace CUE4Parse.UE4.Assets.Exports.GeometryCache;
 
 public class UGeometryCacheTrackStreamable : UGeometryCacheTrack
 {
-    public FPackageIndex Codec;
-    public FStreamedGeometryCacheChunk[] Chunks;
-    public FGeometryCacheTrackStreamableSampleInfo[] Samples;
-    public FVisibilitySample[] VisibilitySamples;
+    public FPackageIndex? Codec;
+    public FStreamedGeometryCacheChunk[] Chunks = [];
+    public FGeometryCacheTrackStreamableSampleInfo[] Samples = [];
+    public FVisibilitySample[] VisibilitySamples = [];
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

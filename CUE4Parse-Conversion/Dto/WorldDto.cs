@@ -12,13 +12,13 @@ public sealed class WorldDto : SceneDto
 
     private WorldDto(UWorld world, WorldParseContext ctx, CancellationToken ct = default) : base(world)
     {
-        var level = world.PersistentLevel.Load<ULevel>();
+        var level = world.PersistentLevel?.Load<ULevel>();
         ArgumentNullException.ThrowIfNull(level, "Failed to load persistent level");
 
         foreach (var ptr in level.Actors)
         {
             ct.ThrowIfCancellationRequested();
-            if (ptr == null || !ptr.TryLoad<UObject>(out var data))
+            if (ptr.IsNull || !ptr.TryLoad<UObject>(out var data))
                 continue;
 
             var actor = ActorDto.Create(data, ctx);
@@ -28,7 +28,7 @@ public sealed class WorldDto : SceneDto
             }
         }
 
-        foreach (var ptr in world.StreamingLevels ?? [])
+        foreach (var ptr in world.StreamingLevels)
         {
             ct.ThrowIfCancellationRequested();
             switch (ptr.Load())

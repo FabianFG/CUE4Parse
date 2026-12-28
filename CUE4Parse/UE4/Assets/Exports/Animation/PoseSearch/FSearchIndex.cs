@@ -13,7 +13,7 @@ public class FSearchIndex : FSearchIndexBase
     public FVPTree VPTree;
     public FKDTree KDTree;
 
-    public float[] DeviationEditorOnly;
+    public float[] DeviationEditorOnly = [];
     public float PCAExplainedVarianceEditorOnly;
 
     public FSearchIndex(FAssetArchive Ar) : base(Ar)

@@ -43,7 +43,7 @@ public partial class PakFileReader : AbstractAesVfsReader
     public readonly FArchive Ar;
     public readonly FPakInfo Info;
 
-    public override string MountPoint { get; protected set; }
+    public override string MountPoint { get; protected set; } = string.Empty;
     public sealed override long Length { get; set; }
 
     public override bool HasDirectoryIndex => true;

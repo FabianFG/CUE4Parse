@@ -9,7 +9,7 @@ namespace CUE4Parse.UE4.Objects.Meshes
     {
         public bool bInitialized;
         public bool bOverrideDensities;
-        public float[] LocalUVDensities;
+        public float[] LocalUVDensities = [];
         const int TEXSTREAM_MAX_NUM_UVCHANNELS = 4;
 
         public FMeshUVChannelInfo(FArchive Ar)

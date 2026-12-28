@@ -4,7 +4,7 @@ namespace CUE4Parse_Conversion.Writers.ActorX.Structs;
 
 public class VChunkHeader
 {
-    public string ChunkId;
+    public string ChunkId = string.Empty;
     public int TypeFlag;
     public int DataSize;
     public int DataCount;

@@ -10,11 +10,11 @@ namespace CUE4Parse.UE4.Assets.Exports.FastGeoStreaming;
 public class USPFastGeoContainer : UFastGeoContainer;
 public class UFastGeoContainer : UAssetUserData
 {
-    public FFastGeoComponentCluster[] ComponentClusters;
-    public FFastGeoHLOD[] HLODs;
+    public FFastGeoComponentCluster[] ComponentClusters = [];
+    public FFastGeoHLOD[] HLODs = [];
     public BitArray? NonRenderOnlyAssetMask;
     public FPackageIndex[] MaterialAssetHardRefs = [];
-    public FPackageIndex[] Assets;
+    public FPackageIndex[] Assets = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

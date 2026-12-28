@@ -1,6 +1,7 @@
 using System.Buffers;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Readers;
@@ -21,15 +22,15 @@ public class FNaniteResources
     [JsonIgnore] public FPageStreamingState[] PageStreamingStates = [];
     [JsonIgnore] public uint[] PageDependencies = [];
     public FMatrix3x4[] AssemblyTransforms = [];
-    public uint[] AssemblyBoneAttachmentData;
-    public uint[] BoneIndices;
+    public uint[] AssemblyBoneAttachmentData = [];
+    public uint[] BoneIndices = [];
     public ulong VoxelMaterialsMask;
     public FBoxSphereBounds? MeshBounds = null; // FBoxSphereBounds3f
 
     /// <summary>
     /// Dictionary of page ranges relevant to streaming requests and fixups
     /// </summary>
-    public FPageRangeKey[] PageRangeLookup;
+    public FPageRangeKey[] PageRangeLookup = [];
 
     /// <summary>The number of root pages found outside of the bulk page.</summary>
     public int NumRootPages = 0;
@@ -169,7 +170,8 @@ public class FNaniteResources
         byte[] buffer = ArrayPool<byte>.Shared.Rent((int)page.BulkSize);
         try
         {
-            Buffer.BlockCopy(pageIndex < NumRootPages ? RootData : StreamablePages.Data, (int) page.BulkOffset, buffer, 0, (int) page.BulkSize);
+            var source = (pageIndex < NumRootPages ? RootData : StreamablePages?.Data) ?? throw new ParserException(Archive, $"Missing bulk data for Nanite page {pageIndex}");
+            Buffer.BlockCopy(source, (int) page.BulkOffset, buffer, 0, (int) page.BulkSize);
 
             using var pageArchive = new FByteArchive($"NaniteStreamablePage{pageIndex}", buffer, versionContainer);
             outPage = new FNaniteStreamableData(pageArchive, this, pageIndex);
