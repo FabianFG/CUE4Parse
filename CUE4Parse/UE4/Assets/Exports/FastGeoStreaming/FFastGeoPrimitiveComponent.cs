@@ -30,12 +30,12 @@ public class FFastGeoPrimitiveComponent : FFastGeoComponent
         bStaticWhenNotMoveable = Ar.ReadBoolean();
         if (Ar.Game is GAME_SilverPalace)
         {
-            Ar.SkipArray<float>();
+            CustomPrimitiveData = Ar.ReadArray<float>();
             Ar.Position += 4;
             BodyInstance = new FStructFallback();
             UObject.DeserializePropertiesTagged(BodyInstance.Properties, Ar, false);
             SceneProxyDesc = new FSceneProxyDesc();
-            Ar.Position += 266;
+            Ar.Position += 278;
             CustomGameData = (Ar.ReadFName(), Ar.ReadFString(), Ar.ReadFString());
             return;
         }

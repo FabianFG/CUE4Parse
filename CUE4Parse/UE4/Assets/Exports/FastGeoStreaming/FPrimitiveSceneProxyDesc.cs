@@ -182,7 +182,7 @@ public class FStaticMeshSceneProxyDesc
         }
         else if (Ar.Game is GAME_SilverPalace)
         {
-            Ar.Position += 92;
+            Ar.Position += 96;
             return;
         }
         MeshPaintTexture = Ar.Game is >= GAME_UE5_8 or GAME_GearsofWarEDay ? Ar.ReadFPackageIndex() : new FPackageIndex();
