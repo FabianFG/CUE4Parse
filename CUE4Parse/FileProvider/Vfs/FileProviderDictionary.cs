@@ -156,51 +156,35 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
         uptnls = uptnlList.AsReadOnly();
     }
 
-    public void AddFiles(GameFileSet files, long readOrder = 0,
-        IReadOnlyDictionary<FPackageId, GameFile>? packageFiles = null,
-        IReadOnlyDictionary<FPackageId, GameFile>? optionalSegmentPackageFiles = null)
+    public void AddFiles(GameFileSet files, long readOrder = 0)
     {
-        files.ShareFolders(); // for files named from their full path (loose files, custom readers), each with its own folder string. Nearly free when the reader already shares them (pak, IoStore)
-        AddFiles(new FFileIndex(readOrder, files, CreatePathFilter(files)), packageFiles, optionalSegmentPackageFiles);
-    }
+        files.ShareFolders(); // for files named from their full path (loose files, custom readers), each with its own folder string
 
-    private void AddFiles(FFileIndex index, IReadOnlyDictionary<FPackageId, GameFile>? packageFiles, IReadOnlyDictionary<FPackageId, GameFile>? optionalSegmentPackageFiles)
-    {
-        var readOrder = index.ReadOrder;
-        var newFiles = index.Files;
-        if (packageFiles is null)
+        ConcurrentDictionary<FPackageId, GameFile>? packageIndex = null, optionalSegmentIndex = null;
+        foreach (var file in files.Values)
         {
-            ConcurrentDictionary<FPackageId, GameFile>? packageIndex = null;
-            foreach (var file in newFiles.Values)
-            {
-                // packages, their optional variant and their respective payloads share the same id
-                // only load the normal package in this dict for later use by IoPackage.ImportedPackages
-                if (file is FIoStoreEntry { IsPackageData: true, IsOptionalPackage: false } ioEntry)
-                {
-                    AddPackage(packageIndex ??= GetPackageIndex(), ioEntry.ChunkId.AsPackageId(), file, readOrder);
-                }
-            }
-        }
-        else
-        {
-            var packageIndex = GetPackageIndex();
-            foreach (var (packageId, file) in packageFiles)
-                AddPackage(packageIndex, packageId, file, readOrder);
+            // packages, their optional variant and their respective payloads share the same id,
+            // only the packages are indexed, for IoPackage.ImportedPackages
+            if (file is not FIoStoreEntry { IsPackageData: true } ioEntry)
+                continue;
+
+            // The multi output index is what UE uses to tell the save realms apart: a base realm chunk always
+            // has index 0 while a non-zero index is the optional segment UE loads on top of the package.
+            // An optional segment cooked with index 0 replaces the package, it must not shadow it.
+            var chunkId = ioEntry.ChunkId;
+            if (chunkId._chunkIndex != 0 || ioEntry.IsOptionalPackage)
+                AddPackage(optionalSegmentIndex ??= GetOptionalSegmentPackageIndex(), chunkId.AsPackageId(), file, readOrder);
+            else
+                AddPackage(packageIndex ??= GetPackageIndex(), chunkId.AsPackageId(), file, readOrder);
         }
 
+        var index = new FFileIndex(readOrder, files, CreatePathFilter(files));
         lock (_indicesBag)
         {
             _indicesBag.Add(index);
             _orderedIndices = null;
         }
-        Interlocked.Add(ref _count, CountVisible(newFiles));
-
-        if (optionalSegmentPackageFiles is { Count: > 0 })
-        {
-            var optionalSegmentIndex = GetOptionalSegmentPackageIndex();
-            foreach (var (packageId, file) in optionalSegmentPackageFiles)
-                AddPackage(optionalSegmentIndex, packageId, file, readOrder);
-        }
+        Interlocked.Add(ref _count, CountVisible(files));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

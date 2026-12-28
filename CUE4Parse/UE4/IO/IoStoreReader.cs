@@ -31,20 +31,6 @@ public partial class IoStoreReader : AbstractAesVfsReader
     private Lazy<FIoContainerHeader?>? _containerHeader;
     private int _packageDataChunkCount = -1;
     public FIoContainerHeader? ContainerHeader => _containerHeader?.Value;
-    /// <summary>
-    /// Filled by <see cref="Mount"/>. Null before that, and once a provider has mounted the reader:
-    /// it keeps them in <see cref="FileProvider.Vfs.FileProviderDictionary.ById"/> instead.
-    /// </summary>
-    public Dictionary<FPackageId, GameFile>? PackageIdIndex { get; protected set; }
-    /// <inheritdoc cref="PackageIdIndex"/>
-    public Dictionary<FPackageId, GameFile>? OptionalSegmentPackageIdIndex { get; protected set; }
-
-    internal void ReleasePackageIndices()
-    {
-        PackageIdIndex = null;
-        OptionalSegmentPackageIdIndex = null;
-    }
-
     internal int GetPackageDataChunkCount()
     {
         if (TocResource.ChunkIds.Length == 0)
@@ -531,17 +517,22 @@ public partial class IoStoreReader : AbstractAesVfsReader
             InitializeChunkLookup();
         }
 
-        var directoryEntries = directoryIndex.ReadArray<FIoDirectoryIndexEntry>();
-        var fileEntries = directoryIndex.ReadArray<FIoFileIndexEntry>();
-        var stringTable = directoryIndex.ReadFStringMemoryArray();
+        var directoryEntries = directoryIndex.ReadSpan<FIoDirectoryIndexEntry>();
+        var fileEntries = directoryIndex.ReadSpan<FIoFileIndexEntry>();
+        var stringOffsets = new int[directoryIndex.Read<int>()];
+        for (var i = 0; i < stringOffsets.Length; i++)
+        {
+            stringOffsets[i] = directoryIndex.Position;
+            directoryIndex.ReadFStringMemory();
+        }
         EncryptedFileCount = IsEncrypted ? fileEntries.Length : 0;
 
-        var files = new GameFileSet(fileEntries.Length, pathComparer);
+        var files = new GameFileSet(fileEntries.Length, pathComparer, true);
         var dirNamePool = ArrayPool<char>.Shared.Rent(512);
         try
         {
             var mountPointLength = Write(dirNamePool, 0, MountPoint);
-            ReadIndex(dirNamePool, mountPointLength, directoryEntries, fileEntries, stringTable, files);
+            ReadIndex(dirNamePool, mountPointLength, directoryEntries, fileEntries, directoryIndex, stringOffsets, files);
             Files = files;
         }
         finally
@@ -577,25 +568,20 @@ public partial class IoStoreReader : AbstractAesVfsReader
     }
 
     private void ReadIndex(char[] pathBuffer, int mountPointLength,
-        FIoDirectoryIndexEntry[] directoryEntries, FIoFileIndexEntry[] fileEntries,
-        FStringMemory[] stringTable, GameFileSet files)
+        ReadOnlySpan<FIoDirectoryIndexEntry> directoryEntries, ReadOnlySpan<FIoFileIndexEntry> fileEntries,
+        GenericBufferReader directoryIndex, int[] stringOffsets, GameFileSet files)
     {
         const uint invalidHandle = uint.MaxValue;
-        var packageDataChunkType = Game >= GAME_UE5_0
-            ? (byte) EIoChunkType5.ExportBundleData
-            : (byte) EIoChunkType.ExportBundleData;
-        PackageIdIndex = new Dictionary<FPackageId, GameFile>(GetPackageDataChunkCount());
-        OptionalSegmentPackageIdIndex = [];
         var pendingDirectories = new Stack<DirectoryTraversal>(64);
         pendingDirectories.Push(new DirectoryTraversal(0U, mountPointLength));
 
         while (pendingDirectories.TryPop(out var traversal))
         {
-            var dirEntry = directoryEntries[traversal.Directory];
+            var dirEntry = directoryEntries[(int) traversal.Directory];
             var directoryLength = traversal.ParentPathLength;
             if (dirEntry.Name != invalidHandle)
             {
-                var dirName = stringTable[dirEntry.Name];
+                var dirName = ReadString(dirEntry.Name);
                 if (!dirName.IsEmpty())
                     directoryLength = Write(pathBuffer, directoryLength, dirName, false);
             }
@@ -615,33 +601,20 @@ public partial class IoStoreReader : AbstractAesVfsReader
 
             while (file != invalidHandle)
             {
-                var fileEntry = fileEntries[file];
-                var fullPathLength = Write(pathBuffer, directoryLength, stringTable[fileEntry.Name], true);
+                var fileEntry = fileEntries[(int) file];
+                var fullPathLength = Write(pathBuffer, directoryLength, ReadString(fileEntry.Name), true);
                 var name = new string(pathBuffer.AsSpan(directoryLength..fullPathLength));
 
-                var entry = new FIoStoreEntry(this, folder, name, fileEntry.UserData);
-                ref readonly var chunkId = ref TocResource.ChunkIds[fileEntry.UserData];
-                var isPackageDataChunk = chunkId.ChunkType == packageDataChunkType;
-                if (isPackageDataChunk)
-                {
-                    // The multi output index is what UE uses to tell the save realms apart: a base realm
-                    // chunk always has index 0 while a non-zero index is the optional segment UE loads
-                    // on top of the package.
-                    if (chunkId._chunkIndex != 0 || entry.IsOptionalPackage)
-                    {
-                        OptionalSegmentPackageIdIndex[chunkId.AsPackageId()] = entry;
-                    }
-                    else if (!entry.IsOptionalPackage)
-                    {
-                        // an optional segment cooked with index 0 replaces the package, it must not shadow it
-                        PackageIdIndex[chunkId.AsPackageId()] = entry;
-                    }
-                }
-
-                files.Set(entry);
+                files.Set(new FIoStoreEntry(this, folder, name, fileEntry.UserData));
 
                 file = fileEntry.NextFileEntry;
             }
+        }
+
+        FStringMemory ReadString(uint index)
+        {
+            directoryIndex.Position = stringOffsets[index];
+            return directoryIndex.ReadFStringMemory();
         }
     }
 
@@ -663,7 +636,7 @@ public partial class IoStoreReader : AbstractAesVfsReader
         }
     }
 
-    public override byte[] MountPointCheckBytes() => TocResource.GetDirectoryIndexBuffer() ?? new byte[MAX_MOUNTPOINT_TEST_LENGTH];
+    public override byte[] MountPointCheckBytes() => TocResource.GetDirectoryIndexBuffer(MountPointCheckSize) ?? new byte[MAX_MOUNTPOINT_TEST_LENGTH];
     protected override byte[] ReadAndDecrypt(int length) => throw new InvalidOperationException("IoStore can't read bytes without context"); //ReadAndDecrypt(length, Ar, IsEncrypted);
 
     public override void Dispose()

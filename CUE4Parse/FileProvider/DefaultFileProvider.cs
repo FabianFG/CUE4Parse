@@ -1,6 +1,7 @@
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.FileProvider.Vfs;
 using CUE4Parse.UE4.IO;
+using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.Utils;
 
@@ -131,9 +132,14 @@ namespace CUE4Parse.FileProvider
                 osFiles.Set(osFile);
             }
 
+            var buffer = Array.Empty<byte>();
             foreach (var file in onDemandTocs)
             {
-                RegisterVfs(new IoChunkToc(file, Versions));
+                using var stream = File.OpenRead(file);
+                var length = (int) stream.Length;
+                if (buffer.Length < length) buffer = new byte[length];
+                stream.ReadExactly(buffer, 0, length);
+                RegisterVfs(new IoChunkToc(new FByteArchive(file, buffer, length, Versions)));
             }
 
             return new LooseFileDiscovery(osFiles, packageCount);

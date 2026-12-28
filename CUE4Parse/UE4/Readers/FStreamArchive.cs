@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using CUE4Parse.UE4.Versions;
 using Microsoft.Win32.SafeHandles;
 using OffiUtils;
@@ -132,6 +134,16 @@ public class FRandomAccessFileStreamArchive : FArchive
         var bytesRead = RandomAccess.Read(_fileHandle, buffer, Position);
         Position += bytesRead;
         return bytesRead;
+    }
+
+    public override T[] ReadArray<T>(int length)
+    {
+        var size = Unsafe.SizeOf<T>() * length;
+        CheckReadSize(size);
+
+        var result = new T[length];
+        if (length > 0) ReadExactly(MemoryMarshal.CreateSpan(ref Unsafe.As<T, byte>(ref result[0]), size));
+        return result;
     }
 
     public override int ReadAt(long position, byte[] buffer, int offset, int count)

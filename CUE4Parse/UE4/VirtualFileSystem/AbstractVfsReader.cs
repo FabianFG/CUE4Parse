@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Readers;
@@ -123,6 +124,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
         }
 
         protected const int MAX_MOUNTPOINT_TEST_LENGTH = 128;
+        protected static readonly int MountPointCheckSize = (4 + MAX_MOUNTPOINT_TEST_LENGTH * 2).Align(Aes.ALIGN);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsValidIndex(byte[] testBytes) => IsValidIndex(new FByteArchive(string.Empty, testBytes));
