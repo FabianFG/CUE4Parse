@@ -1615,7 +1615,7 @@ public class FMaterialShaderMapId
         if (Ar.Game == GAME_TheFirstDescendant) Ar.Position += 4;
         CookedShaderMapIdHash = new FSHAHash(Ar, Ar.Game >= GAME_UE5_8 ? 8 : FSHAHash.SIZE);
 
-        if (!bIsLegacyPackage && Ar.Game is not GAME_DeltaForceMobile)
+        if (!bIsLegacyPackage && Ar.Game is not (GAME_DeltaForce or GAME_DeltaForceMobile))
         {
             LayoutParams = new FPlatformTypeLayoutParameters(Ar);
         }

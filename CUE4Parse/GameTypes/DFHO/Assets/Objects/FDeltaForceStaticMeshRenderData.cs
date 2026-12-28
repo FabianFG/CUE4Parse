@@ -16,6 +16,8 @@ public class FDeltaForceStaticMeshRenderData : FStaticMeshRenderData
         LODs = Ar.ReadArray(() => new FStaticMeshLODResources(Ar));
         RayTracingLODs = Ar.ReadArray(() => new FStaticMeshLODResources(Ar));
         FallbackLODs = Ar.ReadArray(() => new FStaticMeshLODResources(Ar));
+        Ar.SkipArray<uint>(); // Unknown
+        Ar.SkipArray<uint>(); // Unknown
         _ = Ar.Read<byte>(); // NumInlinedLODs
 
         FDeltaForceNaniteResources.Skip(Ar);
