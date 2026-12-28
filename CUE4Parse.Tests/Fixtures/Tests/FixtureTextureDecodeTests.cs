@@ -462,7 +462,7 @@ public class FixtureTextureDecodeTests
         {
             using var tile = SKBitmap.Decode(FixturePath("SourceTextures", source));
             Assert.NotNull(tile);
-            canvas.DrawBitmap(tile, x, y);
+            canvas.DrawBitmap(tile, x, y, SKSamplingOptions.Default);
         }
     }
 

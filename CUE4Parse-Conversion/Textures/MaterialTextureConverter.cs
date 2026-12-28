@@ -50,7 +50,7 @@ internal static class MaterialTextureConverter
             }
         }
 
-        using var encoded = pixels.Encode(TextureEncoder.GetPngOptions(options));
+        using var encoded = pixels.Encode(TextureEncoder.GetPngOptions(options)) ?? throw new InvalidOperationException("PNG encoding failed.");
         return encoded.ToArray();
     }
 
@@ -72,7 +72,7 @@ internal static class MaterialTextureConverter
     {
         var info = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
         if (width != bitmap.Width || height != bitmap.Height)
-            return bitmap.Resize(info, SKFilterQuality.High);
+            return bitmap.Resize(info, new SKSamplingOptions(SKCubicResampler.Mitchell));
         if (bitmap.ColorType is not (SKColorType.Rgba8888 or SKColorType.Bgra8888))
             return bitmap.Copy(SKColorType.Rgba8888);
 

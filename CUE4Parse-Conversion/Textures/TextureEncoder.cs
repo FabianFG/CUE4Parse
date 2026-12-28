@@ -29,7 +29,7 @@ public static class TextureEncoder
                 ext = "png";
                 using var bmp = bitmap.ToSkBitmap();
                 using var pixels = bmp.PeekPixels();
-                using var data = pixels.Encode(GetPngOptions(options));
+                using var data = pixels.Encode(GetPngOptions(options)) ?? throw new InvalidOperationException("PNG encoding failed.");
                 return data.ToArray();
             }
             case ETextureFormat.Jpeg:
