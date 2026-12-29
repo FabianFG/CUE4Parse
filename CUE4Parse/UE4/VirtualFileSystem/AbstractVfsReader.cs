@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.IO;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.Utils;
@@ -154,6 +155,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
         {
             if (other is null) return 1;
             var result = ReadOrder.CompareTo(other.ReadOrder);
+            if (result == 0) result = (this is IoStoreReader).CompareTo(other is IoStoreReader); // utoc wins over pak if same read order
             return result != 0 ? result : StringComparer.OrdinalIgnoreCase.Compare(Name, other.Name);
         }
 
