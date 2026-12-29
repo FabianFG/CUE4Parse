@@ -61,6 +61,7 @@ public class FixtureLegacyPakTests
         var map = provider.LoadPackage("CUE4ParseFixtures/Content/Fixtures/Maps/Empty.umap");
         var world = Assert.Single(map.GetExports().OfType<UWorld>());
         Assert.Equal("Empty", world.Name);
+        Assert.NotNull(world.PersistentLevel);
         Assert.IsType<ULevel>(world.PersistentLevel.Load());
 
         using var ioStore = CreateMountedIoStoreProvider(serialization);

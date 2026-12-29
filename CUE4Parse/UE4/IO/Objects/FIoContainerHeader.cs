@@ -69,13 +69,13 @@ namespace CUE4Parse.UE4.IO.Objects
 
         public FPackageId[] PackageIds;
         public FFilePackageStoreEntry[] StoreEntries;
-        public FFilePackageStoreEntry[] OptionalSegmentStoreEntries;
-        public FPackageId[] OptionalSegmentPackageIds;
+        public FFilePackageStoreEntry[] OptionalSegmentStoreEntries = [];
+        public FPackageId[] OptionalSegmentPackageIds = [];
 
-        public FNameEntrySerialized[]? ContainerNameMap; // RedirectsNameMap
-        public FIoContainerHeaderLocalizedPackage[]? LocalizedPackages;
-        public FIoContainerHeaderPackageRedirect[] PackageRedirects;
-        public FIoContainerHeaderSerialInfo SoftPackageReferencesSerialInfo;
+        public FNameEntrySerialized[] ContainerNameMap = []; // RedirectsNameMap
+        public FIoContainerHeaderLocalizedPackage[] LocalizedPackages = [];
+        public FIoContainerHeaderPackageRedirect[] PackageRedirects = [];
+        public FIoContainerHeaderSerialInfo? SoftPackageReferencesSerialInfo;
         public FIoContainerHeaderSoftPackageReferences SoftPackageReferences;
         public FIoContainerHeaderRefOnlyPackages RefOnlyPackages;
 

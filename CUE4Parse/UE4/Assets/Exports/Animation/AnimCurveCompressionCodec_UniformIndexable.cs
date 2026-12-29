@@ -35,25 +35,18 @@ public class UAnimCurveCompressionCodec_UniformIndexable : UAnimCurveCompression
         {
             var curveKeys = floatKeys.Slice(curveIndex * numSamples, numSamples);
 
-            var floatCurve = new FFloatCurve
-            {
-                CurveName = names[curveIndex].DisplayName,
-                FloatCurve = new FRichCurve
-                {
-                    Keys = new FRichCurveKey[numSamples]
-                }
-            };
+            var curve = new FRichCurve { Keys = new FRichCurveKey[numSamples] };
 
             for (var sampleIndex = 0; sampleIndex < numSamples; sampleIndex++)
             {
-                floatCurve.FloatCurve.Keys[sampleIndex] = new FRichCurveKey
+                curve.Keys[sampleIndex] = new FRichCurveKey
                 {
                     Value = curveKeys[sampleIndex],
                     Time = timeValues[sampleIndex]
                 };
             }
 
-            floatCurves[curveIndex] = floatCurve;
+            floatCurves[curveIndex] = new FFloatCurve(curve) { CurveName = names[curveIndex].DisplayName };
         }
 
         return floatCurves;

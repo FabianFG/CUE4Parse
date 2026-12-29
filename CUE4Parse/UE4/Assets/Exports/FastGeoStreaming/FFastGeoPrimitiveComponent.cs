@@ -15,9 +15,9 @@ public class FFastGeoPrimitiveComponent : FFastGeoComponent
     public bool bCanEverAffectNavigation;
     public bool bMultiBodyOverlap;
     public int SurrogateComponentDescriptorIndex;
-    public float[] CustomPrimitiveData;
+    public float[] CustomPrimitiveData = [];
     public EHasCustomNavigableGeometry bHasCustomNavigableGeometry;
-    public FPackageIndex[]? RuntimeVirtualTextures;
+    public FPackageIndex[] RuntimeVirtualTextures = [];
     public FStructFallback? BodyInstance;
     public FSceneProxyDesc SceneProxyDesc;
     public object? CustomGameData;
@@ -63,7 +63,7 @@ public class FFastGeoPrimitiveComponent : FFastGeoComponent
         RuntimeVirtualTextures = Ar.ReadArray(Ar.ReadFPackageIndex);
         BodyInstance = Ar.Game < GAME_UE5_8 && Ar.Game is not GAME_GearsofWarEDay ? new FStructFallback(Ar, "BodyInstance") : null;
         SceneProxyDesc = new FSceneProxyDesc(Ar);
-        if (Ar.Game >= GAME_UE5_8 && SceneProxyDesc.PrimitiveSceneProxyDesc.bCollisionEnabled)
+        if (Ar.Game >= GAME_UE5_8 && SceneProxyDesc.PrimitiveSceneProxyDesc?.bCollisionEnabled == true)
         {
             BodyInstance = new FStructFallback(Ar, "BodyInstance");
             var InstanceBodyIndex = Ar.Read<int>();

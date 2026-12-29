@@ -31,9 +31,6 @@ public partial class IoStoreReader : AbstractAesVfsReader
     private Lazy<FIoContainerHeader?>? _containerHeader;
     private int _packageDataChunkCount = -1;
     public FIoContainerHeader? ContainerHeader => _containerHeader?.Value;
-    public Dictionary<FPackageId, GameFile> PackageIdIndex { get; private set; } = [];
-    public Dictionary<FPackageId, GameFile> OptionalSegmentPackageIdIndex { get; private set; } = [];
-
     internal int GetPackageDataChunkCount()
     {
         if (TocResource.ChunkIds.Length == 0)
@@ -280,8 +277,6 @@ public partial class IoStoreReader : AbstractAesVfsReader
         var dstOffset = 0;
 
         var compressedBuffer = Array.Empty<byte>();
-        var uncompressedBuffer = Array.Empty<byte>();
-
         FArchive?[]? clonedReaders = null;
         for (int blockIndex = firstBlockIndex; blockIndex <= lastBlockIndex; blockIndex++)
         {
@@ -317,20 +312,14 @@ public partial class IoStoreReader : AbstractAesVfsReader
             compressedBuffer = DecryptCompressionBlock(compressedBuffer, (int) rawSize, blockIndex,
                 Game == GAME_LordOfMysteries || Game == GAME_FragPunk && Path.Contains("global", StringComparison.Ordinal));
 
-            byte[] src;
+            var sizeInBlock = (int) Math.Min(compressionBlockSize - offsetInBlock, remainingSize);
             if (compressionBlock.CompressionMethodIndex == 0)
             {
-                src = compressedBuffer;
+                Buffer.BlockCopy(compressedBuffer, (int) offsetInBlock, dst, dstOffset, sizeInBlock);
             }
             else
             {
-                var uncompressedSize = compressionBlock.UncompressedSize;
-                if (uncompressedBuffer.Length < uncompressedSize)
-                {
-                    //Console.WriteLine($"{chunkId}: block {blockIndex} UncompressedBuffer size: {uncompressedSize} - Had to create copy");
-                    uncompressedBuffer = new byte[uncompressedSize];
-                }
-
+                var uncompressedSize = (int) compressionBlock.UncompressedSize;
                 var compressionMethod = TocResource.CompressionMethods[compressionBlock.CompressionMethodIndex];
                 if (Game is GAME_SleeplessWilds && compressionMethod is Compression.CompressionMethod.Oodle &&
                     compressedBuffer.Length > 1 && compressedBuffer[0] == 0x8C && compressedBuffer[1] == 0x14)
@@ -338,13 +327,27 @@ public partial class IoStoreReader : AbstractAesVfsReader
                     compressedBuffer[1] = 0x0C;
                 }
 
-                Compression.Compression.Decompress(compressedBuffer, 0, (int)compressionBlock.CompressedSize, uncompressedBuffer, 0,
-                    (int) uncompressedSize, compressionMethod, reader);
-                src = uncompressedBuffer;
+                var compressed = compressedBuffer.AsSpan(0, (int) compressionBlock.CompressedSize);
+                if (offsetInBlock == 0 && sizeInBlock == uncompressedSize)
+                {
+                    UECompression.Decompress(compressed, dst.AsSpan(dstOffset, sizeInBlock), compressionMethod, reader);
+                }
+                else
+                {
+                    var buffer = ArrayPool<byte>.Shared.Rent(uncompressedSize);
+                    try
+                    {
+                        var block = buffer.AsSpan(0, uncompressedSize);
+                        UECompression.Decompress(compressed, block, compressionMethod, reader);
+                        block.Slice((int) offsetInBlock, sizeInBlock).CopyTo(dst.AsSpan(dstOffset));
+                    }
+                    finally
+                    {
+                        ArrayPool<byte>.Shared.Return(buffer);
+                    }
+                }
             }
 
-            var sizeInBlock = (int) Math.Min(compressionBlockSize - offsetInBlock, remainingSize);
-            Buffer.BlockCopy(src, (int) offsetInBlock, dst, dstOffset, sizeInBlock);
             offsetInBlock = 0;
             remainingSize -= sizeInBlock;
             dstOffset += sizeInBlock;
@@ -454,8 +457,7 @@ public partial class IoStoreReader : AbstractAesVfsReader
                 }
 
                 var compressionMethod = TocResource.CompressionMethods[compressionBlock.CompressionMethodIndex];
-                Compression.Compression.Decompress(compressedBuffer, 0, (int) compressionBlock.CompressedSize, uncompressedBuffer, 0,
-                    (int) uncompressedSize, compressionMethod, reader);
+                UECompression.Decompress(compressedBuffer, 0, (int) compressionBlock.CompressedSize, uncompressedBuffer, 0, (int) uncompressedSize, compressionMethod, reader);
                 src = uncompressedBuffer;
             }
 
@@ -515,17 +517,22 @@ public partial class IoStoreReader : AbstractAesVfsReader
             InitializeChunkLookup();
         }
 
-        var directoryEntries = directoryIndex.ReadArray<FIoDirectoryIndexEntry>();
-        var fileEntries = directoryIndex.ReadArray<FIoFileIndexEntry>();
-        var stringTable = directoryIndex.ReadFStringMemoryArray();
+        var directoryEntries = directoryIndex.ReadSpan<FIoDirectoryIndexEntry>();
+        var fileEntries = directoryIndex.ReadSpan<FIoFileIndexEntry>();
+        var stringOffsets = new int[directoryIndex.Read<int>()];
+        for (var i = 0; i < stringOffsets.Length; i++)
+        {
+            stringOffsets[i] = directoryIndex.Position;
+            directoryIndex.ReadFStringMemory();
+        }
         EncryptedFileCount = IsEncrypted ? fileEntries.Length : 0;
 
-        var files = new Dictionary<string, GameFile>(fileEntries.Length, pathComparer);
+        var files = new GameFileSet(fileEntries.Length, pathComparer, true);
         var dirNamePool = ArrayPool<char>.Shared.Rent(512);
         try
         {
             var mountPointLength = Write(dirNamePool, 0, MountPoint);
-            ReadIndex(dirNamePool, mountPointLength, directoryEntries, fileEntries, stringTable, files);
+            ReadIndex(dirNamePool, mountPointLength, directoryEntries, fileEntries, directoryIndex, stringOffsets, files);
             Files = files;
         }
         finally
@@ -561,25 +568,20 @@ public partial class IoStoreReader : AbstractAesVfsReader
     }
 
     private void ReadIndex(char[] pathBuffer, int mountPointLength,
-        FIoDirectoryIndexEntry[] directoryEntries, FIoFileIndexEntry[] fileEntries,
-        FStringMemory[] stringTable, Dictionary<string, GameFile> files)
+        ReadOnlySpan<FIoDirectoryIndexEntry> directoryEntries, ReadOnlySpan<FIoFileIndexEntry> fileEntries,
+        GenericBufferReader directoryIndex, int[] stringOffsets, GameFileSet files)
     {
         const uint invalidHandle = uint.MaxValue;
-        var packageDataChunkType = Game >= GAME_UE5_0
-            ? (byte) EIoChunkType5.ExportBundleData
-            : (byte) EIoChunkType.ExportBundleData;
-        PackageIdIndex = new Dictionary<FPackageId, GameFile>(GetPackageDataChunkCount());
-        OptionalSegmentPackageIdIndex = [];
         var pendingDirectories = new Stack<DirectoryTraversal>(64);
         pendingDirectories.Push(new DirectoryTraversal(0U, mountPointLength));
 
         while (pendingDirectories.TryPop(out var traversal))
         {
-            var dirEntry = directoryEntries[traversal.Directory];
+            var dirEntry = directoryEntries[(int) traversal.Directory];
             var directoryLength = traversal.ParentPathLength;
             if (dirEntry.Name != invalidHandle)
             {
-                var dirName = stringTable[dirEntry.Name];
+                var dirName = ReadString(dirEntry.Name);
                 if (!dirName.IsEmpty())
                     directoryLength = Write(pathBuffer, directoryLength, dirName, false);
             }
@@ -590,38 +592,29 @@ public partial class IoStoreReader : AbstractAesVfsReader
                 pendingDirectories.Push(new DirectoryTraversal(dirEntry.FirstChildEntry, directoryLength));
 
             var file = dirEntry.FirstFileEntry;
+            if (file == invalidHandle) continue;
+
+            // one folder variable for all the files of the directory
+            var folderSpan = pathBuffer.AsSpan(..directoryLength);
+            if (Game is GAME_NeedForSpeedMobile or >= GAME_UE6_0) folderSpan = folderSpan.SubstringAfter("../../../");
+            var folder = new string(folderSpan);
+
             while (file != invalidHandle)
             {
-                var fileEntry = fileEntries[file];
-                var name = stringTable[fileEntry.Name];
-                var fullPathLength = Write(pathBuffer, directoryLength, name, true);
-                var fullPathSpan = pathBuffer.AsSpan(..fullPathLength);
-                if (Game is GAME_NeedForSpeedMobile or >= GAME_UE6_0) fullPathSpan = fullPathSpan.SubstringAfter("../../../");
-                var path = new string(fullPathSpan);
+                var fileEntry = fileEntries[(int) file];
+                var fullPathLength = Write(pathBuffer, directoryLength, ReadString(fileEntry.Name), true);
+                var name = new string(pathBuffer.AsSpan(directoryLength..fullPathLength));
 
-                var entry = new FIoStoreEntry(this, path, fileEntry.UserData);
-                ref readonly var chunkId = ref TocResource.ChunkIds[fileEntry.UserData];
-                var isPackageDataChunk = chunkId.ChunkType == packageDataChunkType;
-                if (isPackageDataChunk)
-                {
-                    // The multi output index is what UE uses to tell the save realms apart: a base realm
-                    // chunk always has index 0 while a non-zero index is the optional segment UE loads
-                    // on top of the package.
-                    if (chunkId._chunkIndex != 0 || entry.IsOptionalPackage)
-                    {
-                        OptionalSegmentPackageIdIndex[chunkId.AsPackageId()] = entry;
-                    }
-                    else if (!entry.IsOptionalPackage)
-                    {
-                        // an optional segment cooked with index 0 replaces the package, it must not shadow it
-                        PackageIdIndex[chunkId.AsPackageId()] = entry;
-                    }
-                }
-
-                files[path] = entry;
+                files.Set(new FIoStoreEntry(this, folder, name, fileEntry.UserData));
 
                 file = fileEntry.NextFileEntry;
             }
+        }
+
+        FStringMemory ReadString(uint index)
+        {
+            directoryIndex.Position = stringOffsets[index];
+            return directoryIndex.ReadFStringMemory();
         }
     }
 
@@ -643,7 +636,7 @@ public partial class IoStoreReader : AbstractAesVfsReader
         }
     }
 
-    public override byte[] MountPointCheckBytes() => TocResource.GetDirectoryIndexBuffer() ?? new byte[MAX_MOUNTPOINT_TEST_LENGTH];
+    public override byte[] MountPointCheckBytes() => TocResource.GetDirectoryIndexBuffer(MountPointCheckSize) ?? new byte[MAX_MOUNTPOINT_TEST_LENGTH];
     protected override byte[] ReadAndDecrypt(int length) => throw new InvalidOperationException("IoStore can't read bytes without context"); //ReadAndDecrypt(length, Ar, IsEncrypted);
 
     public override void Dispose()

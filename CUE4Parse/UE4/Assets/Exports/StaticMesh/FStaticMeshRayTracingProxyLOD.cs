@@ -12,13 +12,13 @@ public class FStaticMeshRayTracingProxyLOD
     public bool bOwnsBuffers;
     public bool bOwnsRayTracingGeometry;
 
-    public FStaticMeshSection[] Sections;
-    public FPositionVertexBuffer PositionVertexBuffer;
-    public FStaticMeshVertexBuffer VertexBuffer;
-    public FColorVertexBuffer ColorVertexBuffer;
-    public FRawStaticIndexBuffer IndexBuffer;
+    public FStaticMeshSection[] Sections = [];
+    public FPositionVertexBuffer? PositionVertexBuffer;
+    public FStaticMeshVertexBuffer? VertexBuffer;
+    public FColorVertexBuffer? ColorVertexBuffer;
+    public FRawStaticIndexBuffer? IndexBuffer;
 
-    public FByteBulkData StreamableData;
+    public FByteBulkData? StreamableData;
 
     public FStaticMeshRayTracingProxyLOD(FAssetArchive Ar)
     {

@@ -16,7 +16,7 @@ public struct FAttributeCurve : IUStruct
 {
     public FAttributeKey[] Keys;
     public FSoftObjectPath ScriptStructPath;
-    public FScriptStruct[] Values;
+    public FScriptStruct[] Values = [];
 
     public FAttributeCurve(FAssetArchive Ar)
     {

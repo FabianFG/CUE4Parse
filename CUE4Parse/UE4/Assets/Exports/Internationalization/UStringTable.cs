@@ -13,7 +13,7 @@ public class UStringTable : UObject
 {
     private static readonly ConcurrentDictionary<string, UStringTable> _cache = new();
 
-    public FStringTable StringTable { get; private set; }
+    public FStringTable? StringTable { get; private set; }
 
     internal static bool TryGet(IFileProvider provider, string tableId, [MaybeNullWhen(false)] out UStringTable table)
     {

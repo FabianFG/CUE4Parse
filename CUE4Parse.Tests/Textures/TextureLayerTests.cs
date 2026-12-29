@@ -26,7 +26,7 @@ public class TextureLayerTests
         {
             for (var layer = 0; layer < LayerCount; layer++)
             {
-                var decoded = texture.DecodeMip(mip, new ExportOptions(), layer);
+                var decoded = texture.DecodeMip(mip, new ExportOptions(), layer, ct: TestContext.Current.CancellationToken);
 
                 Assert.NotNull(decoded);
                 Assert.Equal((sizes[mip], sizes[mip]), (decoded.Width, decoded.Height));
@@ -41,7 +41,7 @@ public class TextureLayerTests
         var layers = CreateLayers(EPixelFormat.PF_B8G8R8A8, 8);
         var texture = new TestArrayTexture(EPixelFormat.PF_B8G8R8A8, CreateMip(8, layers));
 
-        Assert.Equal(layers[0], texture.Decode(new ExportOptions())?.Data);
+        Assert.Equal(layers[0], texture.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken)?.Data);
     }
 
     [Theory]
@@ -52,7 +52,7 @@ public class TextureLayerTests
         var layers = CreateLayers(EPixelFormat.PF_DXT1, 8);
         var texture = new TestArrayTexture(EPixelFormat.PF_DXT1, CreateMip(8, layers));
 
-        Assert.Throws<ParserException>(() => texture.DecodeMip(0, new ExportOptions(), layer));
+        Assert.Throws<ParserException>(() => texture.DecodeMip(0, new ExportOptions(), layer, ct: TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -63,12 +63,36 @@ public class TextureLayerTests
         var layers = CreateLayers(format, 8);
         var texture = new TestVolumeTexture(format, CreateMip(8, layers));
 
-        var decoded = texture.DecodeMip(0, new ExportOptions());
+        var decoded = texture.DecodeMip(0, new ExportOptions(), ct: TestContext.Current.CancellationToken);
 
         Assert.NotNull(decoded);
         Assert.Equal((8, 8 * LayerCount), (decoded.Width, decoded.Height));
         Assert.Equal(DecodeLayer(format, layers.SelectMany(layer => layer).ToArray(), 8, 8 * LayerCount), decoded.Data);
-        Assert.Throws<ParserException>(() => texture.DecodeMip(0, new ExportOptions(), 1));
+        Assert.Throws<ParserException>(() => texture.DecodeMip(0, new ExportOptions(), 1, ct: TestContext.Current.CancellationToken));
+    }
+
+    [Theory]
+    [InlineData(6, 1)]
+    [InlineData(2, 2)]
+    public void CubesStayOneTallImage(int mipDepth, int decodedDepth)
+    {
+        const EPixelFormat format = EPixelFormat.PF_DXT1;
+        const int size = 8;
+        const int cubeSlices = 6;
+        const int height = size * cubeSlices;
+        var formatInfo = PixelFormatUtils.PixelFormats[format];
+        var bytes = new byte[formatInfo.Get2DImageSizeInBytes(size, height) * decodedDepth];
+        new Random(42).NextBytes(bytes);
+        var mip = new FTexture2DMipMap(new FByteArrayData(bytes), size, size, mipDepth);
+        var texture = new TestCubeTexture(format, mip, cubeSlices);
+
+        var decoded = texture.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken);
+
+        Assert.NotNull(decoded);
+        Assert.Equal((size, height), (decoded.Width, decoded.Height));
+        TextureDecoder.DecodeBytes(bytes, size, height, decodedDepth, formatInfo, false, out var expected, out _);
+        Assert.Equal(expected, decoded.Data);
+        Assert.Throws<ParserException>(() => texture.DecodeMip(0, new ExportOptions(), 1, ct: TestContext.Current.CancellationToken));
     }
 
     [Theory]
@@ -79,8 +103,8 @@ public class TextureLayerTests
         var bytes = CreateLayers(EPixelFormat.PF_B8G8R8A8, 8)[0];
         var texture = new TestArrayTexture(EPixelFormat.PF_B8G8R8A8, new FTexture2DMipMap(new FByteArrayData(bytes), 8, 8, sizeZ));
 
-        Assert.Equal(bytes, texture.DecodeMip(0, new ExportOptions())?.Data);
-        Assert.Throws<ParserException>(() => texture.DecodeMip(0, new ExportOptions(), 1));
+        Assert.Equal(bytes, texture.DecodeMip(0, new ExportOptions(), ct: TestContext.Current.CancellationToken)?.Data);
+        Assert.Throws<ParserException>(() => texture.DecodeMip(0, new ExportOptions(), 1, ct: TestContext.Current.CancellationToken));
     }
 
     private static byte[][] CreateLayers(EPixelFormat format, int size)
@@ -119,6 +143,16 @@ public class TextureLayerTests
         {
             Format = format;
             PlatformData.Mips = mips;
+        }
+    }
+
+    private sealed class TestCubeTexture : UTextureCube
+    {
+        public TestCubeTexture(EPixelFormat format, FTexture2DMipMap mip, uint sliceCount)
+        {
+            Format = format;
+            PlatformData.Mips = [mip];
+            typeof(FTexturePlatformData).GetField(nameof(FTexturePlatformData.PackedData))!.SetValue(PlatformData, sliceCount);
         }
     }
 }

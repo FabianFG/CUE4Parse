@@ -43,7 +43,7 @@ public partial class PakFileReader
         using var directoryIndex = new GenericBufferReader(ReadAndDecryptIndex((int) directoryIndexSize));
 
         EncryptedFileCount = 0;
-        var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer);
         const int poolLength = 256;
         var mountPointSpan = MountPoint.AsSpan();
         using var charsPool = SpanOwner<char>.Allocate(poolLength * 2);
@@ -75,7 +75,7 @@ public partial class PakFileReader
                 var entry = new FPakEntry(this, path, encodedPakEntries, encodedOffset);
                 if (entry.IsEncrypted)
                     EncryptedFileCount++;
-                files[path] = entry;
+                files.Set(entry);
             }
         }
 

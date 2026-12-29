@@ -120,31 +120,31 @@ public class UUAEDataTable : UDataTable
         var result = new PropertyType(type);
         switch (property)
         {
-            case UArrayProperty array when array.Inner.Load<UProperty>() is { } inner:
+            case UArrayProperty array when array.Inner?.Load<UProperty>() is { } inner:
                 result.InnerType = CreatePropertyType(inner);
                 break;
-            case UByteProperty byteProperty when byteProperty.Enum.TryLoad<UEnum>(out var byteEnum):
+            case UByteProperty byteProperty when byteProperty.Enum?.TryLoad<UEnum>(out var byteEnum) == true:
                 result.Enum = byteEnum;
                 result.EnumName = byteEnum.Name;
                 break;
             case UEnumProperty enumProperty:
-                result.Enum = enumProperty.Enum.Load<UEnum>();
-                result.EnumName = enumProperty.Enum.Name;
-                if (enumProperty.UnderlyingProp.Load<UProperty>() is { } underlying)
+                result.Enum = enumProperty.Enum?.Load<UEnum>();
+                result.EnumName = enumProperty.Enum?.Name;
+                if (enumProperty.UnderlyingProp?.Load<UProperty>() is { } underlying)
                     result.InnerType = CreatePropertyType(underlying);
                 break;
             case UMapProperty map:
-                if (map.KeyProp.Load<UProperty>() is { } key)
+                if (map.KeyProp?.Load<UProperty>() is { } key)
                     result.InnerType = CreatePropertyType(key);
-                if (map.ValueProp.Load<UProperty>() is { } value)
+                if (map.ValueProp?.Load<UProperty>() is { } value)
                     result.ValueType = CreatePropertyType(value);
                 break;
-            case USetProperty set when set.ElementProp.Load<UProperty>() is { } element:
+            case USetProperty set when set.ElementProp?.Load<UProperty>() is { } element:
                 result.InnerType = CreatePropertyType(element);
                 break;
             case UStructProperty structProperty:
-                result.Struct = structProperty.Struct.Load<UStruct>();
-                result.StructType = structProperty.Struct.Name;
+                result.Struct = structProperty.Struct?.Load<UStruct>();
+                result.StructType = structProperty.Struct?.Name;
                 break;
         }
         return result;

@@ -1,4 +1,4 @@
-﻿using System.Buffers.Binary;
+using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using CUE4Parse.UE4.Readers;
 using Newtonsoft.Json;
@@ -31,7 +31,7 @@ public struct FCompressedBufferHeader
     /** The total size of the compressed data including the header. */
     public ulong TotalCompressedSize = 0;
     /** The hash of the uncompressed data. */
-    public byte[] RawHash;
+    public byte[] RawHash = [];
 
     public FCompressedBufferHeader() { }
 

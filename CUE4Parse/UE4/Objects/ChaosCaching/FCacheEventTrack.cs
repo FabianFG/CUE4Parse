@@ -8,13 +8,13 @@ namespace CUE4Parse.UE4.Objects.ChaosCaching;
 [JsonConverter(typeof(FCacheEventTrackConverter))]
 public class FCacheEventTrack : FStructFallback
 {
-    public FStructFallback[]? Events;
+    public FStructFallback[] Events = [];
 
     public FCacheEventTrack(FAssetArchive Ar) : base(Ar, "CacheEventTrack")
     {
         var strukt = GetOrDefault<FPackageIndex>("Struct");
-        var count = GetOrDefault<float[]>("Timestamps", [], StringComparison.OrdinalIgnoreCase)?.Length ?? 0;
-        if (strukt.TryLoad<UStruct>(out var Struct))
+        var count = GetOrDefault<float[]>("Timestamps", [], StringComparison.OrdinalIgnoreCase).Length;
+        if (strukt is not null && strukt.TryLoad<UStruct>(out var Struct))
         {
             Events = Ar.ReadArray(count, () => new FStructFallback(Ar, Struct));
         }
@@ -23,8 +23,14 @@ public class FCacheEventTrack : FStructFallback
 
 public class FCacheEventTrackConverter : JsonConverter<FCacheEventTrack>
 {
-    public override void WriteJson(JsonWriter writer, FCacheEventTrack value, JsonSerializer serializer)
+    public override void WriteJson(JsonWriter writer, FCacheEventTrack? value, JsonSerializer serializer)
     {
+        if (value is null)
+        {
+            writer.WriteNull();
+            return;
+        }
+
         writer.WriteStartObject();
         foreach (var property in value.Properties)
         {
@@ -35,7 +41,7 @@ public class FCacheEventTrackConverter : JsonConverter<FCacheEventTrack>
         serializer.Serialize(writer, value.Events);
         writer.WriteEndObject();
     }
-    public override FCacheEventTrack ReadJson(JsonReader reader, Type objectType, FCacheEventTrack existingValue, bool hasExistingValue, JsonSerializer serializer)
+    public override FCacheEventTrack ReadJson(JsonReader reader, Type objectType, FCacheEventTrack? existingValue, bool hasExistingValue, JsonSerializer serializer)
     {
         throw new NotImplementedException();
     }

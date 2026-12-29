@@ -10,7 +10,7 @@ public abstract class UAnimCompositeBase : UAnimSequenceBase { }
 [StructFallback]
 public class FAnimSegment
 {
-    public FPackageIndex AnimReference;
+    public FPackageIndex? AnimReference;
     public float StartPos;
     public float AnimStartTime;
     public float AnimEndTime;
@@ -30,7 +30,7 @@ public class FAnimSegment
 
     public float GetValidPlayRate()
     {
-        float seqPlayRate = AnimReference.TryLoad(out UAnimSequenceBase sequenceBase) ? sequenceBase.RateScale : 1.0f;
+        float seqPlayRate = AnimReference is not null && AnimReference.TryLoad<UAnimSequenceBase>(out var sequenceBase) ? sequenceBase.RateScale : 1.0f;
         float finalPlayRate = seqPlayRate * AnimPlayRate;
         return (UnrealMath.IsNearlyZero(finalPlayRate) ? 1.0f : finalPlayRate);
     }
@@ -48,7 +48,7 @@ public class FAnimTrack
 
     public FAnimTrack(FStructFallback fallback)
     {
-        AnimSegments = fallback.GetOrDefault<FAnimSegment[]>(nameof(AnimSegments));
+        AnimSegments = fallback.GetOrDefault<FAnimSegment[]>(nameof(AnimSegments), []);
     }
 
     public float GetLength()

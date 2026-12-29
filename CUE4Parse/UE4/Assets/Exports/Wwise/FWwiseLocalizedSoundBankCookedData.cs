@@ -19,6 +19,6 @@ public class FWwiseLocalizedSoundBankCookedData
         SoundBankLanguageMap = fallback.GetOrDefault<Dictionary<FWwiseLanguageCookedData, FWwiseSoundBankCookedData?>>(nameof(SoundBankLanguageMap), []);
         DebugName = fallback.GetOrDefault<FName>(nameof(DebugName));
         SoundBankId = (uint)fallback.GetOrDefault<int>(nameof(SoundBankId));
-        IncludedEventNames = fallback.GetOrDefault<List<FName>>(nameof(IncludedEventNames));
+        IncludedEventNames = fallback.GetOrDefault<List<FName>>(nameof(IncludedEventNames), []);
     }
 }

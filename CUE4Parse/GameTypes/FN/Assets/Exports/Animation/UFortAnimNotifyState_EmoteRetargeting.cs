@@ -8,13 +8,13 @@ namespace CUE4Parse.GameTypes.FN.Assets.Exports.Animation;
 
 public class UFortAnimNotifyState_EmoteRetargeting : UAnimNotifyState
 {
-    public FEmoteRetargetingNotifyParameters[]? EmoteParameters;
+    public FEmoteRetargetingNotifyParameters[] EmoteParameters = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
 
-        EmoteParameters = GetOrDefault<FEmoteRetargetingNotifyParameters[]?>(nameof(EmoteParameters));
+        EmoteParameters = GetOrDefault<FEmoteRetargetingNotifyParameters[]>(nameof(EmoteParameters), []);
     }
 }
 

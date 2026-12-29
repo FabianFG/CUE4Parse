@@ -1,5 +1,6 @@
 using CUE4Parse.GameTypes.FF7.Assets.Objects.Properties;
 using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Readers;
 using Newtonsoft.Json;
@@ -27,6 +28,9 @@ public class UEndDataObjectBase : UMemoryMappedAsset
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
+
+        if (InnerArchive is null)
+            throw new ParserException(Ar, "Asset archive has not been loaded");
 
         var keys = InnerArchive.ReadTSparseArray(() => new FKey(InnerArchive), 20).ToArray();
 

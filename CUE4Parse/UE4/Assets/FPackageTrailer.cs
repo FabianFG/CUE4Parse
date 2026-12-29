@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Assets;
 
 public class FPackageTrailer
 {
-    private readonly FAssetArchive Package;
+    private readonly FAssetArchive? Package;
     public FHeader Header;
     public FFooter Footer;
 
@@ -51,7 +51,7 @@ public class FPackageTrailer
     FCompressedBuffer LoadPayloadById(FSHAHash Id)
     {
         var OffsetInFile = FindPayloadOffsetInFile(Id);
-        if (OffsetInFile == -1)
+        if (OffsetInFile == -1 || Package is null)
             return new FCompressedBuffer();
 
         Package.Position = OffsetInFile;

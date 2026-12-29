@@ -8,10 +8,10 @@ namespace CUE4Parse.UE4.Assets.Exports.Niagara;
 public class FNiagaraShaderScript
 {
     public int NumPermutations;
-    public Dictionary<int, int>? ShaderStageToPermutation;
+    public Dictionary<int, int> ShaderStageToPermutation = [];
     public FNiagaraCompileHash? BaseCompileHash;
     public bool bLoadedFromCookedMaterial;
-    public FNiagaraShaderMap RenderingThreadShaderMap;
+    public FNiagaraShaderMap? RenderingThreadShaderMap;
 
     public FNiagaraShaderScript(FArchive Ar)
     {

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.Utils;
@@ -59,7 +60,7 @@ public readonly struct FVirtualTextureTileOffsetData : IUStruct
             return ~0u;
         }
 
-        uint baseAddress = Addresses[blockIndex];
+        uint baseAddress = Addresses?[blockIndex] ?? throw new ParserException("Missing virtual texture addresses");
         uint localOffset = inAddress - baseAddress;
         return baseOffset + localOffset;
     }
@@ -77,14 +78,14 @@ public class FVirtualTextureBuiltData
     public readonly uint TileBorderSize; // A BorderSize pixel border will be added around all tiles
     public readonly EPixelFormat[] LayerTypes;
     public readonly FVirtualTextureDataChunk[] Chunks;
-    public readonly uint[]? TileIndexPerChunk;
-    public readonly uint[]? TileIndexPerMip;
-    public readonly uint[]? TileOffsetInChunk;
+    public readonly uint[] TileIndexPerChunk;
+    public readonly uint[] TileIndexPerMip;
+    public readonly uint[] TileOffsetInChunk;
     public readonly uint[]? ChunkIndexPerMip;
     public readonly uint[]? BaseOffsetPerMip;
     public readonly uint[]? TileDataOffsetPerLayer;
     public readonly FVirtualTextureTileOffsetData[]? TileOffsetData;
-    public readonly FLinearColor[] LayerFallbackColors;
+    public readonly FLinearColor[] LayerFallbackColors = [];
 
     public FVirtualTextureBuiltData(FAssetArchive Ar)
     {
@@ -224,7 +225,7 @@ public class FVirtualTextureBuiltData
                 }
             }
         }
-        else if (BaseOffsetPerMip != null && BaseOffsetPerMip.Length > vLevel && TileOffsetData.Length > vLevel)
+        else if (BaseOffsetPerMip != null && BaseOffsetPerMip.Length > vLevel && TileOffsetData?.Length > vLevel)
         {
             // If the tile offset is ~0u there is no data present so we return ~0u to indicate that.
             chunkIndex = GetChunkIndex(vLevel);
@@ -256,7 +257,7 @@ public class FVirtualTextureBuiltData
             tileOffsetData = new FVirtualTextureTileOffsetData(blockWidthInTiles, blockHeightInTiles, Math.Max(maxAddress - TileIndexPerMip[level], 1));
         }
         else
-            tileOffsetData = TileOffsetData[level];
+            tileOffsetData = TileOffsetData?[level] ?? throw new ParserException("Missing virtual texture offsets");
         return tileOffsetData;
     }
 }

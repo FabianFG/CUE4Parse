@@ -42,7 +42,7 @@ public class UAnimSequence : UAnimSequenceBase
     public ResolvedObject? RefPoseSeq;
     public int RefFrameIndex;
     public FName RetargetSource;
-    public FTransform[]? RetargetSourceAssetReferencePose;
+    public FTransform[] RetargetSourceAssetReferencePose = [];
     public EAnimInterpolationType Interpolation;
     public bool bEnableRootMotion { get; private set; } = false;
     public ERootMotionRootLock RootMotionRootLock { get; private set; } = ERootMotionRootLock.RefPose;
@@ -60,7 +60,7 @@ public class UAnimSequence : UAnimSequenceBase
         RefPoseSeq = GetOrDefault<ResolvedObject>(nameof(RefPoseSeq));
         RefFrameIndex = GetOrDefault(nameof(RefFrameIndex), 0);
         RetargetSource = GetOrDefault<FName>(nameof(RetargetSource));
-        RetargetSourceAssetReferencePose = GetOrDefault<FTransform[]>(nameof(RetargetSourceAssetReferencePose));
+        RetargetSourceAssetReferencePose = GetOrDefault<FTransform[]>(nameof(RetargetSourceAssetReferencePose), []);
         Interpolation = GetOrDefault<EAnimInterpolationType>(nameof(Interpolation));
         bEnableRootMotion = GetOrDefault(nameof(bEnableRootMotion), bEnableRootMotion);
         RootMotionRootLock = GetOrDefault(nameof(RootMotionRootLock), RootMotionRootLock);

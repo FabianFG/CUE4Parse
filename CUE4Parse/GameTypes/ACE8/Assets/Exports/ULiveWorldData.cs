@@ -9,8 +9,8 @@ namespace CUE4Parse.GameTypes.ACE8.Assets.Exports;
 
 public class ULiveWorldData : UDataAsset
 {
-    public int[] Index;
-    public FACE8Description[] Description;
+    public int[] Index = [];
+    public FACE8Description[] Description = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -63,8 +63,8 @@ public struct FACE8Description
 
 public class ULiveEventPackage : UDataAsset
 {
-    public FStructFallback[] CustomEventTriggerTable;
-    public FStructFallback[] CustomEventExecutionTable;
+    public FStructFallback[] CustomEventTriggerTable = [];
+    public FStructFallback[] CustomEventExecutionTable = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

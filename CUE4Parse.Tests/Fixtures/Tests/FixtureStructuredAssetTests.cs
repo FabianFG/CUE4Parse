@@ -176,6 +176,7 @@ public class FixtureStructuredAssetTests
             "CUE4ParseFixtures/Content/Fixtures/StringTables/ST_Fixed.uasset",
             "ST_Fixed");
 
+        Assert.NotNull(table.StringTable);
         Assert.Equal("CUE4ParseFixtures.StringTable", table.StringTable.TableNamespace);
         Assert.Equal(3, table.StringTable.KeysToEntries.Count);
         Assert.Equal("Hello from Frankfurt", table.StringTable.KeysToEntries["Greeting"]);

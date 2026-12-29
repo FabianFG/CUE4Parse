@@ -60,7 +60,7 @@ namespace CUE4Parse.UE4.Readers
             }
         }
 
-        public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken ct)
         {
             unsafe
             {
@@ -116,7 +116,7 @@ namespace CUE4Parse.UE4.Readers
         {
             CheckReadSize(length);
             var buffer = new byte[length];
-            Read(buffer, 0, length);
+            ReadExactly(buffer, 0, length);
             return buffer;
         }
 
@@ -130,11 +130,14 @@ namespace CUE4Parse.UE4.Readers
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override T[] ReadArray<T>(int length)
         {
+            if (length == 0)
+                return [];
+
             unsafe
             {
                 var size = length * Unsafe.SizeOf<T>();
                 var result = new T[length];
-                if (length > 0) Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref result[0]), ref _ptr[Position], (uint) size);
+                Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref result[0]), ref _ptr[Position], (uint) size);
                 Position += size;
                 return result;
             }

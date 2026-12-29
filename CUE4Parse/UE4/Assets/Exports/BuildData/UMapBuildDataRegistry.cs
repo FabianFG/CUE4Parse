@@ -13,12 +13,12 @@ namespace CUE4Parse.UE4.Assets.Exports.BuildData;
 
 public class UMapBuildDataRegistry : UObject
 {
-    public Dictionary<FGuid, FMeshMapBuildData>? MeshBuildData;
-    public Dictionary<FGuid, FPrecomputedLightVolumeData>? LevelPrecomputedLightVolumeBuildData;
-    public Dictionary<FGuid, FPrecomputedVolumetricLightmapData>? LevelPrecomputedVolumetricLightmapBuildData;
-    public Dictionary<FGuid, FLightComponentMapBuildData>? LightBuildData;
-    public Dictionary<FGuid, FReflectionCaptureMapBuildData>? ReflectionCaptureBuildData;
-    public Dictionary<FGuid, FSkyAtmosphereMapBuildData>? SkyAtmosphereBuildData;
+    public Dictionary<FGuid, FMeshMapBuildData> MeshBuildData = [];
+    public Dictionary<FGuid, FPrecomputedLightVolumeData> LevelPrecomputedLightVolumeBuildData = [];
+    public Dictionary<FGuid, FPrecomputedVolumetricLightmapData> LevelPrecomputedVolumetricLightmapBuildData = [];
+    public Dictionary<FGuid, FLightComponentMapBuildData> LightBuildData = [];
+    public Dictionary<FGuid, FReflectionCaptureMapBuildData> ReflectionCaptureBuildData = [];
+    public Dictionary<FGuid, FSkyAtmosphereMapBuildData> SkyAtmosphereBuildData = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -78,37 +78,37 @@ public class UMapBuildDataRegistry : UObject
     {
         base.WriteJson(writer, serializer);
 
-        if (MeshBuildData?.Count > 0)
+        if (MeshBuildData.Count > 0)
         {
             writer.WritePropertyName("MeshBuildData");
             serializer.Serialize(writer, MeshBuildData);
         }
 
-        if (LevelPrecomputedLightVolumeBuildData?.Count > 0)
+        if (LevelPrecomputedLightVolumeBuildData.Count > 0)
         {
             writer.WritePropertyName("LevelPrecomputedLightVolumeBuildData");
             serializer.Serialize(writer, LevelPrecomputedLightVolumeBuildData);
         }
 
-        if (LevelPrecomputedVolumetricLightmapBuildData?.Count > 0)
+        if (LevelPrecomputedVolumetricLightmapBuildData.Count > 0)
         {
             writer.WritePropertyName("LevelPrecomputedVolumetricLightmapBuildData");
             serializer.Serialize(writer, LevelPrecomputedVolumetricLightmapBuildData);
         }
 
-        if (LightBuildData?.Count > 0)
+        if (LightBuildData.Count > 0)
         {
             writer.WritePropertyName("LightBuildData");
             serializer.Serialize(writer, LightBuildData);
         }
 
-        if (ReflectionCaptureBuildData?.Count > 0)
+        if (ReflectionCaptureBuildData.Count > 0)
         {
             writer.WritePropertyName("ReflectionCaptureBuildData");
             serializer.Serialize(writer, ReflectionCaptureBuildData);
         }
 
-        if (SkyAtmosphereBuildData?.Count > 0)
+        if (SkyAtmosphereBuildData.Count > 0)
         {
             writer.WritePropertyName("SkyAtmosphereBuildData");
             serializer.Serialize(writer, SkyAtmosphereBuildData);
@@ -139,7 +139,7 @@ public class FReflectionCaptureData
     public int CubemapSize;
     public float AverageBrightness;
     public float Brightness;
-    [JsonIgnore] public byte[]? FullHDRCapturedData;
+    [JsonIgnore] public byte[] FullHDRCapturedData = [];
     public FPackageIndex? EncodedCaptureData;
 
     public FReflectionCaptureData() { }
@@ -216,7 +216,7 @@ public class FVolumeLightingSample
 {
     public FVector Position;
     public float Radius;
-    public float[][] Lighting;
+    public float[][] Lighting = [];
     public FColor PackedSkyBentNormal;
     public float DirectionalLightShadowing;
 
@@ -303,12 +303,12 @@ public class FPrecomputedVolumetricLightmapData
 {
     public FBox Bounds;
     public FIntVector IndirectionTextureDimensions;
-    public FVolumetricLightmapDataLayer IndirectionTexture;
+    public FVolumetricLightmapDataLayer? IndirectionTexture;
     public int BrickSize;
     public FIntVector BrickDataDimensions;
-    public FVolumetricLightmapBrickLayer BrickData;
-    public FIntVector[]? SubLevelBrickPositions;
-    public FColor[]? IndirectionTextureOriginalValues;
+    public FVolumetricLightmapBrickLayer? BrickData;
+    public FIntVector[] SubLevelBrickPositions = [];
+    public FColor[] IndirectionTextureOriginalValues = [];
 
     public FPrecomputedVolumetricLightmapData(FArchive Ar)
     {
@@ -375,7 +375,7 @@ public class FPrecomputedVolumetricLightmapData
 public class FVolumetricLightmapBasicBrickDataLayers
 {
     public FVolumetricLightmapDataLayer? AmbientVector;
-    public FVolumetricLightmapDataLayer[]? SHCoefficients;
+    public FVolumetricLightmapDataLayer[] SHCoefficients = [];
     public FVolumetricLightmapDataLayer? SkyBentNormal;
     public FVolumetricLightmapDataLayer? DirectionalLightShadowing;
 }
@@ -399,7 +399,7 @@ public class FMeshMapBuildData
     public FLightMap? LightMap;
     public FShadowMap? ShadowMap;
     public FGuid[] IrrelevantLights;
-    public FPerInstanceLightmapData[] PerInstanceLightmapData;
+    public FPerInstanceLightmapData[] PerInstanceLightmapData = [];
 
     public FMeshMapBuildData()
     {
@@ -502,17 +502,17 @@ public class FLegacyLightMap1D : FLightMap
 public class FLightMap2D : FLightMap
 {
     const int NUM_STORED_LIGHTMAP_COEF = 4;
-    public readonly FPackageIndex[]? Textures;
+    public readonly FPackageIndex[] Textures = [];
     public readonly FPackageIndex? SkyOcclusionTexture;
     public readonly FPackageIndex? AOMaterialMaskTexture;
     public readonly FPackageIndex? ShadowMapTexture;
-    public readonly FPackageIndex[]? VirtualTextures;
-    public readonly FVector4[]? ScaleVectors;
-    public readonly FVector4[]? AddVectors;
+    public readonly FPackageIndex[] VirtualTextures = [];
+    public readonly FVector4[] ScaleVectors = [];
+    public readonly FVector4[] AddVectors = [];
     public readonly FVector2D? CoordinateScale;
     public readonly FVector2D? CoordinateBias;
     public readonly FVector4? InvUniformPenumbraSize;
-    public readonly bool[]? bShadowChannelValid;
+    public readonly bool[] bShadowChannelValid = [];
 
     public FLightMap2D(FAssetArchive Ar): base(Ar)
     {

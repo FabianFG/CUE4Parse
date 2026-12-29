@@ -4,7 +4,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation;
 
 public abstract class UAnimSequenceBase : UAnimationAsset
 {
-    public FAnimNotifyEvent[]? Notifies;
+    public FAnimNotifyEvent[] Notifies = [];
     public float SequenceLength;
     public FRawCurveTracks? RawCurveData;
     public float RateScale = 1.0f;
@@ -14,7 +14,7 @@ public abstract class UAnimSequenceBase : UAnimationAsset
     {
         base.Deserialize(Ar, validPos);
 
-        Notifies = GetOrDefault<FAnimNotifyEvent[]?>(nameof(Notifies));
+        Notifies = GetOrDefault<FAnimNotifyEvent[]>(nameof(Notifies), []);
         SequenceLength = GetOrDefault<float>(nameof(SequenceLength));
         RawCurveData = GetOrDefault<FRawCurveTracks?>(nameof(RawCurveData));
         RateScale = GetOrDefault(nameof(RateScale), RateScale);

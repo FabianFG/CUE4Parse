@@ -5,7 +5,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Wwise;
 
 public class UWwiseAssetLibraryGroup : UObject
 {
-    public FSoftObjectPath?[] Libraries;
+    public FSoftObjectPath?[] Libraries = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

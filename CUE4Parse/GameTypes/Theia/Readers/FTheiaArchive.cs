@@ -54,15 +54,15 @@ public sealed class FTheiaArchive : FArchive
         return bytesRead;
     }
 
-    public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken cancellationToken = default) =>
-        ReadAtAsync(position, buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken ct = default) =>
+        ReadAtAsync(position, buffer.AsMemory(offset, count), ct).AsTask();
 
-    public override async ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken cancellationToken = default)
+    public override async ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken ct = default)
     {
         if (position > Length - memory.Length)
             throw new EndOfStreamException($"Cannot read {position} bytes at 0x{position:X} from {Name} ({Length} bytes)");
 
-        var bytesRead = await RandomAccess.ReadAsync(_fileHandle, memory, position, cancellationToken).ConfigureAwait(false);
+        var bytesRead = await RandomAccess.ReadAsync(_fileHandle, memory, position, ct).ConfigureAwait(false);
         _decryptor.DecryptRangeInPlace(memory.Span[..bytesRead], position);
         return bytesRead;
     }

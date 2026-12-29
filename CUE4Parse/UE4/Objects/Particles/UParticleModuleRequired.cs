@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Objects.Particles;
 public class UParticleModuleRequired : UParticleModule
 {
     // FSubUVDerivedData
-    public FVector2D[]? BoundingGeometry;
+    public FVector2D[] BoundingGeometry = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

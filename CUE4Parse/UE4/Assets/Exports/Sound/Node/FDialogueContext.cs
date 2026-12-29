@@ -1,4 +1,4 @@
-﻿using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Utils;
 using CUE4Parse.UE4.Objects.UObject;
 
@@ -15,6 +15,9 @@ public struct FDialogueContext
         Speaker = fallback.GetOrDefault(nameof(Speaker), new FPackageIndex());
         Targets = fallback.GetOrDefault<FPackageIndex[]>(nameof(Targets), []);
     }
+
+    public override readonly bool Equals(object? obj) => base.Equals(obj);
+    public override readonly int GetHashCode() => base.GetHashCode();
 
     public static bool operator ==(FDialogueContext left, FDialogueContext right)
     {

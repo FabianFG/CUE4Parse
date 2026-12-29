@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.WorldPartition;
 
 public class URuntimePartition : UObject
 {
-    public FName Name;
+    public new FName Name;
     public bool bBlockOnSlowStreaming;
     public bool bClientOnlyVisible;
     public int Priority;

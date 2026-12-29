@@ -43,7 +43,7 @@ public partial class PakFileReader : AbstractAesVfsReader
     public readonly FArchive Ar;
     public readonly FPakInfo Info;
 
-    public override string MountPoint { get; protected set; }
+    public override string MountPoint { get; protected set; } = string.Empty;
     public sealed override long Length { get; set; }
 
     public override bool HasDirectoryIndex => true;
@@ -331,14 +331,14 @@ public partial class PakFileReader : AbstractAesVfsReader
         var fileCount = index.Read<int>();
         if (Ar.Game == GAME_TransformersOnline) fileCount -= 100;
 
-        var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer);
         for (var i = 0; i < fileCount; i++)
         {
             var path = string.Concat(mountPoint, index.ReadFString());
             var entry = new FPakEntry(this, path, index);
             if (entry is { IsDeleted: true, Size: 0 }) continue;
             if (entry.IsEncrypted) EncryptedFileCount++;
-            files[path] = entry;
+            files.Set(entry);
         }
 
         Files = files;
@@ -428,7 +428,7 @@ public partial class PakFileReader : AbstractAesVfsReader
 
         using var directoryIndex = new GenericBufferReader(data);
 
-        var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer, true);
 
         if (Info.Version >= PakFile_Version_SortedDirectoryIndex &&
             data.Length >= sizeof(int) &&
@@ -455,36 +455,40 @@ public partial class PakFileReader : AbstractAesVfsReader
             dirSpan = dirSpan[(trimDir ? 1 : 0)..dirLength];
 
             var fileEntries = directoryIndex.Read<int>();
+            if (fileEntries == 0) continue;
+
+            var folder = string.Concat(mountPointSpan, dirSpan); // one folder variable for all the files of the directory
+
             for (var fileIndex = 0; fileIndex < fileEntries; fileIndex++)
             {
                 var fileNameSpan = fileNamePoolSpan;
                 var fileName = directoryIndex.ReadFStringMemory(); // supports PakFile_Version_Utf8PakDirectory too
                 var fileNameLength = fileName.GetEncoding().GetChars(fileName.GetSpan(), fileNameSpan);
                 fileNameSpan = fileNameSpan[..fileNameLength];
-                var path = string.Concat(mountPointSpan, dirSpan, fileNameSpan);
 
                 var offset = directoryIndex.Read<int>();
                 if (offset == int.MinValue) continue;
 
+                var name = new string(fileNameSpan);
                 FPakEntry entry;
                 if (offset >= 0)
                 {
-                    entry = new FPakEntry(this, path, encodedPakEntries, offset);
+                    entry = new FPakEntry(this, folder, name, encodedPakEntries, offset);
                 }
                 else
                 {
                     var index = -offset - 1;
                     if (index < 0 || index >= NonEncodedEntries.Length)
                     {
-                        Log.Warning("Invalid nonencoded pak entry with index {Index}, path {Path}", index, path);
+                        Log.Warning("Invalid nonencoded pak entry with index {Index}, path {Path}", index, folder + name);
                         continue;
                     }
 
                     entry = NonEncodedEntries[index];
-                    entry.Path = path;
+                    entry.SetPath(folder, name);
                 }
                 if (entry.IsEncrypted) EncryptedFileCount++;
-                files[path] = entry;
+                files.Set(entry);
             }
         }
 
@@ -492,7 +496,7 @@ public partial class PakFileReader : AbstractAesVfsReader
     }
 
     private void ReadFlatDirectoryIndex(
-        GenericBufferReader directoryIndex, Dictionary<string, GameFile> files,
+        GenericBufferReader directoryIndex, GameFileSet files,
         GenericBufferReader encodedPakEntries, FPakEntry[] nonEncodedEntries
     )
     {
@@ -545,7 +549,7 @@ public partial class PakFileReader : AbstractAesVfsReader
             var dirSpan = nameBytes.AsSpan(0, nameLen);
             // Mirror ReadIndexUpdated
             var trimDir = trimMountSep && nameLen > 0 && nameBytes[0] == (byte) '/';
-            var dir = Encoding.UTF8.GetString(trimDir ? dirSpan[1..] : dirSpan);
+            var folder = string.Concat(MountPoint, Encoding.UTF8.GetString(trimDir ? dirSpan[1..] : dirSpan)); // one folder variable for all the files of the directory
 
             for (var global = dirFileStart[dirIndex]; global < dirFileStart[dirIndex + 1]; global++)
             {
@@ -554,28 +558,27 @@ public partial class PakFileReader : AbstractAesVfsReader
 
                 var nameStart = fileNameOffsets[global];
                 var fileName = Encoding.UTF8.GetString(fileBlob.AsSpan(nameStart, fileNameOffsets[global + 1] - nameStart));
-                var path = string.Concat(MountPoint, dir, fileName);
 
                 FPakEntry entry;
                 if (location >= 0)
                 {
-                    entry = new FPakEntry(this, path, encodedPakEntries, location);
+                    entry = new FPakEntry(this, folder, fileName, encodedPakEntries, location);
                 }
                 else
                 {
                     var entryIndex = -location - 1;
                     if (entryIndex < 0 || entryIndex >= nonEncodedEntries.Length)
                     {
-                        Log.Warning("Invalid nonencoded pak entry with index {Index}, path {Path}", entryIndex, path);
+                        Log.Warning("Invalid nonencoded pak entry with index {Index}, path {Path}", entryIndex, folder + fileName);
                         continue;
                     }
 
                     entry = nonEncodedEntries[entryIndex];
-                    entry.Path = path;
+                    entry.SetPath(folder, fileName);
                 }
 
                 if (entry.IsEncrypted) EncryptedFileCount++;
-                files[path] = entry;
+                files.Set(entry);
             }
         }
     }
@@ -602,7 +605,7 @@ public partial class PakFileReader : AbstractAesVfsReader
             16, 56
         );
 
-        var files = new Dictionary<string, GameFile>(entries.Length, pathComparer);
+        var files = new GameFileSet(entries.Length, pathComparer);
         foreach (var (dir, dirContents) in index)
         {
             foreach (var (name, fileIndex) in dirContents)
@@ -618,7 +621,7 @@ public partial class PakFileReader : AbstractAesVfsReader
 
                 if (entry is { IsDeleted: true, Size: 0 }) continue;
                 if (entry.IsEncrypted) EncryptedFileCount++;
-                files[path] = entry;
+                files.Set(entry);
             }
         }
 
@@ -677,8 +680,7 @@ public partial class PakFileReader : AbstractAesVfsReader
     {
         var reader = IsConcurrent ? (FArchive) Ar.Clone() : Ar;
         reader.Position = Info.IndexOffset;
-        var size = Math.Min((int) Info.IndexSize, 4 + MAX_MOUNTPOINT_TEST_LENGTH * 2);
-        return reader.ReadBytes(size.Align(Aes.ALIGN));
+        return reader.ReadBytes(Math.Min((int) Info.IndexSize, MountPointCheckSize).Align(Aes.ALIGN));
     }
 
     public override void Dispose()

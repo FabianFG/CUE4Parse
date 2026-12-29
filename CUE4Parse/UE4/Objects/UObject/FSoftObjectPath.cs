@@ -19,7 +19,7 @@ public readonly struct FSoftObjectPath : ILoadableObject, IUStruct
     /** Asset path, patch to a top level object in a package. This is /package/path.assetname */
     public readonly FName AssetPathName;
     /** Optional FString for subobject within an asset. This is the sub path after the : */
-    public readonly string SubPathString;
+    public readonly string? SubPathString;
 
     public readonly IPackage? Owner;
 
@@ -212,6 +212,11 @@ public readonly struct FSoftObjectPath : ILoadableObject, IUStruct
 
     private bool TryResolveSubObject(IPackage package, string assetName, [MaybeNullWhen(false)] out UExport export)
     {
+        if (SubPathString is null)
+        {
+            export = null;
+            return false;
+        }
         var name = SubPathString[(SubPathString.LastIndexOf('.') + 1)..];
         var path = $"{assetName}:{SubPathString}";
         for (var i = 0; i < package.ExportMapLength; i++)

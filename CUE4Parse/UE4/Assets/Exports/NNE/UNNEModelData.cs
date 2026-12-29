@@ -8,19 +8,19 @@ namespace CUE4Parse.UE4.Assets.Exports.NNE;
 
 public class UNNEModelData : UObject
 {
-    public string[] TargetRuntimes;
+    public string[] TargetRuntimes = [];
     // A string identifying the type of data inside this asset. Corresponds to the extension of the imported file.
-    public string FileType;
+    public string? FileType;
     // The raw binary file data of the imported model.
-    public byte[] FileData;
+    public byte[] FileData = [];
     // Additional raw binary data of the imported model.
-    public Dictionary<string, byte[]>? AdditionalFileData;
+    public Dictionary<string, byte[]> AdditionalFileData = [];
     // Mapping between a runtime name and the serialized version of it's runtime settings.
-    public Dictionary<string, byte[]>? RuntimeSettings;
+    public Dictionary<string, byte[]> RuntimeSettings = [];
     // A Guid that uniquely identifies this model. This is used to cache optimized models in the editor.
     public FGuid FileId;
     // The processed / optimized model data for the different runtimes.
-    public Dictionary<string, byte[]> ModelData;
+    public Dictionary<string, byte[]> ModelData = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -99,13 +99,13 @@ public class UNNEModelData : UObject
         writer.WritePropertyName(nameof(FileData));
         serializer.Serialize(writer, FileData);
         writer.WritePropertyName(nameof(AdditionalFileData));
-        serializer.Serialize(writer, AdditionalFileData?.Keys);
+        serializer.Serialize(writer, AdditionalFileData.Keys);
         writer.WritePropertyName(nameof(RuntimeSettings));
-        serializer.Serialize(writer, RuntimeSettings?.Keys);
+        serializer.Serialize(writer, RuntimeSettings.Keys);
         writer.WritePropertyName(nameof(FileId));
         serializer.Serialize(writer, FileId);
         writer.WritePropertyName(nameof(ModelData));
-        serializer.Serialize(writer, ModelData?.Keys);
+        serializer.Serialize(writer, ModelData.Keys);
     }
 
 

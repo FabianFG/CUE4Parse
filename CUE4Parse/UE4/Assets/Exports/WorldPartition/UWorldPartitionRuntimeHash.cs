@@ -6,8 +6,8 @@ public class UWorldPartitionRuntimeHash : UObject;
 
 public class UWorldPartitionRuntimeHashSet : UWorldPartitionRuntimeHash
 {
-    public FRuntimePartitionDesc[] RuntimePartitions;
-    public FRuntimePartitionStreamingData[] RuntimeStreamingData;
+    public FRuntimePartitionDesc[] RuntimePartitions = [];
+    public FRuntimePartitionStreamingData[] RuntimeStreamingData = [];
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -19,7 +19,7 @@ public class UWorldPartitionRuntimeHashSet : UWorldPartitionRuntimeHash
 
 public class UWorldPartitionRuntimeSpatialHash : UWorldPartitionRuntimeHash
 {
-    public FSpatialHashStreamingGrid[] StreamingGrids;
+    public FSpatialHashStreamingGrid[] StreamingGrids = [];
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

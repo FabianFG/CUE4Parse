@@ -100,7 +100,7 @@ public abstract class ExporterBase : IExporter
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected virtual (string, string) ResolveOutputPath(ExportFile file)
     {
-        return ($"{ObjectName}{file.NameSuffix}.{file.Extension}", Session.ResolveOutputPath(SavePath, file.Extension, file.NameSuffix));
+        return ($"{ObjectName}{file.NameSuffix}.{file.Extension}", Session.ResolveOutputPath(this, SavePath, file.Extension, file.NameSuffix));
     }
 
     protected string Resolve(UObject obj, string extension) => Resolve(obj, SaveDirectory, extension);

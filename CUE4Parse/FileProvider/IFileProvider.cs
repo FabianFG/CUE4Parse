@@ -119,10 +119,10 @@ namespace CUE4Parse.FileProvider
         public bool TryGetGameFile(string path, [MaybeNullWhen(false)] out GameFile file);
 
         public int LoadVirtualPaths();
-        public int LoadVirtualPaths(FPackageFileVersion version, CancellationToken cancellationToken = default);
+        public int LoadVirtualPaths(FPackageFileVersion version, CancellationToken ct = default);
 
-        public int LoadLocalization(ELanguage language = ELanguage.English, CancellationToken cancellationToken = default);
-        public int LoadLocalization(string culture, CancellationToken cancellationToken = default);
+        public int LoadLocalization(ELanguage language = ELanguage.English, CancellationToken ct = default);
+        public int LoadLocalization(string culture, CancellationToken ct = default);
 
         public void ChangeCulture(string culture);
         public bool TryChangeCulture(string culture);

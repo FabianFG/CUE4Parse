@@ -66,7 +66,7 @@ public class TBoundingVolumeHierarchy<OBJECT_ARRAY, LEAF_TYPE, T> where T: struc
 public class FImplicitBVH
 {
     public FObjects Objects;
-    public int[] NodeObjectIndicesArray;
+    public int[] NodeObjectIndicesArray = [];
 
     public FImplicitBVH(FChaosArchive Ar)
     {

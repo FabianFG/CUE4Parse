@@ -9,7 +9,7 @@ public class FEdGraphPinType : IUStruct
 {
     public FName PinCategory;
     public FName PinSubCategory;
-    public FPackageIndex PinSubCategoryObject;
+    public FPackageIndex? PinSubCategoryObject;
     public FEdGraphTerminalType? PinValueType;
     public EPinContainerType ContainerType;
     public FSimpleMemberReference? PinSubCategoryMemberReference;

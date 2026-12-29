@@ -51,8 +51,8 @@ public struct FPipelineCacheFileFormatPSOMetaData
     public ulong  FileSize;
     public FGuid? FileGuid;
     public FPipelineStateStats Stats;
-    public uint[]? IDs;
-    public FSHAHash[]? Shaders;
+    public uint[] IDs = [];
+    public FSHAHash[] Shaders = [];
     public ulong?  UsageMask;
     public long?   LastUsedUnixTime;
     public ushort? EngineFlags;
@@ -103,8 +103,14 @@ public readonly struct FPipelineStateStats
 
 public class FPipelineCacheFileFormatTOCConverter : JsonConverter<FPipelineCacheFileFormatTOC>
 {
-    public override void WriteJson(JsonWriter writer, FPipelineCacheFileFormatTOC value, JsonSerializer serializer)
+    public override void WriteJson(JsonWriter writer, FPipelineCacheFileFormatTOC? value, JsonSerializer serializer)
     {
+        if (value is null)
+        {
+            writer.WriteNull();
+            return;
+        }
+
         writer.WriteStartObject();
         writer.WritePropertyName(nameof(FPipelineCacheFileFormatTOC.SortedOrder));
         writer.WriteValue(value.SortedOrder);
@@ -133,12 +139,12 @@ public class FPipelineCacheFileFormatTOCConverter : JsonConverter<FPipelineCache
             writer.WritePropertyName("Stats");
             serializer.Serialize(writer, entry.Value.Stats);
 
-            if (entry.Value.IDs?.Length > 0)
+            if (entry.Value.IDs.Length > 0)
             {
                 writer.WritePropertyName("IDs");
                 serializer.Serialize(writer, entry.Value.IDs);
             }
-            if (entry.Value.Shaders?.Length > 0)
+            if (entry.Value.Shaders.Length > 0)
             {
                 writer.WritePropertyName("Shaders");
                 writer.WriteStartArray();
@@ -168,7 +174,7 @@ public class FPipelineCacheFileFormatTOCConverter : JsonConverter<FPipelineCache
         writer.WriteEndObject();
     }
 
-    public override FPipelineCacheFileFormatTOC ReadJson(JsonReader reader, Type objectType, FPipelineCacheFileFormatTOC existingValue, bool hasExistingValue,
+    public override FPipelineCacheFileFormatTOC ReadJson(JsonReader reader, Type objectType, FPipelineCacheFileFormatTOC? existingValue, bool hasExistingValue,
         JsonSerializer serializer)
         => throw new NotImplementedException();
 }

@@ -14,7 +14,7 @@ public static class GbxAudioUtil
         if (fallback is null)
             return;
 
-        FGbxAudioEvent gbxAudioEvent;
+        FGbxAudioEvent? gbxAudioEvent;
         switch (typeName)
         {
             case "GbxAudioBodyAction_PostEvent":
@@ -30,8 +30,18 @@ public static class GbxAudioUtil
                 return;
         }
 
+        if (gbxAudioEvent is null)
+            return;
+
         var bUseSoundTag = gbxAudioEvent.bUseSoundTag;
-        AddEvent(bUseSoundTag ? gbxAudioEvent.SoundTag.TagName : gbxAudioEvent.WwiseEvent.Name, bUseSoundTag);
+        if (bUseSoundTag)
+        {
+            AddEvent(gbxAudioEvent.SoundTag.TagName, true);
+        }
+        else if (gbxAudioEvent.WwiseEvent is { } wwiseEvent)
+        {
+            AddEvent(wwiseEvent.Name, false);
+        }
     }
 
     private static void AddEvent(FName eventName, bool useSoundTag)

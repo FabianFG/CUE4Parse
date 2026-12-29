@@ -7,8 +7,8 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation;
 
 public class UAnimMontage : UAnimCompositeBase
 {
-    public FCompositeSection[] CompositeSections;
-    public FSlotAnimationTrack[] SlotAnimTracks;
+    public FCompositeSection[] CompositeSections = [];
+    public FSlotAnimationTrack[] SlotAnimTracks = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -23,9 +23,9 @@ public class UAnimMontage : UAnimCompositeBase
         float calculatedSequenceLength = 0.0f;
         foreach (var slotAnimTrack in SlotAnimTracks)
         {
-            if (slotAnimTrack.AnimTrack.AnimSegments.Length > 0)
+            if (slotAnimTrack.AnimTrack is { AnimSegments.Length: > 0 } track)
             {
-                calculatedSequenceLength = Math.Max(calculatedSequenceLength, slotAnimTrack.AnimTrack.GetLength());
+                calculatedSequenceLength = Math.Max(calculatedSequenceLength, track.GetLength());
             }
         }
         return calculatedSequenceLength;
@@ -43,7 +43,7 @@ public class FCompositeSection : FAnimLinkableElement
     {
         SectionName = fallback.GetOrDefault<FName>(nameof(SectionName));
         NextSectionName = fallback.GetOrDefault<FName>(nameof(NextSectionName));
-        MetaData = fallback.GetOrDefault<UAnimMetaData[]>(nameof(MetaData));
+        MetaData = fallback.GetOrDefault<UAnimMetaData[]>(nameof(MetaData), []);
     }
 }
 
@@ -51,7 +51,7 @@ public class FCompositeSection : FAnimLinkableElement
 public class FSlotAnimationTrack
 {
     public FName SlotName;
-    public FAnimTrack AnimTrack;
+    public FAnimTrack? AnimTrack;
 
     public FSlotAnimationTrack(FStructFallback fallback)
     {

@@ -5,7 +5,7 @@ namespace CUE4Parse.GameTypes.Dawnwalker.Assets.Exports;
 
 public class UBiomesMaskTextureData : UObject
 {
-    public Lazy<byte[]> MaskData;
+    public Lazy<byte[]>? MaskData;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

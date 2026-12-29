@@ -14,8 +14,8 @@ public class ALandscapeProxy : APartitionActor
     public FPackageIndex[] LandscapeComponents = [];
     public FPackageIndex[] NaniteComponents = [];
     public FIntPoint LandscapeSectionOffset { get; private set; }
-    public FPackageIndex LandscapeMaterial { get; private set; }
-    public FPackageIndex SplineComponent { get; private set; }
+    public FPackageIndex? LandscapeMaterial { get; private set; }
+    public FPackageIndex? SplineComponent { get; private set; }
     public FGuid LandscapeGuid { get; private set; }
 
     public override void Deserialize(FAssetArchive Ar, long validPos)

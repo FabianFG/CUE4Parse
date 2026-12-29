@@ -7,7 +7,7 @@ namespace CUE4Parse.GameTypes.NetEase.MAR.Assets.Exports.Animation;
 
 public class UAnimNotify_PlayNiagaraEffect : UAnimNotify
 {
-    public ILoadableObject? Template;
+    public new ILoadableObject? Template;
     public bool bUseCombineEffect;
     public FSoftObjectPath? TemplateCombineEffect;
     public FVector LocationOffset;

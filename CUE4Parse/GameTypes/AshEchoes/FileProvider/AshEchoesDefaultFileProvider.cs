@@ -30,7 +30,7 @@ public class AEDefaultFileProvider : DefaultFileProvider
         if (!_workingDirectory.Exists)
             throw new DirectoryNotFoundException("The game directory could not be found.");
 
-        var availableFiles = new List<Dictionary<string, GameFile>> {IterateFiles(_workingDirectory, _searchOption)};
+        var availableFiles = new List<GameFileSet> {IterateFiles(_workingDirectory, _searchOption)};
 
         foreach (var osFiles in availableFiles)
         {
@@ -38,9 +38,9 @@ public class AEDefaultFileProvider : DefaultFileProvider
         }
     }
 
-    public override int LoadVirtualPaths(FPackageFileVersion version, CancellationToken cancellationToken = default)
+    public override int LoadVirtualPaths(FPackageFileVersion version, CancellationToken ct = default)
     {
-        base.LoadVirtualPaths(version, cancellationToken);
+        base.LoadVirtualPaths(version, ct);
         VirtualPaths["Paper2D"] = "Engine/Plugins/2D/Paper2D";
         VirtualPaths["Composure"] = "Engine/Plugins/Compositing/Composure";
         VirtualPaths["SpeedTreeImporter"] = "Engine/Plugins/Editor/SpeedTreeImporter";
@@ -48,9 +48,9 @@ public class AEDefaultFileProvider : DefaultFileProvider
         return VirtualPaths.Count;
     }
 
-    protected Dictionary<string, GameFile> IterateFiles(DirectoryInfo directory, SearchOption option)
+    protected GameFileSet IterateFiles(DirectoryInfo directory, SearchOption option)
     {
-        var osFiles = new Dictionary<string, GameFile>(PathComparer);
+        var osFiles = new GameFileSet(PathComparer);
         if (!directory.Exists) return osFiles;
 
         var mountPoint = directory.Name + '/';
@@ -62,7 +62,7 @@ public class AEDefaultFileProvider : DefaultFileProvider
             // Only load containers if .uproject file is not found
             if (upperExt is "PAK")
             {
-                if (file.Directory.FullName.EndsWith("Content\\Paks", StringComparison.OrdinalIgnoreCase))
+                if (file.Directory?.FullName.EndsWith("Content\\Paks", StringComparison.OrdinalIgnoreCase) == true)
                 {
                     string? contentPath = file.Directory.Parent?.Parent?.FullName;
                     var storePath = Path.Combine(contentPath ?? "", "Store");
@@ -77,11 +77,11 @@ public class AEDefaultFileProvider : DefaultFileProvider
             }
 
             // Register local file only if it has a known extension, we don't need every file
-            if (!GameFile.UeKnownExtensions.Contains(upperExt, StringComparer.OrdinalIgnoreCase))
+            if (!GameFile.UeKnownExtensionsSet.Contains(upperExt))
                 continue;
 
             var osFile = new OsGameFile(_workingDirectory, file, mountPoint, Versions);
-            osFiles[osFile.Path] = osFile;
+            osFiles.Set(osFile);
         }
 
         if (string.IsNullOrEmpty(indexPath))
@@ -113,7 +113,7 @@ public class AEDefaultFileProvider : DefaultFileProvider
             fileEntries.Add(entry);
         }
 
-        var repoPath = Path.Combine(Directory.GetParent(indexPath).FullName, "repo6");
+        var repoPath = Path.Combine(Directory.GetParent(indexPath)?.FullName ?? throw new InvalidDataException("Missing index directory"), "repo6");
         foreach (var entry in fileEntries)
         {
             if (string.IsNullOrEmpty(entry.Name) || entry.Size <= 0)
@@ -208,14 +208,14 @@ public class AEPakFileReader : AbstractAesVfsReader
     private readonly string _indexName;
     public readonly FArchive Ar;
 
-    public AEPakFileReader(string filePath, string name, VersionContainer? versions = null) : base(filePath + ".pak", versions)
+    public AEPakFileReader(string filePath, string name, VersionContainer? versions = null) : base(filePath + ".pak", versions ?? new VersionContainer())
     {
         Ar = new FRandomAccessFileStreamArchive(filePath, Versions);
         Length = Ar.Length;
         _indexName = name;
     }
 
-    public override string MountPoint { get; protected set; }
+    public override string MountPoint { get; protected set; } = string.Empty;
     public override bool HasDirectoryIndex { get => true; }
     public override FGuid EncryptionKeyGuid { get; } = new();
     public override bool IsEncrypted { get => false; }
@@ -233,7 +233,8 @@ public class AEPakFileReader : AbstractAesVfsReader
         {
             var name = FixFilePath(_indexName);
             var entry = new FAEPakEntry(this, name);
-            Files = new Dictionary<string, GameFile>(1, pathComparer) { [name] = entry };
+            Files = new GameFileSet(1, pathComparer);
+            Files.Set(entry);
         }
         else
         {
@@ -252,13 +253,12 @@ public class AEPakFileReader : AbstractAesVfsReader
                 entries.Add(entry);
             }
 
-            var files = new Dictionary<string, GameFile>(entries.Count, pathComparer);
+            var files = new GameFileSet(entries.Count, pathComparer);
             foreach (var entry in entries)
             {
                 var name = FixFilePath(entry.Name);
                 Ar.Position = indexOffset - entry.Offset;
-                var file = new FAEPakEntry(this, name);
-                files[name] = file;
+                files.Set(new FAEPakEntry(this, name));
             }
 
             Files = files;
@@ -334,7 +334,7 @@ public class FAssetEntry
     public uint Offset;
     public uint Size;
     public uint Hash;
-    public byte[] data;
+    public byte[]? data;
 
     public FAssetEntry(GenericBufferReader Ar)
     {

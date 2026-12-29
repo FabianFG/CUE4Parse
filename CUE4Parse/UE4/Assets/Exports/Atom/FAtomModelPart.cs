@@ -13,7 +13,7 @@ public readonly struct FAtomModelPart
     public readonly FSoftObjectPath MaterialWithPayload;
     public readonly FTransform[] Transforms;
     public readonly uint PartId;
-    public readonly string PartRevision;
+    public readonly string? PartRevision;
     // public readonly FAtomColorSurface[] ColorSurfaces;
     // public readonly FAtomDecorationAssignment[] Decorations;
     public readonly bool bIgnoreCommonPartCulling;
@@ -23,7 +23,7 @@ public readonly struct FAtomModelPart
         AtomPrimitive = fallback.GetOrDefault<FSoftObjectPath>(nameof(AtomPrimitive));
         MaterialInstance = fallback.GetOrDefault<FSoftObjectPath>(nameof(MaterialInstance));
         MaterialWithPayload = fallback.GetOrDefault<FSoftObjectPath>(nameof(MaterialWithPayload));
-        Transforms = fallback.GetOrDefault<FTransform[]>(nameof(Transforms));
+        Transforms = fallback.GetOrDefault<FTransform[]>(nameof(Transforms), []);
         PartId = fallback.GetOrDefault<uint>(nameof(PartId));
         PartRevision = fallback.GetOrDefault<string>(nameof(PartRevision));
         // ColorSurfaces = fallback.GetOrDefault<FAtomColorSurface[]>(nameof(ColorSurfaces), []);

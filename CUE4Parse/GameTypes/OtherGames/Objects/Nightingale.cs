@@ -10,11 +10,11 @@ namespace CUE4Parse.GameTypes.OtherGames.Objects;
 
 public class AffinityTable : UObject
 {
-    public string[] StructNames;
-    public Dictionary<(FGameplayTag, FGameplayTag), FStructFallback>[] Tables;
-    public Dictionary<FName, FVector4> Rows;
-    public Dictionary<FName, FVector4> Columns;
-    public Dictionary<FName, Dictionary<string, (FName, FName)>> Tags;
+    public string[] StructNames = [];
+    public Dictionary<(FGameplayTag, FGameplayTag), FStructFallback>[] Tables = [];
+    public Dictionary<FName, FVector4> Rows = [];
+    public Dictionary<FName, FVector4> Columns = [];
+    public Dictionary<FName, Dictionary<string, (FName, FName)>> Tags = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

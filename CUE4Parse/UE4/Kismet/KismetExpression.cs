@@ -58,7 +58,7 @@ public abstract class KismetExpression
 
 public abstract class KismetExpression<T> : KismetExpression
 {
-    public T Value;
+    public T? Value;
 
     protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer, bool bAddIndex = false)
     {
@@ -698,7 +698,7 @@ public class EX_JumpIfNot : EX_Jump
 public class EX_Let : KismetExpression
 {
     public override EExprToken Token => EExprToken.EX_Let;
-    public FKismetPropertyPointer Property;
+    public FKismetPropertyPointer? Property;
     public KismetExpression Variable;
     public KismetExpression Assignment;
 

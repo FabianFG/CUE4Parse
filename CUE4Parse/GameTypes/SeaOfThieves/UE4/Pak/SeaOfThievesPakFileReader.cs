@@ -24,7 +24,7 @@ public partial class PakFileReader
             throw new InvalidAesKeyException($"Given AES key '{AesKey?.KeyString}' did not decrypt '{Name}'");
 
         var fileCount = index.Read<int>();
-        var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer);
         for (var i = 0; i < fileCount; i++)
         {
             var entry = new FPakEntry(this, string.Empty, index)
@@ -33,7 +33,7 @@ public partial class PakFileReader
             };
             if (entry is { IsDeleted: true, Size: 0 }) continue;
             if (entry.IsEncrypted) EncryptedFileCount++;
-            files[entry.Path] = entry;
+            files.Set(entry);
         }
 
         MountPoint = mountPoint;

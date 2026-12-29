@@ -30,7 +30,7 @@ public class FFastGeoLocalLightComponent : FFastGeoComponent
 {
     public bool bAffectsWorld;
     public bool bSourceComponentIsVisible;
-    public FLocalLightSceneProxyDesc SceneProxy;
+    public FLocalLightSceneProxyDesc? SceneProxy;
 
     public FFastGeoLocalLightComponent(FFastGeoArchive Ar) : base(Ar)
     {

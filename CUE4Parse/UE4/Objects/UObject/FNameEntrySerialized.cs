@@ -79,21 +79,49 @@ namespace CUE4Parse.UE4.Objects.UObject
             var num = Ar.Read<int>();
             if (num == 0) return [];
 
-            Ar.Position += sizeof(uint); // var numStringBytes = Ar.Read<uint>();
+            var numStringBytes = Ar.Read<uint>();
             Ar.Position += sizeof(ulong); // var hashVersion = Ar.Read<ulong>();
-
             Ar.Position += num * sizeof(ulong); // var hashes = Ar.ReadArray<ulong>(num);
-            var headers = Ar.ReadArray<FSerializedNameHeader>(num);
+
+            var headers = Ar.ReadSpan<FSerializedNameHeader>(num);
             var entries = new FNameEntrySerialized[num];
+
+            if (numStringBytes <= 64 * 1024 && GetUtf8BatchSize(headers) == numStringBytes)
+            {
+                var strings = Ar.ReadSpan((int) numStringBytes);
+                for (var i = 0; i < num; i++)
+                {
+                    var length = (int) headers[i].Length;
+                    entries[i] = new FNameEntrySerialized(Encoding.UTF8.GetString(strings[..length]));
+                    strings = strings[length..];
+                }
+
+                return entries;
+            }
+
             for (var i = 0; i < num; i++)
             {
                 var header = headers[i];
                 var length = (int) header.Length;
-                var s = header.IsUtf16 ? new string(Ar.ReadArray<char>(length)) : Encoding.UTF8.GetString(Ar.ReadBytes(length));
+                var s = header.IsUtf16 ? new string(Ar.ReadSpan<char>(length)) : Ar.ReadFUtf8String(length);
                 entries[i] = new FNameEntrySerialized(s);
             }
 
             return entries;
+        }
+
+        private static long GetUtf8BatchSize(ReadOnlySpan<FSerializedNameHeader> headers)
+        {
+            long size = 0;
+            foreach (var header in headers)
+            {
+                if (header.IsUtf16)
+                    return -1;
+
+                size += header.Length;
+            }
+
+            return size;
         }
 
         private static FNameEntrySerialized LoadNameHeader(FArchive Ar)

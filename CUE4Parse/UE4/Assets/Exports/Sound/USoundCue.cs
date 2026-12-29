@@ -11,7 +11,7 @@ public class USoundCue : USoundBase
     public FPackageIndex? FirstNode;
     public float VolumeMultiplier;
     public float PitchMultiplier;
-    public Dictionary<FPackageIndex, FSoundEditorData>? EditorData;
+    public Dictionary<FPackageIndex, FSoundEditorData> EditorData = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -35,7 +35,7 @@ public class USoundCue : USoundBase
     {
         base.WriteJson(writer, serializer);
 
-        if (EditorData?.Count > 0)
+        if (EditorData.Count > 0)
         {
             writer.WritePropertyName("EditorData");
             serializer.Serialize(writer, EditorData);

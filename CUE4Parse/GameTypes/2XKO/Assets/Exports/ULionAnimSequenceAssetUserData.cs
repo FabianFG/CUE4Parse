@@ -11,8 +11,8 @@ namespace CUE4Parse.GameTypes._2XKO.Assets.Exports;
 
 public class ULionAnimSequenceAssetUserData : UAssetUserData
 {
-    public Dictionary<FName, Dictionary<Fixed64, FTransform>> Data;
-    public Dictionary<Fixed64, FVector> Vectors;
+    public Dictionary<FName, Dictionary<Fixed64, FTransform>> Data = [];
+    public Dictionary<Fixed64, FVector> Vectors = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

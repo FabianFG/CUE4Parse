@@ -8,15 +8,13 @@ namespace CUE4Parse.UE4.FMod.Utils;
 
 public static class EventNodesResolver
 {
-    
-    public static Dictionary<FModGuid, List<FmodSample>> TryResolveAudioEvents(FModReader reader, out bool allWaveformsResolved)
+    public static Dictionary<FModGuid, List<FmodSample>> TryResolveAudioEvents(FModReader reader, out bool allWaveformsResolved, Dictionary<FModGuid, HashSet<FModGuid>>? references = null)
     {
-        var result = new Dictionary<FModGuid, List<FmodSample>>();
         int totalExpected = reader.WavEntries.Count;
 
-        result = reader.EventNodes.ToDictionary(
+        var result = reader.EventNodes.ToDictionary(
             kvp => kvp.Key,
-            kvp => ResolveEventNodesWithAudio(reader, kvp.Value) // If empty we will handle it in the provider
+            kvp => ResolveEventNodesWithAudio(reader, kvp.Value, references) // If empty we will handle it in the provider
         );
 
         int totalUniqueResolved = result.Values
@@ -28,7 +26,7 @@ public static class EventNodesResolver
         return result;
     }
 
-    private static List<FmodSample> ResolveEventNodesWithAudio(FModReader reader, EventNode evNode)
+    private static List<FmodSample> ResolveEventNodesWithAudio(FModReader reader, EventNode evNode, Dictionary<FModGuid, HashSet<FModGuid>>? references)
     {
         var result = new HashSet<FmodSample>();
         var visited = new HashSet<FModGuid>();
@@ -112,25 +110,48 @@ public static class EventNodesResolver
                     stack.Push(baseInstrNode.InstrumentBody.TimelineGuid);
                 }
 
-                if (baseInstrNode is MultiInstrumentNode multiInst && multiInst.PlaylistBody != null)
+                switch (baseInstrNode)
                 {
-                    foreach (var plEntry in multiInst.PlaylistBody.Entries)
-                        stack.Push(plEntry.Guid);
-                }
-                else if (baseInstrNode is ScattererInstrumentNode scatterInst && scatterInst.PlaylistBody != null)
-                {
-                    foreach (var plEntry in scatterInst.PlaylistBody.Entries)
-                        stack.Push(plEntry.Guid);
+                    case MultiInstrumentNode multiInst when multiInst.PlaylistBody != null:
+                    {
+                        foreach (var plEntry in multiInst.PlaylistBody.Entries)
+                        {
+                            stack.Push(plEntry.Guid);
+                        }
+                        break;
+                    }
+                    case ScattererInstrumentNode scatterInst when scatterInst.PlaylistBody != null:
+                    {
+                        foreach (var plEntry in scatterInst.PlaylistBody.Entries)
+                        {
+                            stack.Push(plEntry.Guid);
+                        }
+                        break;
+                    }
                 }
 
-                if (baseInstrNode is WaveformInstrumentNode wavInstr)
+                switch (baseInstrNode)
                 {
-                    if (reader.WavEntries.TryGetValue(wavInstr.WaveformResourceGuid, out var entry) &&
-                        reader.SoundBankData.Count > 0 &&
-                        entry.SoundBankIndex < reader.SoundBankData.Count &&
-                        entry.SubsoundIndex < reader.SoundBankData[entry.SoundBankIndex].Samples.Count)
+                    case EventInstrumentNode nested when !nested.EventGuid.IsEmpty && references != null:
                     {
-                        result.Add(reader.SoundBankData[entry.SoundBankIndex].Samples[entry.SubsoundIndex]);
+                        if (!references.TryGetValue(evNode.BaseGuid, out var targets))
+                            references[evNode.BaseGuid] = targets = [];
+
+                        targets.Add(nested.EventGuid);
+                        break;
+                    }
+
+                    case WaveformInstrumentNode wavInstr:
+                    {
+                        if (reader.WavEntries.TryGetValue(wavInstr.WaveformResourceGuid, out var entry) &&
+                            reader.SoundBankData.Count > 0 &&
+                            entry.SoundBankIndex < reader.SoundBankData.Count &&
+                            entry.SubsoundIndex < reader.SoundBankData[entry.SoundBankIndex].Samples.Count)
+                        {
+                            result.Add(reader.SoundBankData[entry.SoundBankIndex].Samples[entry.SubsoundIndex]);
+                        }
+
+                        break;
                     }
                 }
             }

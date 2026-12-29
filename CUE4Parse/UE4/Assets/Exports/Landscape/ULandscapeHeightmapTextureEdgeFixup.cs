@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Landscape;
 
 public class ULandscapeHeightmapTextureEdgeFixup : UAssetUserData
 {
-    public FHeightmapTextureEdgeSnapshot EdgeSnapshot;
+    public FHeightmapTextureEdgeSnapshot? EdgeSnapshot;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

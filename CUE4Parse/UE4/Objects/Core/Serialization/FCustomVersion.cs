@@ -16,6 +16,9 @@ public struct FCustomVersion
     /** Custom version */
     public int Version;
 
+    public override bool Equals(object? obj) => obj is FCustomVersion other && this == other;
+    public override int GetHashCode() => base.GetHashCode();
+
     public static bool operator ==(FCustomVersion one, FCustomVersion two) => one.Key == two.Key && one.Version == two.Version;
     public static bool operator !=(FCustomVersion one, FCustomVersion two) => one.Key != two.Key || one.Version != two.Version;
 

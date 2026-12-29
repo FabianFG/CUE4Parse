@@ -67,11 +67,11 @@ public sealed class MogFileReader : AbstractAesVfsReader
         if (fileCount < 0)
             throw new ParserException(toc, "Invalid MOG file count");
 
-        var files = new Dictionary<string, GameFile>(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer);
         for (var i = 0; i < fileCount; i++)
         {
             var entry = new FMogEntry(this, toc, blocks);
-            files[entry.Path] = entry;
+            files.Set(entry);
         }
 
         Files = files;

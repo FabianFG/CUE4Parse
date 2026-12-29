@@ -5,8 +5,8 @@ namespace CUE4Parse.UE4.Assets.Exports.ApexDestruction;
 public class UApexClothingAsset : UApexDestructibleAsset;
 public class UApexDestructibleAsset : UObject
 {
-    public byte[]? NameBuffer;
-    public byte[]? NxDestructibleAssetBuffer;
+    public byte[] NameBuffer = [];
+    public byte[] NxDestructibleAssetBuffer = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

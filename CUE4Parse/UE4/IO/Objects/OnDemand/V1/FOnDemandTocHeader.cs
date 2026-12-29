@@ -11,7 +11,7 @@ public class FOnDemandTocHeader
     public uint BlockSize;
     public string CompressionFormat;
     public string ChunksDirectory;
-    public string HostGroupName;
+    public string? HostGroupName;
 
     private const ulong _expectedMagic = 0x6f6e64656d616e64;
 

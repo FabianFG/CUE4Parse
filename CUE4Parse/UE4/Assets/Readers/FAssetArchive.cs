@@ -197,10 +197,10 @@ namespace CUE4Parse.UE4.Assets.Readers
 
         public override int ReadAt(long position, byte[] buffer, int offset, int count)
             => _baseArchive.ReadAt(position, buffer, offset, count);
-        public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken cancellationToken = default)
-            => _baseArchive.ReadAtAsync(position, buffer, offset, count, cancellationToken);
-        public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken cancellationToken = default)
-            => _baseArchive.ReadAtAsync(position, memory, cancellationToken);
+        public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken ct = default)
+            => _baseArchive.ReadAtAsync(position, buffer, offset, count, ct);
+        public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken ct = default)
+            => _baseArchive.ReadAtAsync(position, memory, ct);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override long Seek(long offset, SeekOrigin origin)
@@ -230,6 +230,14 @@ namespace CUE4Parse.UE4.Assets.Readers
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override byte[] ReadBytes(int length)
             => _baseArchive.ReadBytes(length);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public override ReadOnlySpan<T> ReadSpan<T>(int length)
+            => _baseArchive.ReadSpan<T>(length);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public override ReadOnlySpan<byte> ReadSpan(int length)
+            => _baseArchive.ReadSpan(length);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override unsafe void Serialize(byte* ptr, int length)

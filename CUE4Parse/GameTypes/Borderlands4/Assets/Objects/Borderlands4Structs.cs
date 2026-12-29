@@ -55,8 +55,8 @@ public static class Borderlands4Structs
 [StructFallback]
 public class FGbxAudioBodyAction_PostEvent
 {
-    public FGbxAudioEvent ActivationSound;
-    public FGbxAudioEvent DeactivationSound;
+    public FGbxAudioEvent? ActivationSound;
+    public FGbxAudioEvent? DeactivationSound;
 
     public FGbxAudioBodyAction_PostEvent(FStructFallback fallback)
     {
@@ -70,7 +70,7 @@ public class FGbxAudioEvent
 {
     public bool bUseSoundTag;
     public FGameplayTag SoundTag;
-    public FGbxDefPtr WwiseEvent;
+    public FGbxDefPtr? WwiseEvent;
 
     public FGbxAudioEvent(FStructFallback fallback)
     {
@@ -83,8 +83,8 @@ public class FGbxAudioEvent
 [StructFallback]
 public class FGbxAudioBodyAction_ManagedLoop
 {
-    public FGbxAudioEvent LoopStartEvent;
-    public FGbxAudioEvent LoopStopEvent;
+    public FGbxAudioEvent? LoopStartEvent;
+    public FGbxAudioEvent? LoopStopEvent;
 
     public FGbxAudioBodyAction_ManagedLoop(FStructFallback fallback)
     {
@@ -96,9 +96,9 @@ public class FGbxAudioBodyAction_ManagedLoop
 [StructFallback]
 public class FGbxAudioNodeAspectSettings_PostEvent
 {
-    public FGbxAudioEvent AudioEvent;
+    public FGbxAudioEvent? AudioEvent;
     public bool bStopEventsOnGraphEnd;
-    public FGbxAudioEvent StopEvent;
+    public FGbxAudioEvent? StopEvent;
     public FName Name;
 
     public FGbxAudioNodeAspectSettings_PostEvent(FStructFallback fallback)
@@ -113,7 +113,7 @@ public class FGbxAudioNodeAspectSettings_PostEvent
 [StructFallback]
 public class GbxFaceFXAnimData : IUStruct
 {
-    public FaceFXAnimId ID;
+    public FaceFXAnimId? ID;
     public FName WwiseCombinedEventName;
     public int AnimBufferIndex;
     public int AnimBufferLength;

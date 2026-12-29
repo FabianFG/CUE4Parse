@@ -14,8 +14,8 @@ public readonly struct FMovieSceneChannel<T> : IUStruct
     public readonly ERichCurveExtrapolation PreInfinityExtrap;
     [JsonConverter(typeof(StringEnumConverter))]
     public readonly ERichCurveExtrapolation PostInfinityExtrap;
-    public readonly FFrameNumber[] Times;
-    public readonly FMovieSceneValue<T>[] Values;
+    public readonly FFrameNumber[] Times = [];
+    public readonly FMovieSceneValue<T>[] Values = [];
     public readonly T? DefaultValue;
     public readonly bool bHasDefaultValue; // 4 bytes
     public readonly FFrameRate TickResolution;
@@ -29,8 +29,6 @@ public readonly struct FMovieSceneChannel<T> : IUStruct
         {
             PreInfinityExtrap = ERichCurveExtrapolation.RCCE_None;
             PostInfinityExtrap = ERichCurveExtrapolation.RCCE_None;
-            Times = [];
-            Values = [];
             DefaultValue = default;
             bHasDefaultValue = false;
             TickResolution = default;

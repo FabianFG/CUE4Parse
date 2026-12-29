@@ -1,14 +1,13 @@
 using CUE4Parse.UE4.Assets.Exports.Material;
 using CUE4Parse.UE4.Readers;
-using CUE4Parse.UE4.Versions;
 
 namespace CUE4Parse.UE4.Assets.Exports.Niagara.NiagaraShader;
 
 public class FNiagaraShaderMapContent : FShaderMapContent
 {
-    public string FriendlyName;
-    public string DebugDescription;
-    public FNiagaraShaderMapId ShaderMapId;
+    public string? FriendlyName;
+    public string? DebugDescription;
+    public FNiagaraShaderMapId ShaderMapId = null!;
 
     public override void Deserialize(FMemoryImageArchive Ar)
     {

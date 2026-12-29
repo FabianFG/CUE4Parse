@@ -10,7 +10,7 @@ public class FLoadoutSlotOverrideData
     public string TemplateId;
     public bool bMainSlot;
     public FCustomizationInfoData[] VariantOverrides;
-    public FPackageIndex ItemDefinition;
+    public FPackageIndex? ItemDefinition;
 
     public FLoadoutSlotOverrideData(FStructFallback fallback)
     {

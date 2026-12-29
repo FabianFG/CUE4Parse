@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Readers;
@@ -15,7 +16,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
         public string Name { get; }
         public long ReadOrder { get; private set; }
 
-        public IReadOnlyDictionary<string, GameFile> Files { get; protected set; }
+        public GameFileSet Files { get; protected set; }
         public int FileCount => Files.Count;
 
         public abstract string MountPoint { get; protected set; }
@@ -40,7 +41,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
             Path = path;
             Name = path.Replace('\\', '/').SubstringAfterLast('/');
             Versions = versions;
-            Files = new Dictionary<string, GameFile>();
+            Files = new GameFileSet(0, StringComparer.Ordinal);
         }
 
         public abstract void Mount(StringComparer pathComparer);
@@ -123,6 +124,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
         }
 
         protected const int MAX_MOUNTPOINT_TEST_LENGTH = 128;
+        protected static readonly int MountPointCheckSize = (4 + MAX_MOUNTPOINT_TEST_LENGTH * 2).Align(Aes.ALIGN);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsValidIndex(byte[] testBytes) => IsValidIndex(new FByteArchive(string.Empty, testBytes));

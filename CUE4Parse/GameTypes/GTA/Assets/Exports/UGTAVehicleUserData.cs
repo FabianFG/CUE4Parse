@@ -14,7 +14,7 @@ public class UGTAVehicleUserData : UAssetUserData
 	public float MetallicPaint2 { get; private set; }
 	public bool bHasVertexAO { get; private set; }
 	public float VertexAOStrength { get; private set; }
-	public FPackageIndex?[]? remapMaterials { get; private set; }
+	public FPackageIndex?[] remapMaterials { get; private set; } = [];
 	public FPackageIndex? LightOnMIC { get; private set; }
 	public FPackageIndex? LightOnTailLightsMIC { get; private set; }
 	public FPackageIndex? LightOffMIC { get; private set; }
@@ -28,8 +28,8 @@ public class UGTAVehicleUserData : UAssetUserData
 	public int LeftSirenIndex { get; private set; }
 	public int RightSirenIndex { get; private set; }
 	public int OtherSirenIndex { get; private set; }
-	public FWindowSectionInfoContainer[]? WindowsByLOD  { get; private set; }
-	public FDamageInfoContainer[]? SectionDamageData  { get; private set; }
+	public FWindowSectionInfoContainer[] WindowsByLOD  { get; private set; } = [];
+	public FDamageInfoContainer[] SectionDamageData  { get; private set; } = [];
 	public FPackageIndex? WindowMIC { get; private set; }
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
@@ -42,7 +42,7 @@ public class UGTAVehicleUserData : UAssetUserData
         MetallicPaint2 = GetOrDefault<float>(nameof(MetallicPaint2));
         bHasVertexAO = GetOrDefault<bool>(nameof(bHasVertexAO));
         VertexAOStrength = GetOrDefault<float>(nameof(VertexAOStrength));
-        remapMaterials = GetOrDefault<FPackageIndex?[]?>(nameof(remapMaterials));
+        remapMaterials = GetOrDefault<FPackageIndex?[]>(nameof(remapMaterials), []);
         LightOnMIC = GetOrDefault<FPackageIndex?>(nameof(LightOnMIC));
         LightOnTailLightsMIC = GetOrDefault<FPackageIndex?>(nameof(LightOnTailLightsMIC));
         LightOffMIC = GetOrDefault<FPackageIndex?>(nameof(LightOffMIC));
@@ -56,8 +56,8 @@ public class UGTAVehicleUserData : UAssetUserData
         LeftSirenIndex = GetOrDefault<int>(nameof(LeftSirenIndex));
         RightSirenIndex = GetOrDefault<int>(nameof(RightSirenIndex));
         OtherSirenIndex = GetOrDefault<int>(nameof(OtherSirenIndex));
-        WindowsByLOD = GetOrDefault<FWindowSectionInfoContainer[]?>(nameof(WindowsByLOD));
-        SectionDamageData = GetOrDefault<FDamageInfoContainer[]?>(nameof(SectionDamageData));
+        WindowsByLOD = GetOrDefault<FWindowSectionInfoContainer[]>(nameof(WindowsByLOD), []);
+        SectionDamageData = GetOrDefault<FDamageInfoContainer[]>(nameof(SectionDamageData), []);
         WindowMIC = GetOrDefault<FPackageIndex?>(nameof(WindowMIC));
     }
 }

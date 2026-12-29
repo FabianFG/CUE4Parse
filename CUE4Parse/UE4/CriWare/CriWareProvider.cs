@@ -86,7 +86,7 @@ public class CriWareProvider
         {
             foreach (var waveBankEntry in waveBankArray.Value.Properties)
             {
-                var atomWaveBank = waveBankEntry.GetValue<UAtomWaveBank>();
+                var atomWaveBank = waveBankEntry?.GetValue<UAtomWaveBank>();
 
                 if (atomWaveBank == null)
                     continue;
@@ -109,7 +109,7 @@ public class CriWareProvider
             var cueNameRow = cueNameTable.FirstOrDefault(cue =>
                 cue["CueName"] is string name && string.Equals(name, cueName, StringComparison.OrdinalIgnoreCase));
 
-            if (cueNameRow == null)
+            if (cueNameRow == null || cueName is null)
                 return results;
 
             int cueIndex = Convert.ToInt32(cueNameRow["CueIndex"]);

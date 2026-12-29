@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Objects.Engine;
 [StructFallback]
 public class FSubtitleCue
 {
-    public FText Text;
+    public FText? Text;
     public float Time;
     
     public FSubtitleCue(FStructFallback fallback)

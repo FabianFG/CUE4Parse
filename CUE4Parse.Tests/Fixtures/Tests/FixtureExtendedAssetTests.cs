@@ -109,9 +109,11 @@ public class FixtureExtendedAssetTests
 
         var constraint = Assert.IsType<UPhysicsConstraintTemplate>(
             Assert.Single(physicsAsset.ConstraintSetup).Load());
+        Assert.NotNull(constraint.DefaultInstance);
         Assert.Equal("RootToJoint", constraint.DefaultInstance.JointName.Text);
         Assert.Equal("Joint_1", constraint.DefaultInstance.ConstraintBone1.Text);
         Assert.Equal("Root", constraint.DefaultInstance.ConstraintBone2.Text);
+        Assert.NotNull(constraint.DefaultInstance.ProfileInstance);
         Assert.True(constraint.DefaultInstance.ProfileInstance.bDisableCollision);
 
         Assert.NotNull(physicsAsset.CollisionDisableTable);
@@ -260,6 +262,7 @@ public class FixtureExtendedAssetTests
         var geometryExports = LoadPackageExports(provider,
             "CUE4ParseFixtures/Content/Fixtures/Geometry/GeoCache_Fixture.uasset");
         var streamable = Assert.Single(geometryExports.OfType<UGeometryCacheTrackStreamable>());
+        Assert.NotNull(streamable.Codec);
         Assert.False(streamable.Codec.IsNull);
         var chunk = Assert.Single(streamable.Chunks);
         Assert.True(chunk.DataSize > 0);

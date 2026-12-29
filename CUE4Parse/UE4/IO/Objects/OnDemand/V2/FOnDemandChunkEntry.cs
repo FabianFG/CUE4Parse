@@ -3,7 +3,7 @@ using CUE4Parse.UE4.Readers;
 
 namespace CUE4Parse.UE4.IO.Objects.OnDemand.V2;
 
-public class FOnDemandChunkEntry
+public readonly struct FOnDemandChunkEntry
 {
     public readonly FSHAHash Hash;
     public readonly uint PartitionIndex;

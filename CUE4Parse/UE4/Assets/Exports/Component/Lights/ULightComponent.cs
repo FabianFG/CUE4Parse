@@ -44,7 +44,7 @@ public class ULightComponent : ULightComponentBase
     public float MaxDrawDistance { get; private set; }
     public float MaxDistanceFadeRange { get; private set; }
     public bool bUseTemperature { get; private set; }
-    public FPackageIndex IESTexture { get; private set; }
+    public FPackageIndex? IESTexture { get; private set; }
     public bool bUseIESBrightness { get; private set; }
     public float IESBrightnessScale { get; private set; }
     public FStaticShadowDepthMapData? LegacyData { get; private set; }
@@ -102,7 +102,7 @@ public class ULocalLightComponent : ULightComponent
         base.Deserialize(Ar, validPos);
 
         AttenuationRadius = GetOrDefault(nameof(AttenuationRadius), 1000.0f);
-        IntensityUnits = GetOrDefault(nameof(IntensityUnits), Owner.Provider.DefaultLightUnit);
+        IntensityUnits = GetOrDefault(nameof(IntensityUnits), Owner?.Provider?.DefaultLightUnit ?? ELightUnits.Unitless);
 
         if (Ar.Game is GAME_LordOfMysteries) Ar.Position += 24;
     }
@@ -148,7 +148,7 @@ public class USpotLightComponent : UPointLightComponent
 
 public class UDominantSpotLightComponent : UPointLightComponent
 {
-    public short[] DominantLightShadowMap;
+    public short[] DominantLightShadowMap = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -164,7 +164,7 @@ public class UDominantSpotLightComponent : UPointLightComponent
 
 public class UDominantDirectionalLightComponent : UPointLightComponent
 {
-    public short[]? DominantLightShadowMap;
+    public short[] DominantLightShadowMap = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -202,7 +202,7 @@ public class UPointLightComponent : ULocalLightComponent
         SourceLength = GetOrDefault(nameof(SourceLength), 0.0f);
         bUseInverseSquaredFalloff = GetOrDefault(nameof(bUseInverseSquaredFalloff), GetOrDefault("InverseSquaredFalloff", true));
 
-        if (Ar.Ver < EUnrealEngineObjectUE4Version.POINTLIGHT_SOURCE_ORIENTATION && SourceLength > UnrealMath.KindaSmallNumber && IESTexture.IsNull)
+        if (Ar.Ver < EUnrealEngineObjectUE4Version.POINTLIGHT_SOURCE_ORIENTATION && SourceLength > UnrealMath.KindaSmallNumber && IESTexture?.IsNull == true)
         {
             AddLocalRotation(new FRotator(-90.0f, 0.0f, 0.0f));
         }
@@ -241,7 +241,7 @@ public class URectLightComponent : ULocalLightComponent
     public float BarnDoorAngle { get; private set; }
     public float BarnDoorLength { get; private set; }
     public float LightFunctionConeAngle { get; private set; }
-    public FPackageIndex SourceTexture { get; private set; }
+    public FPackageIndex? SourceTexture { get; private set; }
     public FVector2D SourceTextureScale { get; private set; }
     public FVector2D SourceTextureOffset { get; private set; }
     public bool bLightRequiresBrokenEVMath { get; private set; }

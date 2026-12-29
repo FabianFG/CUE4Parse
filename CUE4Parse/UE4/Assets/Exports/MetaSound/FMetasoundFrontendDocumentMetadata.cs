@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.MetaSound;
 [StructFallback]
 public class FMetasoundFrontendDocumentMetadata
 {
-    public FMetasoundFrontendVersion Version;
+    public FMetasoundFrontendVersion? Version;
     
     public FMetasoundFrontendDocumentMetadata(FStructFallback fallback)
     {

@@ -7,7 +7,7 @@ public class UTextBuffer : UObject
 {
     public int Pos;
     public int Top;
-    public string Text;
+    public string Text = string.Empty;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

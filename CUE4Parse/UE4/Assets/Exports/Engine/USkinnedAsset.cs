@@ -11,16 +11,16 @@ public abstract class UStreamableRenderAsset : UObject;
 public abstract class USkinnedAsset : UStreamableRenderAsset
 {
     public FBoxSphereBounds? Bounds { get; protected set; }
-    public FSkeletalMaterial[] SkeletalMaterials { get; protected set; }
-    public FReferenceSkeleton ReferenceSkeleton { get; protected set; }
-    public FSkeletalMeshLODGroupSettings[]? LODInfo { get; protected set; }
+    public FSkeletalMaterial[] SkeletalMaterials { get; protected set; } = [];
+    public FReferenceSkeleton? ReferenceSkeleton { get; protected set; }
+    public FSkeletalMeshLODGroupSettings[] LODInfo { get; protected set; } = [];
     public FStaticLODModel[]? LODModels { get; protected set; }
     public FPackageIndex[] Sockets { get; protected set; } = [];
     public FPackageIndex[] MorphTargets { get; protected set; } = [];
     public bool bHasVertexColors { get; protected set; }
-    public FPackageIndex Skeleton { get; protected set; }
+    public FPackageIndex? Skeleton { get; protected set; }
     public FPackageIndex?[] Materials { get; protected set; } = []; // UMaterialInterface[]
-    public FPackageIndex PhysicsAsset { get; protected set; }
+    public FPackageIndex? PhysicsAsset { get; protected set; }
     public FNaniteResources? NaniteResources { get; protected set; }
 
     public virtual void PopulateMorphTargetVerticesData() { }

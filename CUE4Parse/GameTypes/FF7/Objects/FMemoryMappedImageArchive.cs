@@ -23,7 +23,7 @@ public class FMemoryMappedImageArchive(FArchive Ar) : FMemoryImageArchive(Ar)
 
     public FF7StructProperty DeserializeProperties(FF7Property[] structProperties)
     {
-        var properties = new List<FPropertyTagType>();
+        var properties = new List<FPropertyTagType?>();
         foreach (var prop in structProperties)
         {
             var tag = prop.Name.Text.EndsWith("_Array") ? new FF7ArrayProperty(this, prop.UnderlyingType) : ReadPropertyTagType(prop.UnderlyingType);

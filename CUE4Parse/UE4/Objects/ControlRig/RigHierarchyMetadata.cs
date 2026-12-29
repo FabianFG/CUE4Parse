@@ -43,7 +43,7 @@ public abstract class FRigBaseMetadata
 
 public class FRigBaseMetadata<T> : FRigBaseMetadata
 {
-    public T Value;
+    public T? Value;
 
     public static FRigBaseMetadata Read(FArchive Ar, bool isStorage = true)
     {

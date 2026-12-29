@@ -8,7 +8,7 @@ namespace CUE4Parse.GameTypes.FF7.Assets.Exports;
 
 public class UEndTextResource : UObject
 {
-    public Dictionary<string, FEndTextResourceStrings>? Strings;
+    public Dictionary<string, FEndTextResourceStrings> Strings = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -30,7 +30,7 @@ public class UEndTextResource : UObject
     {
         base.WriteJson(writer, serializer);
 
-        if (Strings?.Count > 0)
+        if (Strings.Count > 0)
         {
             writer.WritePropertyName("Strings");
             writer.WriteStartObject();

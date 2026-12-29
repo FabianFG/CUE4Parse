@@ -8,7 +8,7 @@ public class ULandscapeLayerInfoObject : UObject {
     
     public FName LayerName;
     public FLinearColor LayerUsageDebugColor;
-    public FPackageIndex PhysMaterial;
+    public FPackageIndex? PhysMaterial;
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

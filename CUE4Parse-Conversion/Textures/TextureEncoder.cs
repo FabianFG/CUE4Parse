@@ -13,9 +13,9 @@ namespace CUE4Parse_Conversion.Textures;
 
 public static class TextureEncoder
 {
-    public static byte[] Encode(this CTexture bitmap, ExportOptions options, out string ext, CancellationToken cancellationToken = default)
+    public static byte[] Encode(this CTexture bitmap, ExportOptions options, out string ext, CancellationToken ct = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
+        ct.ThrowIfCancellationRequested();
         if (options.ExportHdrTexturesAsHdr && PixelFormatUtils.IsHDR(bitmap.PixelFormat))
         {
             ext = "hdr";
@@ -29,7 +29,7 @@ public static class TextureEncoder
                 ext = "png";
                 using var bmp = bitmap.ToSkBitmap();
                 using var pixels = bmp.PeekPixels();
-                using var data = pixels.Encode(GetPngOptions(options));
+                using var data = pixels.Encode(GetPngOptions(options)) ?? throw new InvalidOperationException("PNG encoding failed.");
                 return data.ToArray();
             }
             case ETextureFormat.Jpeg:
@@ -413,10 +413,11 @@ public static class TextureEncoder
         return span;
     }
 
-    private static unsafe Span<byte> ConvertTo8<T>(EPixelFormat pixelFormat, int width, int height, ReadOnlySpan<byte> inp, Func<T, byte> conversionFunc, out nint retPtr, bool flipOrder = false)
+    private static unsafe Span<byte> ConvertTo8<T>(EPixelFormat pixelFormat, int width, int height, ReadOnlySpan<byte> inp, Func<T, byte> conversionFunc, out nint retPtr, bool flipOrder = false) where T : unmanaged
     {
         if (!PixelFormatUtils.PixelFormats.TryGetValue(pixelFormat, out var formatInfo))
             throw new NotImplementedException("Unsupported pixel format: " + pixelFormat);
+
         int channelCount = formatInfo.NumComponents;
 
         //(4 bytes per pixel for RGBA)

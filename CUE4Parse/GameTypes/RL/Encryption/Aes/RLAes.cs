@@ -63,7 +63,11 @@ public static class RocketLeagueAes
 
         try
         {
-            using var aes = new RijndaelManaged { KeySize = 256, Key = key, Mode = CipherMode.ECB, Padding = PaddingMode.None };
+            using var aes = System.Security.Cryptography.Aes.Create();
+            aes.KeySize = 256;
+            aes.Key = key;
+            aes.Mode = CipherMode.ECB;
+            aes.Padding = PaddingMode.None;
 
             using var decryptor = aes.CreateDecryptor();
 
@@ -120,7 +124,7 @@ public static class RocketLeagueAes
         return true;
     }
 
-    public static void DecryptCoalesced(byte[] inputData, out byte[] outputData)
+    public static void DecryptCoalesced(byte[] inputData, out byte[]? outputData)
     {
         TryDecryptWithKey(inputData, CoalescedKey, 0, 0, true, true, out outputData);
     }

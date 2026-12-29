@@ -10,7 +10,7 @@ namespace CUE4Parse.UE4.Assets.Objects;
 public class FPropertyTagData
 {
     public string? Name;
-    public string Type;
+    public string? Type;
     public string? StructType;
     public string? Module;
     public FGuid? StructGuid;

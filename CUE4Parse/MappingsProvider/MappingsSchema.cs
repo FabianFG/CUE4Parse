@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using CUE4Parse.UE4.Objects.UObject;
 
@@ -8,8 +9,8 @@ public class Struct
     public readonly TypeMappings? Context;
     public string Name;
     public string? SuperType;
-    public Lazy<Struct?> Super;
-    public Dictionary<int, PropertyInfo> Properties;
+    public Lazy<Struct?>? Super;
+    public Dictionary<int, PropertyInfo>? Properties;
     public int PropertyCount;
 
     public Struct(TypeMappings? context, string name, int propertyCount)
@@ -34,11 +35,16 @@ public class Struct
         Properties = properties;
     }
 
-    public bool TryGetValue(int i, out PropertyInfo info)
+    public bool TryGetValue(int i, [MaybeNullWhen(false)] out PropertyInfo info)
     {
+        if (Properties is null)
+        {
+            info = null;
+            return false;
+        }
         if (!Properties.TryGetValue(i, out info))
         {
-            return i >= PropertyCount && Super.Value != null &&
+            return i >= PropertyCount && Super?.Value != null &&
                    Super.Value.TryGetValue(i - PropertyCount, out info);
         }
 
@@ -53,7 +59,7 @@ public class Struct
         while (current != null)
         {
             total += current.PropertyCount;
-            current = includeSuper ? current.Super.Value : null;
+            current = includeSuper ? current.Super?.Value : null;
         }
 
         return total;
@@ -63,20 +69,18 @@ public class Struct
 public class SerializedStruct : Struct
 {
 
-    public SerializedStruct(TypeMappings? context, UStruct struc) : base(context, struc.Name, struc.ChildProperties.Length)
+    public SerializedStruct(TypeMappings? context, UStruct struc) : base(context, struc.Name, struc.ChildProperties?.Length ?? 0)
     {
         Super = new Lazy<Struct?>(() =>
         {
             //if (struc.SuperStruct.TryLoad<UStruct>(out var superStruct))
-            var superStruct = struc.SuperStruct.Load<UStruct>();
+            var superStruct = struc.SuperStruct?.Load<UStruct>();
             if (superStruct != null)
             {
                 if (superStruct is UScriptClass)
                 {
                     if (Context != null && Context.Types.TryGetValue(superStruct.Name, out var scriptStruct))
-                    {
                         return scriptStruct;
-                    }
 
                     Log.Warning("Missing prop mappings for type {0}", superStruct.Name);
                     return null;
@@ -87,7 +91,11 @@ public class SerializedStruct : Struct
 
             return null;
         });
-        Properties = new Dictionary<int, PropertyInfo>();
+
+        Properties = [];
+        if (struc.ChildProperties is null)
+            return;
+
         for (var i = 0; i < struc.ChildProperties.Length; i++)
         {
             var prop = (FProperty) struc.ChildProperties[i];
@@ -168,7 +176,7 @@ public class PropertyType
                 if (element != null) InnerType = new PropertyType(element);
                 break;
             case FStructProperty struc:
-                var structObj = struc.Struct.ResolvedObject;
+                var structObj = struc.Struct?.ResolvedObject;
                 Struct = structObj?.Object?.Value as UStruct;
                 StructType = structObj?.Name.Text;
                 break;
@@ -180,9 +188,9 @@ public class PropertyType
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void ApplyEnum(FProperty prop, FPackageIndex enumIndex)
+    private void ApplyEnum(FProperty prop, FPackageIndex? enumIndex)
     {
-        var enumObj = enumIndex.ResolvedObject;
+        var enumObj = enumIndex?.ResolvedObject;
         Enum = enumObj?.Object?.Value as UEnum;
         EnumName = enumObj?.Name.Text;
         InnerType = prop.ElementSize switch

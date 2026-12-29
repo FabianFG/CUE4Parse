@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Objects.WorldCondition;
 public class FWorldConditionQueryDefinition : IUStruct
 {
     public FStructFallback StaticStruct;
-    public FStructFallback SharedDefinition;
+    public FStructFallback? SharedDefinition;
 
     public FWorldConditionQueryDefinition(FAssetArchive Ar)
     {

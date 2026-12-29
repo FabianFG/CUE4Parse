@@ -7,12 +7,12 @@ namespace CUE4Parse.UE4.Objects.Chaos;
 
 public sealed class FConvex : FImplicitObject
 {
-    public TCorePlane<float>[] Planes { get; set; }
-    public FVector[] Vertices { get; set; }
+    public TCorePlane<float>[] Planes { get; set; } = [];
+    public FVector[] Vertices { get; set; } = [];
     public TAABB<float> LocalBoundingBox { get; set; }
     public float Volume { get; set; }
     public FVector CentreOfMass { get; set; }
-    public FConvexStructureData StructureData { get; set; }
+    public FConvexStructureData? StructureData { get; set; }
     public FVector UnitMassInertiaTensor { get; set; }
     public FQuat RotationOfMass { get; set; }
 

@@ -61,7 +61,7 @@ public static class FAion2PropertyReader
         UScriptArray ReadArray(FAion2DatFileArchive Ar, TypeMappings mappings, FPropertyTagData? tagData, bool readtag = true)
         {
             var length = Ar.Read<int>();
-            var properties = new List<FPropertyTagType>(length);
+            var properties = new List<FPropertyTagType?>(length);
             if (readtag && tagData?.InnerType is "StructProperty")
                 SkipStructTag(Ar);
 
@@ -70,7 +70,7 @@ public static class FAion2PropertyReader
 
             for (int i = 0; i < length; i++)
             {
-                properties.Add(ReadPropertyTagType(Ar, mappings, innerType, innerTypeData, readtag, ReadType.ARRAY)!);
+                properties.Add(ReadPropertyTagType(Ar, mappings, innerType, innerTypeData, readtag, ReadType.ARRAY));
             }
 
             return new UScriptArray(properties, innerType!, innerTypeData);
@@ -107,7 +107,8 @@ public static class FAion2PropertyReader
 
             foreach (var index in Enumerable.Range(0, propCount))
             {
-                propMappings.TryGetValue(index, out var info);
+                if (!propMappings.TryGetValue(index, out var info))
+                    throw new ParserException(Ar, $"Missing property mapping {index} for {structName}");
 
                 var tag = new FPropertyTag()
                 {

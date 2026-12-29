@@ -22,11 +22,11 @@ public sealed class HoKdbFileReader : AbstractAesVfsReader
     public static readonly ConcurrentDictionary<ulong, string> HashMap = [];
     private static readonly ConcurrentDictionary<ulong, string> _indexFiles = [];
     private readonly IReadOnlyList<HoKdbContainerStream> _containerStreams;
-    public readonly IVfsFileProvider Provider;
+    public readonly IVfsFileProvider? Provider;
 
-    private FArchive? Ar;
+    private readonly FArchive Ar;
 
-    public HoKdbFileReader(FileInfo filePath, IVfsFileProvider provider, VersionContainer? versions = null) : base(System.IO.Path.ChangeExtension(filePath.FullName, ".pak"), versions)
+    public HoKdbFileReader(FileInfo filePath, IVfsFileProvider? provider, VersionContainer? versions = null) : base(System.IO.Path.ChangeExtension(filePath.FullName, ".pak"), versions ?? new VersionContainer())
     {
         Ar = new FByteArchive(filePath.FullName, File.ReadAllBytes(filePath.FullName), Versions);
 
@@ -218,7 +218,7 @@ public sealed class HoKdbFileReader : AbstractAesVfsReader
         var hashToCompression = new Dictionary<ulong, byte>(entriesOffsets.Length);
         ReadEntriesData(entriesOffsets, hashToCompression);
 
-        var files = new Dictionary<string, GameFile>(entriesOffsets.Length, pathComparer);
+        var files = new GameFileSet(entriesOffsets.Length, pathComparer);
         var usedHashes = new HashSet<ulong>(entriesOffsets.Length);
         Dictionary<ulong, FHoKEntry> unknownFiles = [];
         foreach (var container in _containerStreams)
@@ -245,7 +245,7 @@ public sealed class HoKdbFileReader : AbstractAesVfsReader
 #endif
                     {
                         var entry = new FHoKEntry(this, container, path, hash, compression);
-                        files[path] = entry;
+                        files.Set(entry);
                     }
                 }
                 else
@@ -265,7 +265,7 @@ public sealed class HoKdbFileReader : AbstractAesVfsReader
             string path = string.Concat("NGR/Content/Unknown/", name + ".unk");
             var entry = unknownFiles[hash];
             entry.Path = path;
-            files[path] = entry;
+            files.Set(entry);
         }
 
         Files = files;

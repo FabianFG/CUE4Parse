@@ -1,5 +1,6 @@
 global using static CUE4Parse.UE4.Versions.EGame;
 global using static CUE4Parse.CUE4ParseLog;
+global using UECompression = CUE4Parse.Compression.Compression;
 
 using System.Diagnostics.CodeAnalysis;
 

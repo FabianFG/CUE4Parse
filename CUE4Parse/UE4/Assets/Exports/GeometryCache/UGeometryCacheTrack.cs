@@ -7,8 +7,8 @@ namespace CUE4Parse.UE4.Assets.Exports.GeometryCache;
 
 public class UGeometryCacheTrack : UObject
 {
-    public FMatrix[] MatrixSamples;
-    public float[] MatrixSampleTimes;
+    public FMatrix[] MatrixSamples = [];
+    public float[] MatrixSampleTimes = [];
     public uint NumMaterials;
     
     public override void Deserialize(FAssetArchive Ar, long validPos)

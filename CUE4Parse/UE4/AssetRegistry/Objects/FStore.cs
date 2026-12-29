@@ -21,7 +21,7 @@ namespace CUE4Parse.UE4.AssetRegistry.Objects
         public readonly FName[] Names;
         public readonly FNumberlessExportPath[] NumberlessExportPaths;
         public readonly FAssetRegistryExportPath[] ExportPaths;
-        public readonly string[] Texts;
+        public readonly string[] Texts = [];
 
         public readonly FNameEntrySerialized[] NameMap;
 

@@ -25,7 +25,7 @@ public static class RocoKingdomWorldAes
                 : FConfigurableCrypto.DecryptChunked(ciphertext, (byte) entry.CustomData, reader.AesKey, entry.Name);
         }
 
-        var strategyIndex = (reader as PakFileReader)?.Info.CustomEncryptionData[0] ?? 0;
+        var strategyIndex = (reader as PakFileReader)?.Info.CustomEncryptionData?[0] ?? 0;
         return FConfigurableCrypto.Decrypt(ciphertext, strategyIndex, reader.AesKey, reader.Name);
     }
 }

@@ -13,7 +13,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Component;
 
 public class UActorComponent : UComponent
 {
-    [JsonIgnore] public FSimpleMemberReference[]? UCSModifiedProperties;
+    [JsonIgnore] public FSimpleMemberReference[] UCSModifiedProperties = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

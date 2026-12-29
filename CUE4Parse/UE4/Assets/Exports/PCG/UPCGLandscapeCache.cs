@@ -33,8 +33,8 @@ public class FPCGLandscapeCacheEntry
     public FVector PointHalfSize;
     public int Stride;
     public FName[] LayerDataNames;
-    [JsonIgnore] public FVector[] PositionsAndNormals;
-    [JsonIgnore] public byte[][] LayerData;
+    [JsonIgnore] public FVector[] PositionsAndNormals = [];
+    [JsonIgnore] public byte[][] LayerData = [];
 
     public FPCGLandscapeCacheEntry(FAssetArchive Ar)
     {

@@ -5,7 +5,7 @@ namespace CUE4Parse.GameTypes.FN.Assets.Exports.Sound;
 
 public class UFortSoundSequence : UDataAsset
 {
-    public FSoundSequenceData[] SoundSequenceData;
+    public FSoundSequenceData[] SoundSequenceData = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

@@ -14,7 +14,7 @@ namespace CUE4Parse.UE4.AssetRegistry.Objects
         public readonly FGuid PackageGuid;
         public readonly FMD5Hash? CookedHash;
         public readonly FMD5Hash? SourceFileMD5;
-        public readonly FName[]? ImportedClasses;
+        public readonly FName[] ImportedClasses = [];
         public readonly long DiskSize;
         public readonly FPackageFileVersion FileVersionUE;
         public readonly int FileVersionLicenseeUE = -1;

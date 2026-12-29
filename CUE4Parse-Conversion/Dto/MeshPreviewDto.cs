@@ -49,7 +49,7 @@ public sealed class MeshPreviewDto
     public MeshPreviewDto(USkinnedAsset mesh, float screenSize, ExportOptions options)
     {
         var lodInfo = mesh.LODInfo;
-        var lod = FindLod(mesh.LODModels, screenSize, i => lodInfo != null && i < lodInfo.Length ? lodInfo[i].ScreenSize.Value : 0, IsUsable);
+        var lod = FindLod(mesh.LODModels, screenSize, i => i < lodInfo.Length ? lodInfo[i].ScreenSize.Value : 0, IsUsable);
         if (lod == null)
             return;
 

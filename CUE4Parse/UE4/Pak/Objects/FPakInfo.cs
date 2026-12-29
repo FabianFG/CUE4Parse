@@ -69,14 +69,14 @@ public partial class FPakInfo
     public readonly bool EncryptedIndex;
     public readonly bool IndexIsFrozen;
     public readonly FGuid EncryptionKeyGuid;
-    public readonly List<CompressionMethod> CompressionMethods;
+    public readonly List<CompressionMethod> CompressionMethods = [];
     public readonly int PakchunkIndex = -1; // INDEX_NONE
     public readonly EIoEncryptionMethod EncryptionMethod = EIoEncryptionMethod.AES;
     public readonly FIoStoreEncryptionIV? IndexIv;
     public readonly FIoStoreEncryptionIV? PathHasIndexIv;
     public readonly FIoStoreEncryptionIV? FullDirectoryIndexIv;
 
-    public byte[] CustomEncryptionData { get; private set; }
+    public byte[]? CustomEncryptionData { get; private set; }
 
     private FPakInfo(FArchive Ar, OffsetsToTry offsetToTry)
     {

@@ -59,7 +59,7 @@ internal sealed class LoMManifest
         var uncompressedSize = Ar.Read<int>();
 
         var uncompressed = new byte[uncompressedSize];
-        Compression.Compression.Decompress(manifestData.AsSpan(KmfHeaderSize), uncompressed, CompressionMethod.Zlib, Ar);
+        UECompression.Decompress(manifestData.AsSpan(KmfHeaderSize), uncompressed, CompressionMethod.Zlib, Ar);
         return uncompressed;
     }
 }

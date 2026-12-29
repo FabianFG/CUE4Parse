@@ -21,7 +21,7 @@ public class UHoudiniStaticMesh : UObject
     public bool bHasColors;
     public uint NumUVLayers;
     public bool bHasPerFaceMaterials;
-    public FStaticMaterial[]? StaticMaterials;
+    public FStaticMaterial[] StaticMaterials = [];
     public FPackageIndex?[] Materials = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)

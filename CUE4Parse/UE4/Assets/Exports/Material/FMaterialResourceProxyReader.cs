@@ -56,7 +56,7 @@ public class FMaterialResourceProxyReader : FArchive
 #if !NO_FNAME_VALIDATION
         if (nameIndex < 0 || nameIndex >= _nameMap!.Length)
         {
-            throw new ParserException(InnerArchive, $"FName could not be read, requested index {nameIndex}, name map size {_nameMap.Length}");
+            throw new ParserException(InnerArchive, $"FName could not be read, requested index {nameIndex}, name map size {_nameMap?.Length}");
         }
 #endif
         return new FName(_nameMap[nameIndex], nameIndex, number);

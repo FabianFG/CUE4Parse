@@ -20,7 +20,7 @@ public class UState : UStruct
     public short LabelTableOffset;
     [JsonConverter(typeof(StringEnumConverter))]
     public EStateFlags StateFlags;
-    public Dictionary<FName, FPackageIndex /*UFunction*/> FuncMap;
+    public Dictionary<FName, FPackageIndex /*UFunction*/> FuncMap = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

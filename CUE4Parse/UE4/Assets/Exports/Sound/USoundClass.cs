@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Sound;
 
 public class USoundClass : UObject
 {
-    public Dictionary<FPackageIndex, FSoundEditorData>? EditorData;
+    public Dictionary<FPackageIndex, FSoundEditorData> EditorData = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -25,7 +25,7 @@ public class USoundClass : UObject
     {
         base.WriteJson(writer, serializer);
 
-        if (EditorData?.Count > 0)
+        if (EditorData.Count > 0)
         {
             writer.WritePropertyName("EditorData");
             serializer.Serialize(writer, EditorData);

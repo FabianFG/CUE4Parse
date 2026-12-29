@@ -64,7 +64,7 @@ public sealed class EmbeddedFilesExporter(UObject export) : ExporterBase(export)
     protected override (string, string) ResolveOutputPath(ExportFile file)
     {
         var name = file.NameSuffix ?? ObjectName;
-        var path = Session.ResolveOutputPath(Path.Combine(SaveDirectory, name), file.Extension);
+        var path = Session.ResolveOutputPath(this, Path.Combine(SaveDirectory, name), file.Extension);
         return ($"{name}.{file.Extension}", path);
     }
 }

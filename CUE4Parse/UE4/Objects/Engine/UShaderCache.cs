@@ -72,8 +72,8 @@ namespace CUE4Parse.UE4.Objects.Engine
     public struct FShaderCache
     {
         public EShaderPlatform Platform; // Has Enum conflicts
-        public Dictionary<FName, int>? ShaderTypeMap;
-        public Dictionary<FName, FTypeSpecificCompressedShaderCode>? CompressedShaderCode;
+        public Dictionary<FName, int> ShaderTypeMap = [];
+        public Dictionary<FName, FTypeSpecificCompressedShaderCode> CompressedShaderCode = [];
         public int NumShaders;
         public FShaderCacheShader[] Shaders;
 
@@ -124,13 +124,13 @@ namespace CUE4Parse.UE4.Objects.Engine
         {
             writer.WriteStartObject();
 
-            if (ShaderTypeMap?.Count > 0)
+            if (ShaderTypeMap.Count > 0)
             {
                 writer.WritePropertyName(nameof(ShaderTypeMap));
                 serializer.Serialize(writer, ShaderTypeMap);
             }
 
-            if (CompressedShaderCode?.Count > 0)
+            if (CompressedShaderCode.Count > 0)
             {
                 writer.WritePropertyName(nameof(CompressedShaderCode));
                 serializer.Serialize(writer, CompressedShaderCode);
@@ -172,7 +172,7 @@ namespace CUE4Parse.UE4.Objects.Engine
 
     public class FShaderCacheShaderMap
     {
-        public FStaticParameterSet StaticParameterSet;
+        public FStaticParameterSet? StaticParameterSet;
         public int ShaderMapVersion;
         public int ShaderMapLicenseeVersion;
     }
@@ -184,11 +184,11 @@ namespace CUE4Parse.UE4.Objects.Engine
 
         public FShaderCache ShaderCache;
 
-        public Dictionary<FName, int>? ShaderTypeMap;
-        public Dictionary<FName, int>? VertexFactoryMap;
+        public Dictionary<FName, int> ShaderTypeMap = [];
+        public Dictionary<FName, int> VertexFactoryMap = [];
 
         public int NumMaterialShaderMaps;
-        public FShaderCacheShaderMap[] ShaderMaps;
+        public FShaderCacheShaderMap[] ShaderMaps = [];
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -247,13 +247,13 @@ namespace CUE4Parse.UE4.Objects.Engine
             writer.WritePropertyName(nameof(ShaderCache));
             ShaderCache.WriteJson(writer, serializer);
 
-            if (ShaderTypeMap?.Count > 0)
+            if (ShaderTypeMap.Count > 0)
             {
                 writer.WritePropertyName(nameof(ShaderTypeMap));
                 serializer.Serialize(writer, ShaderTypeMap);
             }
 
-            if (VertexFactoryMap?.Count > 0)
+            if (VertexFactoryMap.Count > 0)
             {
                 writer.WritePropertyName(nameof(VertexFactoryMap));
                 serializer.Serialize(writer, VertexFactoryMap);

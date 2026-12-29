@@ -10,7 +10,7 @@ public class UFoliageInstancedStaticMeshComponent : UHierarchicalInstancedStatic
 
 public class UHierarchicalInstancedStaticMeshComponent : UInstancedStaticMeshComponent
 {
-    public FClusterNode_DEPRECATED[]? ClusterTree;
+    public FClusterNode_DEPRECATED[] ClusterTree = [];
     public int[] SortedInstances { get; private set; } = [];
     public int NumBuiltInstances { get; private set; }
     public FBox? BuiltInstanceBounds { get; private set; }

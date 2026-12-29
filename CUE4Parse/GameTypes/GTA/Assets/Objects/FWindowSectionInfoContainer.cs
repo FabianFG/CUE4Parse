@@ -6,10 +6,10 @@ namespace CUE4Parse.GameTypes.GTA.Assets.Objects;
 [StructFallback]
 public readonly struct FWindowSectionInfoContainer
 {
-    public readonly FWindowSectionInfo[]? Sections;
+    public readonly FWindowSectionInfo[] Sections = [];
 
     public FWindowSectionInfoContainer(FStructFallback fallback)
     {
-        Sections = fallback.GetOrDefault<FWindowSectionInfo[]?>(nameof(Sections));
+        Sections = fallback.GetOrDefault<FWindowSectionInfo[]>(nameof(Sections), []);
     }
 }

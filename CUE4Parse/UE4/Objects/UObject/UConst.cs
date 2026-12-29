@@ -1,24 +1,23 @@
 using CUE4Parse.UE4.Assets.Readers;
 using Newtonsoft.Json;
 
-namespace CUE4Parse.UE4.Objects.UObject
+namespace CUE4Parse.UE4.Objects.UObject;
+
+public class UConst : UField
 {
-    public class UConst : UField
+    public string Value = string.Empty;
+
+    public override void Deserialize(FAssetArchive Ar, long validPos)
     {
-        public string Value;
+        base.Deserialize(Ar, validPos);
+        Value = Ar.ReadFString();
+    }
 
-        public override void Deserialize(FAssetArchive Ar, long validPos)
-        {
-            base.Deserialize(Ar, validPos);
-            Value = Ar.ReadFString();
-        }
+    protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer)
+    {
+        base.WriteJson(writer, serializer);
 
-        protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer)
-        {
-            base.WriteJson(writer, serializer);
-
-            writer.WritePropertyName(nameof(Value));
-            writer.WriteValue(Value);
-        }
+        writer.WritePropertyName(nameof(Value));
+        writer.WriteValue(Value);
     }
 }

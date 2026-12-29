@@ -45,12 +45,12 @@ namespace CUE4Parse.UE4.Versions
 
         public FCustomVersionContainer? CustomVersions;
         public readonly Dictionary<string, bool> Options = new();
-        public readonly Dictionary<string, KeyValuePair<string, string>> MapStructTypes = new();
+        public readonly Dictionary<string, KeyValuePair<string, string?>> MapStructTypes = new();
 
         private readonly IDictionary<string, bool>? _optionOverrides;
-        private readonly IDictionary<string, KeyValuePair<string, string>>? _mapStructTypesOverrides;
+        private readonly IDictionary<string, KeyValuePair<string, string?>>? _mapStructTypesOverrides;
 
-        public VersionContainer(EGame game = GAME_UE4_LATEST, ETexturePlatform platform = ETexturePlatform.DesktopMobile, FPackageFileVersion ver = default, FCustomVersionContainer? customVersions = null, IDictionary<string, bool>? optionOverrides = null, IDictionary<string, KeyValuePair<string, string>>? mapStructTypesOverrides = null)
+        public VersionContainer(EGame game = GAME_UE4_LATEST, ETexturePlatform platform = ETexturePlatform.DesktopMobile, FPackageFileVersion ver = default, FCustomVersionContainer? customVersions = null, IDictionary<string, bool>? optionOverrides = null, IDictionary<string, KeyValuePair<string, string?>>? mapStructTypesOverrides = null)
         {
             _optionOverrides = optionOverrides;
             _mapStructTypesOverrides = mapStructTypesOverrides;
@@ -112,15 +112,15 @@ namespace CUE4Parse.UE4.Versions
         private void InitMapStructTypes()
         {
             MapStructTypes.Clear();
-            MapStructTypes["BindingIdToReferences"] = new KeyValuePair<string, string>("Guid", null);
-            MapStructTypes["UserParameterRedirects"] = new KeyValuePair<string, string>("NiagaraVariable", "NiagaraVariable");
-            MapStructTypes["Tracks"] = new KeyValuePair<string, string>("MovieSceneTrackIdentifier", null);
-            MapStructTypes["SubSequences"] = new KeyValuePair<string, string>("MovieSceneSequenceID", null);
-            MapStructTypes["Hierarchy"] = new KeyValuePair<string, string>("MovieSceneSequenceID", null);
+            MapStructTypes["BindingIdToReferences"] = new KeyValuePair<string, string?>("Guid", null);
+            MapStructTypes["UserParameterRedirects"] = new KeyValuePair<string, string?>("NiagaraVariable", "NiagaraVariable");
+            MapStructTypes["Tracks"] = new KeyValuePair<string, string?>("MovieSceneTrackIdentifier", null);
+            MapStructTypes["SubSequences"] = new KeyValuePair<string, string?>("MovieSceneSequenceID", null);
+            MapStructTypes["Hierarchy"] = new KeyValuePair<string, string?>("MovieSceneSequenceID", null);
             MapStructTypes["TrackSignatureToTrackIdentifier"] = Game < GAME_UE4_19
-                ? new KeyValuePair<string, string>("Guid", "MovieSceneTrackIdentifiers")
-                : new KeyValuePair<string, string>("Guid", "MovieSceneTrackIdentifier");
-            MapStructTypes["UserParameterRedirects"] = new KeyValuePair<string, string>("NiagaraVariable", "NiagaraVariable");
+                ? new KeyValuePair<string, string?>("Guid", "MovieSceneTrackIdentifiers")
+                : new KeyValuePair<string, string?>("Guid", "MovieSceneTrackIdentifier");
+            MapStructTypes["UserParameterRedirects"] = new KeyValuePair<string, string?>("NiagaraVariable", "NiagaraVariable");
 
             if (_mapStructTypesOverrides == null) return;
             foreach (var (key, value) in _mapStructTypesOverrides)

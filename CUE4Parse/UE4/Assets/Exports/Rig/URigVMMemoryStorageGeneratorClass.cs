@@ -9,7 +9,7 @@ public class URigVMMemoryStorageGeneratorClass : UClass
 {
     public ERigVMMemoryType MemoryType;
     // A list of descriptions for the property paths - used for serialization
-    public FRigVMPropertyPathDescription[] PropertyPathDescriptions;
+    public FRigVMPropertyPathDescription[] PropertyPathDescriptions = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

@@ -5,9 +5,9 @@ namespace CUE4Parse.UE4.Objects.PhysicsEngine;
 
 public class USkeletalBodySetup : UBodySetup
 {
-    public FName? BoneName;
-    public EPhysicsType PhysicsType;
-    public ECollisionTraceFlag CollisionTraceFlag;
+    public new FName? BoneName;
+    public new EPhysicsType PhysicsType;
+    public new ECollisionTraceFlag CollisionTraceFlag;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

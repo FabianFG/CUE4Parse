@@ -18,7 +18,7 @@ public class UExternalSource : UObject
         ExternalSourcePath = GetOrDefault<string>(nameof(ExternalSourcePath));
         if (GetOrDefault<byte[]>(nameof(Data)) is { } data)
         {
-            using var byteAr = new FWwiseArchive(ExternalSourcePath, data, Ar.Versions);
+            using var byteAr = new FWwiseArchive(ExternalSourcePath ?? Ar.Name, data, Ar.Versions);
             Data = new WwiseReader(byteAr, new WwiseArchiveSource());
         }
         FileHashString = GetOrDefault<string>(nameof(FileHashString));

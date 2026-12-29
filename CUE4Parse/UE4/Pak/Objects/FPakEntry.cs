@@ -21,6 +21,7 @@ public class FPakEntry : VfsEntry
     private const byte Flag_Encrypted = 0x01;
     private const byte Flag_Deleted = 0x02;
 
+    public long Offset { get; protected init; }
     public readonly long CompressedSize;
     public readonly long UncompressedSize;
     public override CompressionMethod CompressionMethod { get; }
@@ -162,7 +163,10 @@ public class FPakEntry : VfsEntry
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public FPakEntry(PakFileReader reader, string path, GenericBufferReader Ar, int offset) : base(reader, path)
+    public FPakEntry(PakFileReader reader, string path, GenericBufferReader Ar, int offset) : this(reader, string.Empty, path, Ar, offset) { }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public FPakEntry(PakFileReader reader, string folder, string name, GenericBufferReader Ar, int offset) : base(reader, folder, name)
     {
         // UE4 reference: FPakFile::DecodePakEntry()
         Ar.Seek(offset, SeekOrigin.Begin);

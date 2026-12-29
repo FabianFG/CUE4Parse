@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Plugins
     [DebuggerDisplay("{" + nameof(Amount) + "}")]
     public class UPluginManifest
     {
-        [J] public UPluginContents[] Contents { get; set; }
+        [J] public UPluginContents[] Contents { get; set; } = [];
 
         public int Amount => Contents.Length;
     }
@@ -14,8 +14,8 @@ namespace CUE4Parse.UE4.Plugins
     [DebuggerDisplay("{" + nameof(File) + "}")]
     public class UPluginContents
     {
-        [J] public string File { get; set; }
-        [J] public UPluginDescriptor Descriptor { get; set; }
+        [J] public string? File { get; set; }
+        [J] public UPluginDescriptor? Descriptor { get; set; }
     }
 
     [DebuggerDisplay("{" + nameof(CanContainContent) + "}")]

@@ -59,7 +59,7 @@ public class EmscriptenDataFileProvider(
             entries[name] = f;
         }
 
-        var osFiles = new Dictionary<string, GameFile>(PathComparer);
+        var osFiles = new GameFileSet(PathComparer);
 
         foreach (var kv in entries)
         {
@@ -94,11 +94,11 @@ public class EmscriptenDataFileProvider(
             }
 
             // Register local file only if it has a known extension
-            if (!GameFile.UeKnownExtensions.Contains(upperExt, StringComparer.OrdinalIgnoreCase))
+            if (!GameFile.UeKnownExtensionsSet.Contains(upperExt))
                 continue;
 
             var osFile = new StreamedGameFile(name, Slice(entry), Versions);
-            osFiles[osFile.Path] = osFile;
+            osFiles.Set(osFile);
         }
 
         Files.AddFiles(osFiles);

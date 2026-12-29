@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Assets.Exports.MetaSound;
 [StructFallback]
 public class FMetasoundFrontendClassInputDefault
 {
-    public FMetasoundFrontendLiteral Literal;
+    public FMetasoundFrontendLiteral? Literal;
     public FGuid PageID;
     
     public FMetasoundFrontendClassInputDefault(FStructFallback fallback)

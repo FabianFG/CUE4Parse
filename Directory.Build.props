@@ -7,7 +7,9 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <!--<TreatWarningsAsErrors>true</TreatWarningsAsErrors>-->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- TODO: Bump vulnerable packages to get rid of these -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1902;NU1903</WarningsNotAsErrors>
     <!--<GenerateDocumentationFile>false</GenerateDocumentationFile>-->
     <!--<PackageIcon>icon.png</PackageIcon>-->
     <PackageReadmeFile>README.md</PackageReadmeFile>
