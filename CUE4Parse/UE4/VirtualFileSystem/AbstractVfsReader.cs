@@ -150,6 +150,13 @@ namespace CUE4Parse.UE4.VirtualFileSystem
 
         public abstract void Dispose();
 
+        public int CompareTo(IVfsReader? other)
+        {
+            if (other is null) return 1;
+            var result = ReadOrder.CompareTo(other.ReadOrder);
+            return result != 0 ? result : StringComparer.OrdinalIgnoreCase.Compare(Name, other.Name);
+        }
+
         public override string ToString() => Path;
 
         public static int Write(char[] buffer, int offset, string value)

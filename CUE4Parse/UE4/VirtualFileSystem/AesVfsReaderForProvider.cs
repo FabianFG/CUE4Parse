@@ -9,7 +9,7 @@ public abstract partial class AbstractVfsReader
     {
         Mount(pathComparer);
 
-        files.AddFiles(Files, ReadOrder);
+        files.AddFiles(Files, this);
         vfsMounted?.Invoke(this, files.Count);
     }
 }

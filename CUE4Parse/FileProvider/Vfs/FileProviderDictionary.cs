@@ -12,9 +12,9 @@ namespace CUE4Parse.FileProvider.Vfs;
 
 public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
 {
-    private readonly struct FFileIndex(long readOrder, GameFileSet files, ulong[]? pathFilter)
+    private readonly struct FFileIndex(IVfsReader? vfs, GameFileSet files, ulong[]? pathFilter)
     {
-        public readonly long ReadOrder = readOrder;
+        public readonly IVfsReader? Vfs = vfs;
         public readonly GameFileSet Files = files;
         private readonly ulong[]? _pathFilter = pathFilter;
 
@@ -54,7 +54,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
 
         lock (_indicesBag)
         {
-            return _orderedIndices ??= _indicesBag.OrderByDescending(index => index.ReadOrder).ToArray();
+            return _orderedIndices ??= _indicesBag.OrderByDescending(index => index.Vfs).ToArray();
         }
     }
 
@@ -156,7 +156,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
         uptnls = uptnlList.AsReadOnly();
     }
 
-    public void AddFiles(GameFileSet files, long readOrder = 0)
+    public void AddFiles(GameFileSet files, IVfsReader? vfs = null)
     {
         files.ShareFolders(); // for files named from their full path (loose files, custom readers), each with its own folder string
 
@@ -173,12 +173,12 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
             // An optional segment cooked with index 0 replaces the package, it must not shadow it.
             var chunkId = ioEntry.ChunkId;
             if (chunkId._chunkIndex != 0 || ioEntry.IsOptionalPackage)
-                AddPackage(optionalSegmentIndex ??= GetOptionalSegmentPackageIndex(), chunkId.AsPackageId(), file, readOrder);
+                AddPackage(optionalSegmentIndex ??= GetOptionalSegmentPackageIndex(), chunkId.AsPackageId(), ioEntry);
             else
-                AddPackage(packageIndex ??= GetPackageIndex(), chunkId.AsPackageId(), file, readOrder);
+                AddPackage(packageIndex ??= GetPackageIndex(), chunkId.AsPackageId(), ioEntry);
         }
 
-        var index = new FFileIndex(readOrder, files, CreatePathFilter(files));
+        var index = new FFileIndex(vfs, files, CreatePathFilter(files));
         lock (_indicesBag)
         {
             _indicesBag.Add(index);
@@ -212,12 +212,12 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
     /// Indexes a package by id, keeping the one from the archive with the highest read order,
     /// the same archive a lookup by path picks, whatever order the archives are mounted in.
     /// </summary>
-    private static void AddPackage(ConcurrentDictionary<FPackageId, GameFile> packageIndex, FPackageId packageId, GameFile file, long readOrder)
+    private static void AddPackage(ConcurrentDictionary<FPackageId, GameFile> packageIndex, FPackageId packageId, FIoStoreEntry file)
     {
         packageIndex.AddOrUpdate(packageId,
-            static (_, arg) => arg.File,
-            static (_, existing, arg) => existing is VfsEntry { Vfs.ReadOrder: var existingReadOrder } && existingReadOrder > arg.ReadOrder ? existing : arg.File,
-            (File: file, ReadOrder: readOrder));
+            static (_, file) => file,
+            static (_, existing, file) => existing is VfsEntry { Vfs: var vfs } && vfs.CompareTo(file.Vfs) > 0 ? existing : file,
+            file);
     }
 
     /// <summary>
@@ -278,7 +278,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
 
     [Obsolete(PathsBuiltMessage)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public IEnumerator<KeyValuePair<string, GameFile>> GetEnumerator() => _indicesBag.OrderByDescending(index => index.ReadOrder).SelectMany(index => index.Files).Where(entry => !entry.Value.IsHidden).GetEnumerator();
+    public IEnumerator<KeyValuePair<string, GameFile>> GetEnumerator() => GetOrderedIndices().SelectMany(index => index.Files).Where(entry => !entry.Value.IsHidden).GetEnumerator();
 
     [Obsolete(PathsBuiltMessage)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -312,7 +312,7 @@ public class FileProviderDictionary : IReadOnlyDictionary<string, GameFile>
             _orig = orig;
         }
 
-        public IEnumerator<GameFile> GetEnumerator() => _orig._indicesBag.OrderByDescending(index => index.ReadOrder).SelectMany(index => index.Files.Values).Where(value => !value.IsHidden).GetEnumerator();
+        public IEnumerator<GameFile> GetEnumerator() => _orig.GetOrderedIndices().SelectMany(index => index.Files.Values).Where(value => !value.IsHidden).GetEnumerator();
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
