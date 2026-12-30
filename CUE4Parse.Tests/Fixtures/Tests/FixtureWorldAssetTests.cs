@@ -10,7 +10,7 @@ using CUE4Parse.UE4.Assets.Exports.WorldPartition;
 using CUE4Parse.UE4.Assets.Exports.WorldPartition.DataLayer;
 using CUE4Parse.UE4.Objects.Engine;
 using CUE4Parse.UE4.Objects.UObject;
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Meshes;
 using static CUE4Parse.Tests.Fixtures.FixtureTestUtilities;
 
 namespace CUE4Parse.Tests.Fixtures;

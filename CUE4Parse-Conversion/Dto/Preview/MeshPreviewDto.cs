@@ -1,8 +1,9 @@
 using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Versions;
+using CUE4Parse_Conversion.Dto.Meshes;
 using CUE4Parse_Conversion.Options;
 
-namespace CUE4Parse_Conversion.Dto;
+namespace CUE4Parse_Conversion.Dto.Preview;
 
 // Slim DTO for previewing meshes without the full data of a MeshLodDto
 public sealed partial class MeshPreviewDto

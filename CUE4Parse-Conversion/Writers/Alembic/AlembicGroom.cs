@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using CUE4Parse.Utils;
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Grooms;
 
 namespace CUE4Parse_Conversion.Writers.Alembic;
 

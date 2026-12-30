@@ -1,5 +1,5 @@
 using CUE4Parse.GameTypes.Nascar.Assets.Exports;
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Meshes;
 using CUE4Parse_Conversion.Formats.Meshes;
 using CUE4Parse.UE4.Objects.UObject;
 

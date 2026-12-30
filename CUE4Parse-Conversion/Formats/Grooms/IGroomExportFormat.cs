@@ -1,4 +1,4 @@
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Grooms;
 using CUE4Parse_Conversion.Options;
 
 namespace CUE4Parse_Conversion.Formats.Grooms;

@@ -1,5 +1,5 @@
 using CUE4Parse.UE4.Versions;
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Meshes;
 
 namespace CUE4Parse_Conversion.Options;
 
