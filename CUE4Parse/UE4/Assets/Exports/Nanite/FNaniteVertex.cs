@@ -101,7 +101,7 @@ public class FNaniteVertex
 
     internal void ReadAttributeData(FArchive Ar, BitStreamReader bitStreamReader, FCluster cluster)
     {
-        Attributes = new FNaniteVertexAttributes();
+        Attributes = new FNaniteVertexAttributes(cluster.NumUVs);
 
         // parses normals
         uint normalBits = bitStreamReader.Read(Ar, 2 * (int) cluster.NormalPrecision,

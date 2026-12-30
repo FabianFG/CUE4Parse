@@ -15,22 +15,20 @@ public partial class MeshLodDto<TVertex>
             sections[i] = new MeshSectionDto(i, 0, 0, true);
         }
 
-        // pass 1: count the number of faces for each section
-        Parallel.ForEach(clusters, cluster =>
+        foreach (var cluster in clusters)
         {
             if (!cluster.ShouldUseMaterialTable())
             {
-                Interlocked.Add(ref sections[cluster.Material0Index].NumFaces, (int) cluster.Material0Length);
-                Interlocked.Add(ref sections[cluster.Material1Index].NumFaces, (int) cluster.Material1Length);
-                Interlocked.Add(ref sections[cluster.Material2Index].NumFaces, (int) (cluster.NumTris - (cluster.Material1Length + cluster.Material0Length)));
+                sections[cluster.Material0Index].NumFaces += (int) cluster.Material0Length;
+                sections[cluster.Material1Index].NumFaces += (int) cluster.Material1Length;
+                sections[cluster.Material2Index].NumFaces += (int) (cluster.NumTris - (cluster.Material1Length + cluster.Material0Length));
             }
             else foreach (FMaterialRange range in cluster.MaterialRanges)
             {
-                Interlocked.Add(ref sections[range.MaterialIndex].NumFaces, (int) range.TriLength);
+                sections[range.MaterialIndex].NumFaces += (int) range.TriLength;
             }
-        });
+        }
 
-        // Create trackers for write positions for each material since we are working in parallel.
         var triBufferWriteOffsets = new int[sections.Length];
         for (int i = 1; i < sections.Length; i++)
         {
@@ -47,11 +45,11 @@ public partial class MeshLodDto<TVertex>
             extraUvs[i] = new FMeshUVFloat[vertices.Length];
         }
 
-        // pass 2: assign vertices and indices
         var vertOffsetTracker = 0u;
-        Parallel.ForEach(clusters, cluster =>
+        foreach (var cluster in clusters)
         {
-            var globalVertOffset = Interlocked.Add(ref vertOffsetTracker, cluster.NumVerts) - cluster.NumVerts;
+            var globalVertOffset = vertOffsetTracker;
+            vertOffsetTracker += cluster.NumVerts;
 
             for (var i = 0u; i < cluster.Vertices.Length; i++)
             {
@@ -60,7 +58,8 @@ public partial class MeshLodDto<TVertex>
                 var vertOffset = i + globalVertOffset;
                 vertices[vertOffset] = TNaniteVertex.FromNanite(vert.Pos, attributes, cluster.bHasTangents);
 
-                for (var j = 0; j < extraUvs.Length; j++)
+                var extraUvCount = Math.Min(extraUvs.Length, attributes.UVs.Length - 1);
+                for (var j = 0; j < extraUvCount; j++)
                 {
                     extraUvs[j][vertOffset].U = attributes.UVs[j + 1].X;
                     extraUvs[j][vertOffset].V = attributes.UVs[j + 1].Y;
@@ -84,7 +83,8 @@ public partial class MeshLodDto<TVertex>
             {
                 if (triLength <= 0) return;
 
-                var writeAt = FetchAdd(ref triBufferWriteOffsets[matIndex], (int) triLength * 3);
+                var writeAt = triBufferWriteOffsets[matIndex];
+                triBufferWriteOffsets[matIndex] = writeAt + (int) triLength * 3;
                 for (long t = 0; t < triLength; t++, writeAt += 3)
                 {
                     indices[writeAt + 0] = cluster.TriIndices[triStart + t].X + globalVertOffset;
@@ -92,10 +92,8 @@ public partial class MeshLodDto<TVertex>
                     indices[writeAt + 2] = cluster.TriIndices[triStart + t].Z + globalVertOffset;
                 }
             }
-        });
+        }
 
         return new MeshLodDto<TNaniteVertex>(owner, options, uint.MaxValue, indices, vertices, sections, extraUvs, vertexColors, 1.0f, false);
-
-        int FetchAdd(ref int location, int value) => Interlocked.Add(ref location, value) - value;
     }
 }

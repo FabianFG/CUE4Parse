@@ -20,7 +20,7 @@ public class FNaniteStreamableData
     [JsonIgnore] public long GPUPageHeaderOffset = -1;
     [JsonIgnore] public readonly int NumClusters;
 
-    public FNaniteStreamableData(FByteArchive Ar, FNaniteResources resources, uint pageIndex)
+    public FNaniteStreamableData(FByteArchive Ar, FNaniteResources resources, uint pageIndex, bool highQualityTrianglesOnly = false)
     {
         FixupChunk = new FFixupChunk(Ar);
 
@@ -99,14 +99,15 @@ public class FNaniteStreamableData
 
         for (uint clusterIndex = 0; clusterIndex < NumClusters; clusterIndex++)
         {
-            if (Clusters[clusterIndex].bVoxel) continue;
-            Clusters[clusterIndex].Decode(Ar, this, clusterIndex);
+            var cluster = Clusters[clusterIndex];
+            if (cluster.bVoxel) continue;
+            cluster.Decode(Ar, this, clusterIndex, !highQualityTrianglesOnly || cluster.IsHighQuality);
         }
 
         // resolve vertex references once all basic data is parsed
         for (uint clusterIndex = 0; clusterIndex < Clusters.Length; clusterIndex++)
         {
-            Clusters[clusterIndex].ResolveVertexReferences(Ar, resources, this, ClusterDiskHeaders[clusterIndex], resources.PageStreamingStates[pageIndex]);
+            Clusters[clusterIndex].ResolveVertexReferences(Ar, resources, this, ClusterDiskHeaders[clusterIndex], resources.PageStreamingStates[pageIndex], highQualityTrianglesOnly);
         }
     }
 }

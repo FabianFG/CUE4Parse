@@ -1,11 +1,11 @@
 ﻿using System;
 using System.IO;
 using System.IO.Compression;
+using CUE4Parse.Compression;
 using CUE4Parse.UE4.Writers;
 using CUE4Parse_Conversion.Options;
 using CUE4Parse_Conversion.Writers.UEFormat.Enums;
 using CUE4Parse_Conversion.Writers.UEFormat.Structs;
-using ZstdSharp;
 
 namespace CUE4Parse_Conversion.Writers.UEFormat;
 
@@ -30,28 +30,37 @@ public abstract class UEFormatExport(string objectName, string objectPath, Expor
     public void Save(FArchiveWriter archive)
     {
         var header = new FUEFormatHeader(Identifier, _objectName, _objectPath, CompressionFormat);
-        var data = Ar.GetBuffer();
+        var data = Ar.GetBufferAsSpan();
         header.UncompressedSize = data.Length;
 
-        var compressedData = header.CompressionFormat switch
+        if (header.CompressionFormat == EFileCompressionFormat.ZSTD)
         {
-            EFileCompressionFormat.GZIP => GzipCompress(data),
-            EFileCompressionFormat.ZSTD => new Compressor(ZSTD_LEVEL).Wrap(data),
-            _ => data
-        };
-        header.CompressedSize = compressedData.Length;
+            ZstdHelper.Compress(data, ZSTD_LEVEL, compressed => WritePayload(archive, header, compressed));
+            return;
+        }
 
-        header.Serialize(archive);
-        archive.Write(compressedData);
+        if (header.CompressionFormat == EFileCompressionFormat.GZIP)
+        {
+            WritePayload(archive, header, GzipCompress(data));
+            return;
+        }
+
+        WritePayload(archive, header, data);
     }
 
-    private static byte[] GzipCompress(byte[] src)
+    private static void WritePayload(FArchiveWriter archive, FUEFormatHeader header, ReadOnlySpan<byte> payload)
+    {
+        header.CompressedSize = payload.Length;
+        header.Serialize(archive);
+        archive.Write(payload);
+    }
+
+    private static byte[] GzipCompress(ReadOnlySpan<byte> src)
     {
         using var outStream = new MemoryStream();
-        using var srcStream = new MemoryStream(src);
-        using (var gzipStream = new GZipStream(outStream, CompressionMode.Compress))
+        using (var gzipStream = new GZipStream(outStream, CompressionMode.Compress, leaveOpen: true))
         {
-            srcStream.CopyTo(gzipStream);
+            gzipStream.Write(src);
         }
 
         return outStream.ToArray();

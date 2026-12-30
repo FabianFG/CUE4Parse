@@ -305,27 +305,19 @@ public class FCluster
         }
     }
 
-    public void Decode(FArchive Ar, FNaniteStreamableData? page, uint clusterIndex)
+    public bool IsHighQuality => EdgeLength < 0.0f;
+
+    public void Decode(FArchive Ar, FNaniteStreamableData? page, uint clusterIndex, bool decodeTriangles = true)
     {
         FClusterDiskHeader clusterDiskHeader = page.ClusterDiskHeaders[clusterIndex];
-        // read the material table
-        if (ShouldUseMaterialTable())
+        if (decodeTriangles)
         {
-            Ar.Position = page.GPUPageHeaderOffset + MaterialTableOffset * 4;
-            MaterialRanges = Ar.ReadArray((int) MaterialTableLength, () => new FMaterialRange(Ar.Read<uint>()));
+            DecodeTriangles(Ar, page, clusterDiskHeader, clusterIndex);
         }
-
-        // parse triangle indices
-        TriIndices = new FUIntVector[NumTris];
-        for (uint triIndex = 0; triIndex < NumTris; triIndex++)
+        else
         {
-            (uint x, uint y, uint z) = GetTriangleIndices(Ar, page, clusterDiskHeader, clusterIndex, triIndex);
-            if (y < Math.Min(x, z))
-                (x, y, z) = (y, z, x);
-            else if (z < Math.Min(x, y))
-                (x, y, z) = (z, x, y);
-
-            TriIndices[triIndex] = new FUIntVector(x, y, z);
+            TriIndices = [];
+            MaterialRanges = [];
         }
 
         // identify vertex identification types
@@ -443,7 +435,7 @@ public class FCluster
                 vertex.RawPos = new FIntVector(Value[0], Value[1], Value[2]) + PosStart;
                 vertex.Pos = vertex.RawPos * PosScale;
 
-                var Attributes = new FNaniteVertexAttributes();
+                var Attributes = new FNaniteVertexAttributes(NumUVs);
                 // parses normals
                 Value = LMHReader.Read(normalLowMidHighOffsets, normalBytesPerValue, 2, nonRefVertexIndex, ref prevPassNormal) & normalMask;
                 uint packedNormal = (uint) ((Value[1] << (int) NormalPrecision) | Value[0]);
@@ -474,7 +466,6 @@ public class FCluster
                     Attributes.Color = colorMin;
                 }
 
-                if (NumUVs > NANITE_MAX_UVS) Attributes.UVs = new FVector2D[NumUVs];
                 for (uint texCoordIndex = 0; texCoordIndex < NumUVs; texCoordIndex++)
                 {
                     Value = LMHReader.Read(texCoordLowMidHighBaseOffsets[texCoordIndex], UVRanges[texCoordIndex].TexCoordBytesPerValue, 2, nonRefVertexIndex, ref prevPassUVs[texCoordIndex]) & texCoordMask[texCoordIndex];
@@ -512,6 +503,31 @@ public class FCluster
             vertex.ReadAttributeData(Ar, reader, this);
 
             Vertices[vertexIndex] = vertex;
+        }
+    }
+
+    private void DecodeTriangles(FArchive Ar, FNaniteStreamableData page, FClusterDiskHeader clusterDiskHeader, uint clusterIndex)
+    {
+        if (ShouldUseMaterialTable())
+        {
+            Ar.Position = page.GPUPageHeaderOffset + MaterialTableOffset * 4;
+            MaterialRanges = Ar.ReadArray((int) MaterialTableLength, () => new FMaterialRange(Ar.Read<uint>()));
+        }
+        else
+        {
+            MaterialRanges = [];
+        }
+
+        TriIndices = new FUIntVector[NumTris];
+        for (uint triIndex = 0; triIndex < NumTris; triIndex++)
+        {
+            (uint x, uint y, uint z) = GetTriangleIndices(Ar, page, clusterDiskHeader, clusterIndex, triIndex);
+            if (y < Math.Min(x, z))
+                (x, y, z) = (y, z, x);
+            else if (z < Math.Min(x, y))
+                (x, y, z) = (z, x, y);
+
+            TriIndices[triIndex] = new FUIntVector(x, y, z);
         }
     }
 
@@ -699,7 +715,7 @@ public class FCluster
     /// <returns>True if the material table should be referenced instead.</returns>
     public bool ShouldUseMaterialTable() => Material0Length == 0;
 
-    public void ResolveVertexReferences(FArchive Ar, FNaniteResources resources, FNaniteStreamableData page, FClusterDiskHeader clusterDiskHeader, FPageStreamingState pageStreamingState)
+    public void ResolveVertexReferences(FArchive Ar, FNaniteResources resources, FNaniteStreamableData page, FClusterDiskHeader clusterDiskHeader, FPageStreamingState pageStreamingState, bool highQualityTrianglesOnly = false)
     {
         int prevRefVertexIndex = 0;
         for (int refVertexIndex = 0; refVertexIndex < clusterDiskHeader.NumVertexRefs; refVertexIndex++)
@@ -731,7 +747,7 @@ public class FCluster
             if (isParentRef)
             {
                 parentGPUPageIndex = resources.PageDependencies[pageStreamingState.DependenciesStart + (parentPageIndex - 1)];
-                srcCluster = resources.GetPage(parentGPUPageIndex).Clusters[srcLocalClusterIndex];
+                srcCluster = resources.GetPage(parentGPUPageIndex, highQualityTrianglesOnly).Clusters[srcLocalClusterIndex];
                 realSrcVertexIndex = srcCodedVertexIndex;
             }
             else

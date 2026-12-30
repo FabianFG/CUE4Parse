@@ -110,12 +110,17 @@ public class FNaniteResources
 
     public void LoadAllPages()
     {
+        LoadAllPages(false);
+    }
+
+    public void LoadAllPages(bool highQualityTrianglesOnly)
+    {
         if (Archive.Owner?.Provider?.ReadNaniteData == true && PageStreamingStates.Length > 0)
         {
             LoadedPages = new FNaniteStreamableData[PageStreamingStates.Length];
             for (uint i = 0; i < PageStreamingStates.Length; i++)
             {
-                GetPage(i);
+                GetPage(i, highQualityTrianglesOnly);
             }
         }
     }
@@ -128,13 +133,13 @@ public class FNaniteResources
         }
     }
 
-    public FNaniteStreamableData? GetPage(uint pageIndex)
+    public FNaniteStreamableData? GetPage(uint pageIndex, bool highQualityTrianglesOnly = false)
     {
         if (pageIndex >= PageStreamingStates.Length) return null;
 
         if (LoadedPages[pageIndex] == null && !FailedPages.Contains(pageIndex))
         {
-            if (TryLoadPage(pageIndex, out var page))
+            if (TryLoadPage(pageIndex, out var page, highQualityTrianglesOnly))
                 LoadedPages[pageIndex] = page;
             else
                 FailedPages.Add(pageIndex);
@@ -143,7 +148,9 @@ public class FNaniteResources
         return LoadedPages[pageIndex];
     }
 
-    public bool TryLoadPage(uint pageIndex, out FNaniteStreamableData? outPage)
+    public bool TryLoadPage(uint pageIndex, out FNaniteStreamableData? outPage) => TryLoadPage(pageIndex, out outPage, false);
+
+    private bool TryLoadPage(uint pageIndex, out FNaniteStreamableData? outPage, bool highQualityTrianglesOnly)
     {
         if (pageIndex >= LoadedPages.Length)
         {
@@ -172,7 +179,7 @@ public class FNaniteResources
             Buffer.BlockCopy(pageIndex < NumRootPages ? RootData : StreamablePages.Data, (int) page.BulkOffset, buffer, 0, (int) page.BulkSize);
 
             using var pageArchive = new FByteArchive($"NaniteStreamablePage{pageIndex}", buffer, versionContainer);
-            outPage = new FNaniteStreamableData(pageArchive, this, pageIndex);
+            outPage = new FNaniteStreamableData(pageArchive, this, pageIndex, highQualityTrianglesOnly);
         }
         catch (Exception ex)
         {

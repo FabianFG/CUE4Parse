@@ -15,6 +15,6 @@ public class FDataAttribute : FArchiveWriter, ISerializable
     {
         Name.Serialize(Ar);
         Ar.Write((int) Length);
-        Ar.Write(GetBuffer());
+        Ar.Write(GetBufferAsSpan());
     }
 }

@@ -16,9 +16,26 @@ public class FArchiveWriter : BinaryWriter
     }
 
     public byte[] GetBuffer() => _memoryData.ToArray();
+    public ReadOnlySpan<byte> GetBufferAsSpan() => _memoryData.GetBuffer().AsSpan(0, (int) _memoryData.Length);
 
     public long Length => _memoryData.Length;
     public long Position => _memoryData.Position;
+
+    public void WriteAt(int position, ReadOnlySpan<byte> value)
+    {
+        if (position < 0 || position > _memoryData.Length - value.Length)
+            throw new ArgumentOutOfRangeException(nameof(position));
+
+        value.CopyTo(_memoryData.GetBuffer().AsSpan(position, value.Length));
+    }
+
+    public void WriteAt(int position, int value)
+    {
+        Span<byte> bytes = stackalloc byte[4];
+        if (bUseBigEndian) BinaryPrimitives.WriteInt32BigEndian(bytes, value);
+        else BinaryPrimitives.WriteInt32LittleEndian(bytes, value);
+        WriteAt(position, bytes);
+    }
 
     public override void Write(short value)
     {

@@ -121,11 +121,11 @@ public abstract class MeshDto<TVertex> : ObjectDto where TVertex : struct, IMesh
 
     protected void ParseNaniteResources<TNaniteVertex>(MeshDto<TNaniteVertex> owner, FNaniteResources nanite, ExportOptions options) where TNaniteVertex : struct, IMeshVertex, INaniteVertex<TNaniteVertex>
     {
-        nanite.LoadAllPages();
+        nanite.LoadAllPages(options.MeshQuality == EMeshQuality.Highest);
 
         // Identify all high quality clusters
         var clusters = nanite.LoadedPages.Where(p => p != null)
-            .SelectMany(p => p!.Clusters).Where(x => x.EdgeLength < 0.0f)
+            .SelectMany(p => p!.Clusters).Where(x => x.IsHighQuality)
             .ToArray();
 
         // Check if we even have tris to parse.
@@ -169,11 +169,9 @@ public abstract class MeshDto<TVertex> : ObjectDto where TVertex : struct, IMesh
             }
         }
 
-        // aggressively garbage collect since the asset is re-parsed every time by FModel
         // we don't need most of this data to still exist post mesh export anyway.
         // we also don't want that to json serialize anyway since 400mb+ json files are no fun.
         nanite.UnloadAllPages();
-        GC.Collect();
 
         void Clamp(ref uint materialIndex)
         {
