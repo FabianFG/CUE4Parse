@@ -1,5 +1,6 @@
 using CUE4Parse_Conversion.Writers.ActorX.Structs;
 using CUE4Parse_Conversion.Writers.ActorX.Structs.Animations;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Writers;
 
@@ -25,7 +26,7 @@ public sealed class ActorXAnim()
         _archive.SerializeChunkHeader(mainHdr, "ANIMHEAD");
 
         var sequence = anim.Sequences[seqIdx];
-        var refSkeleton = anim.Skeleton.ReferenceSkeleton;
+        var refSkeleton = anim.Skeleton.ReferenceSkeleton ?? throw new ParserException($"Missing reference skeleton for {anim.Skeleton.Name}");
         var numBones = anim.Skeleton.BoneCount;
         var parentScales = refSkeleton.GetParentScales(sequence); // PSA has no bone scale, see BoneScaleExtensions
 

@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Engine;
 
 public class UGuidCache : UObject
 {
-    public Dictionary<FName, FGuid> PackageGuidMap;
+    public Dictionary<FName, FGuid> PackageGuidMap = [];
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);

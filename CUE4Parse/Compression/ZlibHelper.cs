@@ -28,12 +28,12 @@ public static class ZlibHelper
     public static void Initialize(string? path = null)
         => InitializeAsync(path).GetAwaiter().GetResult();
 
-    public static async Task InitializeAsync(string? path = null, CancellationToken cancellationToken = default)
+    public static async Task InitializeAsync(string? path = null, CancellationToken ct = default)
     {
         if (Instance is not null) return;
 
         var dllPath = Path.GetFullPath(string.IsNullOrWhiteSpace(path) ? DllName : path);
-        if (!await DownloadDllAsync(dllPath, null, cancellationToken).ConfigureAwait(false))
+        if (!await DownloadDllAsync(dllPath, null, ct).ConfigureAwait(false))
         {
             Log.Warning("Zlib decompression failed: unable to download zlib-ng dll");
             return;
@@ -79,7 +79,7 @@ public static class ZlibHelper
     public static Task<bool> DownloadDllAsync(string? path, string? url = null)
         => DownloadDllAsync(path, url, CancellationToken.None);
 
-    public static async Task<bool> DownloadDllAsync(string? path, string? url, CancellationToken cancellationToken)
+    public static async Task<bool> DownloadDllAsync(string? path, string? url, CancellationToken ct)
     {
         var dllPath = string.IsNullOrWhiteSpace(path) ? DllName : path;
         if (File.Exists(dllPath)) return true;
@@ -88,21 +88,21 @@ public static class ZlibHelper
         try
         {
             using var dllResponse = await HttpUtils.DownloadClient
-                .GetAsync(resolvedUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                .GetAsync(resolvedUrl, HttpCompletionOption.ResponseHeadersRead, ct)
                 .ConfigureAwait(false);
             dllResponse.EnsureSuccessStatusCode();
 
             await using var dllFs = File.Create(dllPath);
             if (resolvedUrl.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
             {
-                await using var contentStream = await dllResponse.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+                await using var contentStream = await dllResponse.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
                 await using var gzipStream = new GZipStream(contentStream, CompressionMode.Decompress, leaveOpen: false);
-                await gzipStream.CopyToAsync(dllFs, cancellationToken).ConfigureAwait(false);
+                await gzipStream.CopyToAsync(dllFs, ct).ConfigureAwait(false);
             }
             else
             {
-                await using var contentStream = await dllResponse.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-                await contentStream.CopyToAsync(dllFs, cancellationToken).ConfigureAwait(false);
+                await using var contentStream = await dllResponse.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+                await contentStream.CopyToAsync(dllFs, ct).ConfigureAwait(false);
             }
 
             if (OperatingSystem.IsLinux())

@@ -5,7 +5,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Niagara;
 
 public class UNiagaraScript : UNiagaraScriptBase
 {
-    public FNiagaraShaderScript[]? LoadedScriptResources;
+    public FNiagaraShaderScript[] LoadedScriptResources = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

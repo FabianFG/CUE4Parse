@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Assets.Exports.MetaSound;
 public class FMetasoundFrontendVertexLiteral
 {
     public FGuid VertexID;
-    public FMetasoundFrontendLiteral Value;
+    public FMetasoundFrontendLiteral? Value;
     
     public FMetasoundFrontendVertexLiteral(FStructFallback fallback)
     {

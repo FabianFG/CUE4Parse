@@ -23,7 +23,7 @@ public class FConstraintInstance
     public FRotator AngularRotationOffset;
     public bool bScaleLinearLimits;
 
-    public FConstraintProfileProperties ProfileInstance;
+    public FConstraintProfileProperties? ProfileInstance;
 
     public FConstraintInstance(FStructFallback fallback)
     {
@@ -60,9 +60,9 @@ public class FConstraintProfileProperties
     public float AngularPlasticityThreshold;
     public float ContactTransferScale;
 
-    public FLinearConstraint LinearLimit;
-    public FConeConstraint ConeLimit;
-    public FTwistConstraint TwistLimit;
+    public FLinearConstraint? LinearLimit;
+    public FConeConstraint? ConeLimit;
+    public FTwistConstraint? TwistLimit;
 
     public bool bDisableCollision;
     public bool bParentDominates;
@@ -74,8 +74,8 @@ public class FConstraintProfileProperties
     public bool bLinearBreakable;
     public bool bLinearPlasticity;
 
-    public FLinearDriveConstraint LinearDrive;
-    public FAngularDriveConstraint AngularDrive;
+    public FLinearDriveConstraint? LinearDrive;
+    public FAngularDriveConstraint? AngularDrive;
 
     public EConstraintPlasticityType LinearPlasticityType;
 

@@ -18,6 +18,7 @@ public class FixtureAnimationTests
             "CUE4ParseFixtures/Content/Fixtures/Animations/SKEL_Fixture.uasset",
             "SKEL_Fixture");
 
+        Assert.NotNull(skeleton.ReferenceSkeleton);
         AssertReferenceSkeleton(skeleton.ReferenceSkeleton);
         Assert.Equal(3, skeleton.BoneCount);
 
@@ -43,6 +44,7 @@ public class FixtureAnimationTests
 
         Assert.Equal(1.0f, sequence.SequenceLength);
         Assert.Equal(1.25f, sequence.RateScale);
+        Assert.NotNull(sequence.Skeleton);
         Assert.True(sequence.Skeleton.TryLoad<USkeleton>(out var skeleton));
         Assert.Equal("SKEL_Fixture", skeleton.Name);
         Assert.Equal([0, 1, 2],
@@ -65,8 +67,9 @@ public class FixtureAnimationTests
 
         var slot = Assert.Single(montage.SlotAnimTracks);
         Assert.Equal("FixtureSlot", slot.SlotName.Text);
+        Assert.NotNull(slot.AnimTrack);
         var segment = Assert.Single(slot.AnimTrack.AnimSegments);
-        Assert.Equal("AS_Fixture", Assert.IsType<UAnimSequence>(segment.AnimReference.Load<UAnimSequence>()).Name);
+        Assert.Equal("AS_Fixture", Assert.IsType<UAnimSequence>(segment.AnimReference?.Load<UAnimSequence>()).Name);
         Assert.Equal(0.0f, segment.StartPos);
         Assert.Equal(0.0f, segment.AnimStartTime);
         Assert.Equal(1.0f, segment.AnimEndTime);
@@ -91,11 +94,12 @@ public class FixtureAnimationTests
             "CUE4ParseFixtures/Content/Fixtures/Animations/AC_Fixture.uasset",
             "AC_Fixture");
 
+        Assert.NotNull(composite.AnimationTrack);
         Assert.Equal(2, composite.AnimationTrack.AnimSegments.Length);
         var first = composite.AnimationTrack.AnimSegments[0];
         var second = composite.AnimationTrack.AnimSegments[1];
         Assert.All(composite.AnimationTrack.AnimSegments, segment =>
-            Assert.Equal("AS_Fixture", Assert.IsType<UAnimSequence>(segment.AnimReference.Load()).Name));
+            Assert.Equal("AS_Fixture", Assert.IsType<UAnimSequence>(segment.AnimReference?.Load()).Name));
         Assert.Equal((0f, 1f, 1f, 1),
             (first.AnimStartTime, first.AnimEndTime, first.AnimPlayRate, first.LoopingCount));
         Assert.Equal((0f, 1f, 0.5f, 2),
@@ -138,6 +142,7 @@ public class FixtureAnimationTests
             "CUE4ParseFixtures/Content/Fixtures/Animations/PA_Fixture.uasset",
             "PA_Fixture");
 
+        Assert.NotNull(poseAsset.PoseContainer);
         Assert.Equal(Enumerable.Range(0, 31).Select(index => $"Pose_{index}"),
             poseAsset.PoseContainer.GetPoseNames());
         Assert.Equal(["Root", "Joint_1", "Joint_2"],

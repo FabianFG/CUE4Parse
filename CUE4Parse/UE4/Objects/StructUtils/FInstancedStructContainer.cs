@@ -6,14 +6,14 @@ namespace CUE4Parse.UE4.Objects.StructUtils;
 
 public struct FInstancedStructContainer : IUStruct
 {
-    public FStructFallback[]? Structs;
+    public FStructFallback?[] Structs = [];
 
     public FInstancedStructContainer(FAssetArchive Ar)
     {
         var version = Ar.Read<EVersion>();
 
         FPackageIndex[] Items = Ar.ReadArray(() => new FPackageIndex(Ar));
-        Structs = new FStructFallback[Items.Length];
+        Structs = new FStructFallback?[Items.Length];
         for (int index = 0; index < Items.Length; index++)
         {
             var item = Items[index];

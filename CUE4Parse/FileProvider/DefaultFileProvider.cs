@@ -1,6 +1,7 @@
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.FileProvider.Vfs;
 using CUE4Parse.UE4.IO;
+using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.Utils;
 
@@ -90,6 +91,7 @@ namespace CUE4Parse.FileProvider
             // In .uproject mode, we must recursively look for files
             option = uproject != null ? SearchOption.AllDirectories : option;
 
+            var onDemandTocs = new List<string>();
             foreach (var file in directory.EnumerateFiles("*.*", option))
             {
                 var upperExt = file.Extension.SubstringAfter('.').ToUpper();
@@ -110,8 +112,7 @@ namespace CUE4Parse.FileProvider
 
                 if (uproject is null && OnDemandOptions is not null && upperExt is "UONDEMANDTOC")
                 {
-                    var ioChunkTok = new IoChunkToc(file.FullName, Versions);
-                    RegisterVfs(ioChunkTok);
+                    onDemandTocs.Add(file.FullName);
                     continue;
                 }
 
@@ -129,6 +130,16 @@ namespace CUE4Parse.FileProvider
 
                 var osFile = new OsGameFile(directory, file, mountPoint, Versions);
                 osFiles.Set(osFile);
+            }
+
+            var buffer = Array.Empty<byte>();
+            foreach (var file in onDemandTocs)
+            {
+                using var stream = File.OpenRead(file);
+                var length = (int) stream.Length;
+                if (buffer.Length < length) buffer = new byte[length];
+                stream.ReadExactly(buffer, 0, length);
+                RegisterVfs(new IoChunkToc(new FByteArchive(file, buffer, length, Versions)));
             }
 
             return new LooseFileDiscovery(osFiles, packageCount);

@@ -6,8 +6,8 @@ namespace CUE4Parse.UE4.Assets.Exports.MetaSound;
 [StructFallback]
 public class FMetasoundFrontendClassMetadata
 {
-    public FMetasoundFrontendClassName ClassName;
-    public FMetasoundFrontendVersionNumber Version;
+    public FMetasoundFrontendClassName? ClassName;
+    public FMetasoundFrontendVersionNumber? Version;
     public EMetasoundFrontendClassType Type;
     public EMetasoundFrontendClassAccessFlags AccessFlags;
 

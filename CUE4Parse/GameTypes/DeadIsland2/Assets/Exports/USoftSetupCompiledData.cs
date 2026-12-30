@@ -7,8 +7,8 @@ namespace CUE4Parse.GameTypes.DeadIsland2.Assets.Exports;
 
 public class USoftSetupCompiledData : UObject
 {
-    public FVector4[] Particles;
-    public FTransform[] Transforms;
+    public FVector4[] Particles = [];
+    public FTransform[] Transforms = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

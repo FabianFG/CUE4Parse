@@ -23,7 +23,7 @@ public class FOW2ObjectProperty : ObjectProperty
 public class FOW2FPropertyTag : FPropertyTag
 {
     
-    public FPropertryDataObjectContainer Objects;
+    public FPropertryDataObjectContainer? Objects;
     public bool bHasVersion;
     public bool bIsDefault;
     public FOW2FPropertyTag(FAssetArchive Ar)
@@ -73,14 +73,16 @@ public class FOW2FPropertyTag : FPropertyTag
             }
 #endif
         }
+#if DEBUG
         catch (ParserException e)
         {
-#if DEBUG
             if (objectAr.Position != objectAr.Length)
             {
                 Log.Warning(e, "Failed to read FPropertyTagType {0} {1}, skipping it", TagData?.ToString() ?? PropertyType.Text, Name.Text);
             }
-#endif
         }
+#else
+        catch (ParserException) { }
+#endif
     }
 }

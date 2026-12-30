@@ -16,7 +16,7 @@ public class UAkMediaAsset : UObject
         base.Deserialize(Ar, validPos);
 
         ID = GetOrDefault<uint>(nameof(ID), comparisonType: StringComparison.OrdinalIgnoreCase);
-        MediaName = GetOrDefault<string>(nameof(MediaName));
+        MediaName = GetOrDefault(nameof(MediaName), string.Empty);
         CurrentMediaAssetData = new FPackageIndex(Ar);
 
         if (Ar.Game is GAME_GearsofWarEDay && GetOrDefault<byte>("TCCookedWithData") == 1)

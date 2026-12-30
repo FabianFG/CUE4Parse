@@ -420,7 +420,7 @@ public class AWindDirectionalSource : AInfo;
 
 public class AWorldDataLayers : AInfo
 {
-    public FPackageIndex[] DataLayerInstances;
+    public FPackageIndex[] DataLayerInstances = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -439,7 +439,7 @@ public class AWorldPartitionVolume : AVolume;
 public class AWorldSettings : AInfo
 {
     public FPackageIndex? WorldPartition { get; private set; }
-    public FPackageIndex[]? StreamingLevels { get; private set; }
+    public FPackageIndex[] StreamingLevels { get; private set; } = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -447,6 +447,6 @@ public class AWorldSettings : AInfo
         base.Deserialize(Ar, validPos);
 
         WorldPartition = GetOrDefault<FPackageIndex?>(nameof(WorldPartition));
-        StreamingLevels = GetOrDefault<FPackageIndex[]?>(nameof(StreamingLevels));
+        StreamingLevels = GetOrDefault<FPackageIndex[]>(nameof(StreamingLevels), []);
     }
 }

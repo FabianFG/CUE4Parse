@@ -23,11 +23,11 @@ public class USwfMovie : UObject
         bPackTextures = GetOrDefault<bool>(nameof(bPackTextures));
         PackTextureSize = GetOrDefault<int>(nameof(PackTextureSize));
         TextureRescale = GetOrDefault<EFlashTextureRescale>(nameof(TextureRescale));
-        TextureFormat = GetOrDefault<string>(nameof(TextureFormat));
-        SourceFile = GetOrDefault<string>(nameof(SourceFile));
-        SourceFileTimestamp = GetOrDefault<string>(nameof(SourceFileTimestamp));
+        TextureFormat = GetOrDefault(nameof(TextureFormat), string.Empty);
+        SourceFile = GetOrDefault(nameof(SourceFile), string.Empty);
+        SourceFileTimestamp = GetOrDefault(nameof(SourceFileTimestamp), string.Empty);
         RawData = GetOrDefault<byte[]>(nameof(RawData), []);
-        ReferencedAssetNames = GetOrDefault<string[]>(nameof(ReferencedAssetNames));
+        ReferencedAssetNames = GetOrDefault<string[]>(nameof(ReferencedAssetNames), []);
     }
 
     protected internal override void WriteJson(JsonWriter writer, JsonSerializer serializer)

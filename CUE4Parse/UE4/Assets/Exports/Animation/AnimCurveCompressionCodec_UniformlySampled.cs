@@ -37,21 +37,14 @@ public class UAnimCurveCompressionCodec_UniformlySampled : UAnimCurveCompression
         {
             var curveKeys = animatedSamplesSpan.Slice(animatedCurveIndex * numSamples, numSamples);
 
-            var floatCurve = new FFloatCurve
-            {
-                CurveName = names[curveIndex].DisplayName,
-                FloatCurve = new FRichCurve
-                {
-                    Keys = new FRichCurveKey[numSamples]
-                }
-            };
+            var curve = new FRichCurve { Keys = new FRichCurveKey[numSamples] };
 
             var bIsConstant = constantCurvesBitset.Get(curveIndex);
             if (bIsConstant)
             {
                 for (var sampleIndex = 0; sampleIndex < numSamples; sampleIndex++)
                 {
-                    floatCurve.FloatCurve.Keys[sampleIndex] = new FRichCurveKey
+                    curve.Keys[sampleIndex] = new FRichCurveKey
                     {
                         Value = constantSamplesSpan[constantCurveIndex],
                         Time = timeValues[sampleIndex]
@@ -64,7 +57,7 @@ public class UAnimCurveCompressionCodec_UniformlySampled : UAnimCurveCompression
             {
                 for (var sampleIndex = 0; sampleIndex < numSamples; sampleIndex++)
                 {
-                    floatCurve.FloatCurve.Keys[sampleIndex] = new FRichCurveKey
+                    curve.Keys[sampleIndex] = new FRichCurveKey
                     {
                         Value = curveKeys[sampleIndex],
                         Time = timeValues[sampleIndex]
@@ -73,7 +66,7 @@ public class UAnimCurveCompressionCodec_UniformlySampled : UAnimCurveCompression
                 animatedCurveIndex++;
             }
 
-            floatCurves[curveIndex] = floatCurve;
+            floatCurves[curveIndex] = new FFloatCurve(curve) { CurveName = names[curveIndex].DisplayName };
         }
 
         return floatCurves;

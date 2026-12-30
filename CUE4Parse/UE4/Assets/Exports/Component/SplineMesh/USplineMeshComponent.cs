@@ -1,14 +1,10 @@
-﻿using System;
 using System.Diagnostics;
 using CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
-using CUE4Parse.UE4.Assets.Exports.Material;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Objects.Properties;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.Core.Math;
-using CUE4Parse.UE4.Objects.Core.Misc;
-using CUE4Parse.UE4.Objects.UObject;
 using CUE4Parse.UE4.Versions;
 
 namespace CUE4Parse.UE4.Assets.Exports.Component.SplineMesh;
@@ -208,13 +204,13 @@ public class USplineMeshComponent : UStaticMeshComponent
         else
         {
             var mesh = GetLoadedStaticMesh();
-            if (mesh != null) {
-                var meshBounds = mesh!.RenderData!.Bounds;
-                var meshMinZ = GetAxisValueRef(ref meshBounds.Origin, ForwardAxis) -
-                               GetAxisValueRef(ref meshBounds.BoxExtent, ForwardAxis);
+            if (mesh?.RenderData?.Bounds is { } meshBounds)
+            {
+                var meshMinZ = GetAxisValueRef(ref meshBounds.Origin, ForwardAxis) - GetAxisValueRef(ref meshBounds.BoxExtent, ForwardAxis);
                 var meshRangeZ = 2 * GetAxisValueRef(ref meshBounds.BoxExtent, ForwardAxis);
 
-                if (meshRangeZ > UnrealMath.SmallNumber) {
+                if (meshRangeZ > UnrealMath.SmallNumber)
+                {
                     alpha = (distanceAlong - meshMinZ) / meshRangeZ;
                 }
             }

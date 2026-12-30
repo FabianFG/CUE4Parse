@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
+using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.IO;
 using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.Utils;
@@ -123,6 +125,7 @@ namespace CUE4Parse.UE4.VirtualFileSystem
         }
 
         protected const int MAX_MOUNTPOINT_TEST_LENGTH = 128;
+        protected static readonly int MountPointCheckSize = (4 + MAX_MOUNTPOINT_TEST_LENGTH * 2).Align(Aes.ALIGN);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsValidIndex(byte[] testBytes) => IsValidIndex(new FByteArchive(string.Empty, testBytes));
@@ -147,6 +150,14 @@ namespace CUE4Parse.UE4.VirtualFileSystem
         }
 
         public abstract void Dispose();
+
+        public int CompareTo(IVfsReader? other)
+        {
+            if (other is null) return 1;
+            var result = ReadOrder.CompareTo(other.ReadOrder);
+            if (result == 0) result = (this is IoStoreReader).CompareTo(other is IoStoreReader); // utoc wins over pak if same read order
+            return result != 0 ? result : StringComparer.OrdinalIgnoreCase.Compare(Name, other.Name);
+        }
 
         public override string ToString() => Path;
 

@@ -9,13 +9,13 @@ namespace CUE4Parse.UE4.Assets.Exports.GeometryCollection;
 public readonly struct FGeometryCollectionProxyMeshData : IUStruct
 {
     public readonly FPackageIndex[] ProxyMeshes;
-    public readonly FTransform[]? MeshTransforms;
-    public readonly FGeometryCollectionProxyMeshMaterials[]? MeshOverrideMaterials;
+    public readonly FTransform[] MeshTransforms = [];
+    public readonly FGeometryCollectionProxyMeshMaterials[] MeshOverrideMaterials = [];
 
     public FGeometryCollectionProxyMeshData(FStructFallback fallback)
     {
         ProxyMeshes = fallback.GetOrDefault<FPackageIndex[]>(nameof(ProxyMeshes), []);
-        MeshTransforms = fallback.GetOrDefault<FTransform[]?>(nameof(MeshTransforms));
-        MeshOverrideMaterials = fallback.GetOrDefault<FGeometryCollectionProxyMeshMaterials[]?>(nameof(MeshOverrideMaterials));
+        MeshTransforms = fallback.GetOrDefault<FTransform[]>(nameof(MeshTransforms), []);
+        MeshOverrideMaterials = fallback.GetOrDefault<FGeometryCollectionProxyMeshMaterials[]>(nameof(MeshOverrideMaterials), []);
     }
 }

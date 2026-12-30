@@ -197,10 +197,10 @@ namespace CUE4Parse.UE4.Assets.Readers
 
         public override int ReadAt(long position, byte[] buffer, int offset, int count)
             => _baseArchive.ReadAt(position, buffer, offset, count);
-        public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken cancellationToken = default)
-            => _baseArchive.ReadAtAsync(position, buffer, offset, count, cancellationToken);
-        public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken cancellationToken = default)
-            => _baseArchive.ReadAtAsync(position, memory, cancellationToken);
+        public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken ct = default)
+            => _baseArchive.ReadAtAsync(position, buffer, offset, count, ct);
+        public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken ct = default)
+            => _baseArchive.ReadAtAsync(position, memory, ct);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override long Seek(long offset, SeekOrigin origin)

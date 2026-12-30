@@ -130,8 +130,8 @@ public class FText : IUStruct
 {
     public readonly ETextFlag Flags;
     public readonly ETextHistoryType HistoryType;
-    public readonly FTextHistory TextHistory;
-    public string Text => TextHistory.Text;
+    public readonly FTextHistory? TextHistory;
+    public string Text => TextHistory?.Text ?? string.Empty;
 
     public FText(FAssetArchive Ar)
     {
@@ -323,7 +323,7 @@ public abstract class FTextHistory : IUStruct
         public readonly FFormatArgumentValue SourceValue;
         public readonly FNumberFormattingOptions? FormatOptions;
         public readonly string TargetCulture;
-        public override string Text => SourceValue.Value.ToString();
+        public override string Text => SourceValue.Value.ToString() ?? string.Empty;
 
         public FormatNumber(FAssetArchive Ar, ETextHistoryType historyType)
         {
@@ -417,9 +417,9 @@ public abstract class FTextHistory : IUStruct
     {
         public readonly FName TableId;
         public readonly string Key;
-        public readonly string SourceString;
-        public readonly string LocalizedString;
-        public override string Text => LocalizedString;
+        public readonly string? SourceString;
+        public readonly string? LocalizedString;
+        public override string Text => LocalizedString ?? string.Empty;
 
         public StringTableEntry(FAssetArchive Ar)
         {
@@ -429,7 +429,7 @@ public abstract class FTextHistory : IUStruct
             if (Ar.Owner?.Provider is { } provider)
             {
                 if (UStringTable.TryGet(provider, TableId.Text, out var table) &&
-                    table.StringTable.KeysToEntries.TryGetValue(Key, out var t))
+                    table.StringTable != null && table.StringTable.KeysToEntries.TryGetValue(Key, out var t))
                 {
                     SourceString = t;
                     LocalizedString = provider.Internationalization.SafeGet(table.StringTable.TableNamespace, Key, t);

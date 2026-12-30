@@ -15,8 +15,8 @@ public class FNiagaraDataInterfaceGeneratedFunction
     /** Specifier values for this instance. */
     public (FName, FName)[] Specifiers;
 
-    public FNiagaraVariableCommonReference[] VariadicInputs;
-    public FNiagaraVariableCommonReference[] VariadicOutputs;
+    public FNiagaraVariableCommonReference[] VariadicInputs = [];
+    public FNiagaraVariableCommonReference[] VariadicOutputs = [];
     public ushort MiscUsageBitMask;
 
     public FNiagaraDataInterfaceGeneratedFunction(FAssetArchive Ar)

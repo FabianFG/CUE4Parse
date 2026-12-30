@@ -29,7 +29,7 @@ public class FixtureRenderableAssetTests
 
         Assert.True(mesh.bCooked);
         Assert.Equal(["Primary", "Secondary"],
-            mesh.StaticMaterials.Select(material => material.MaterialSlotName?.Text).ToArray());
+            mesh.StaticMaterials.Select(material => Assert.IsType<string>(material.MaterialSlotName?.Text)).ToArray());
 
         var lods = Assert.IsType<FStaticMeshLODResources[]>(mesh.RenderData?.LODs);
         Assert.Equal(2, lods.Length);
@@ -49,6 +49,7 @@ public class FixtureRenderableAssetTests
         AssertVector(socket.RelativeScale, 1.25f, 0.75f, 2.0f);
         Assert.Equal("DeterministicFixtureSocket", socket.Tag);
 
+        Assert.NotNull(mesh.BodySetup);
         var bodySetup = Assert.IsType<UBodySetup>(mesh.BodySetup.Load<UBodySetup>());
         Assert.True(bodySetup.BodySetupGuid.IsValid());
         var aggregate = Assert.IsType<FKAggregateGeom>(bodySetup.AggGeom);
@@ -122,10 +123,12 @@ public class FixtureRenderableAssetTests
         // The minimal UE6 repack intentionally contains no inline or library shader payloads.
         if (FixtureGame < EGame.GAME_UE6_0)
         {
+            Assert.NotNull(material.LoadedMaterialResources);
             Assert.NotEmpty(material.LoadedMaterialResources);
             Assert.All(material.LoadedMaterialResources, resource =>
             {
                 var shaderMap = Assert.IsType<FMaterialShaderMap>(resource.LoadedShaderMap);
+                Assert.NotNull(shaderMap.FrozenArchive);
                 Assert.NotEmpty(shaderMap.FrozenArchive.FrozenObject);
                 Assert.True(shaderMap.ResourceHash is not null || shaderMap.Code is not null);
             });
@@ -190,8 +193,10 @@ public class FixtureRenderableAssetTests
             "CUE4ParseFixtures/Content/Fixtures/Meshes/SK_Fixture.uasset",
             "SK_Fixture");
 
+        Assert.NotNull(mesh.ReferenceSkeleton);
         AssertReferenceSkeleton(mesh.ReferenceSkeleton);
         Assert.True(mesh.bHasVertexColors);
+        Assert.NotNull(mesh.Skeleton);
         Assert.True(mesh.Skeleton.TryLoad<USkeleton>(out var skeleton));
         Assert.Equal("SKEL_Fixture", skeleton.Name);
 
@@ -202,6 +207,7 @@ public class FixtureRenderableAssetTests
             Assert.False(lod.SkipLod);
             Assert.NotEmpty(lod.Sections);
             Assert.NotEmpty(lod.Indices!.Buffer!);
+            Assert.NotNull(lod.VertexBufferGPUSkin);
             Assert.Equal(lod.NumVertices, lod.VertexBufferGPUSkin.VertsFloat.Length);
         });
 

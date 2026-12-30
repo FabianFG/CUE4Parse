@@ -1,5 +1,6 @@
 using CUE4Parse.GameTypes.FF7.Objects;
 using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Exceptions;
 using Newtonsoft.Json;
 
 namespace CUE4Parse.GameTypes.FF7.Assets.Exports;
@@ -47,12 +48,15 @@ public class UEndStreamableAssetPump : UMemoryMappedAsset
     {
         base.Deserialize(Ar, validPos);
 
+        if (InnerArchive is null)
+            throw new ParserException(Ar, "Asset archive has not been loaded");
+
         Sections = InnerArchive.ReadArray(() => new FF7StreamableAssetPumpKey(InnerArchive));
         var Assets = InnerArchive.ReadArray(InnerArchive.ReadFString);
 
         foreach (var section in Sections)
         {
-            AssetMap[section] = new Dictionary<string, ushort>();
+            AssetMap[section] = [];
             for (var i = 0; i < section.idk1.Length; i++)
             {
                 AssetMap[section][Assets[section.idk1[i].Index]] = section.idk1[i].Type;

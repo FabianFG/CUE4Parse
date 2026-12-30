@@ -10,7 +10,7 @@ namespace CUE4Parse.UE4.Objects.ControlRig;
 public class FControlRigOverrideValue
 {
     public FName SubjectKey; // TOptional
-    public FPropertyInfo[] Properties;
+    public FPropertyInfo[] Properties = [];
     public long OffsetForData;
     public FSoftObjectPath OwnerStructPath;
     public string? TempPath;
@@ -50,7 +50,7 @@ public class FControlRigOverrideValue
         try
         {
             if (OffsetForData == 0) return;
-            var property = Properties?.Last();
+            var property = Properties.LastOrDefault();
             if (property is null)
             {
                 if (!bStoresOnlyPathAndLeafProperty) return;
@@ -74,7 +74,10 @@ public class FControlRigOverrideValue
                 property.Hash = Ar.Read<uint>();
             }
 
-            if ((!bStoresOnlyPathAndLeafProperty && property.Property.ResolvedOwner!.TryLoad<UStruct>(out var struc))
+            if (property.Property is null)
+                return;
+
+            if ((!bStoresOnlyPathAndLeafProperty && property.Property.ResolvedOwner?.TryLoad<UStruct>(out var struc) == true)
                 || (bStoresOnlyPathAndLeafProperty && OwnerStructPath.TryLoad<UStruct>(out struc)))
             {
                 var type = struc.Name;
@@ -88,7 +91,7 @@ public class FControlRigOverrideValue
                 for (int index = 0; index < property.Property.Path.Length; index++)
                 {
                     FName name = property.Property.Path[index];
-                    propInfo = propMappings?.Properties.FirstOrDefault(x =>
+                    propInfo = propMappings?.Properties?.FirstOrDefault(x =>
                         x.Value.Name.Equals(name.Text, StringComparison.OrdinalIgnoreCase));
                     if (propInfo?.Value is null) return;
                     if (index < property.Property.Path.Length - 1 && propInfo.Value.Value.MappingType.Type is "StructProperty")

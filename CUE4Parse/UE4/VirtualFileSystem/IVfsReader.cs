@@ -5,7 +5,7 @@ using CUE4Parse.UE4.Versions;
 
 namespace CUE4Parse.UE4.VirtualFileSystem
 {
-    public interface IVfsReader : IDisposable
+    public interface IVfsReader : IDisposable, IComparable<IVfsReader>
     {
         public string Path { get; }
         public string Name { get; }

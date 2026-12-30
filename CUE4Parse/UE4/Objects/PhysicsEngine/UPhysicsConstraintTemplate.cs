@@ -4,7 +4,7 @@ namespace CUE4Parse.UE4.Objects.PhysicsEngine;
 
 public class UPhysicsConstraintTemplate : Assets.Exports.UObject
 {
-    public FConstraintInstance DefaultInstance;
+    public FConstraintInstance? DefaultInstance;
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

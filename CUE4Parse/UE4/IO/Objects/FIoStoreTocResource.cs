@@ -27,30 +27,31 @@ public class FIoStoreTocResource
     public readonly int[]? ChunkIndicesWithoutPerfectHash;
     public readonly FIoStoreTocCompressedBlockEntry[] CompressionBlocks;
     public readonly CompressionMethod[] CompressionMethods;
-    public readonly EIoStoreTocPatchFlags[] PatchFlags; // TODO: Investigate this
+    public readonly EIoStoreTocPatchFlags[]? PatchFlags; // TODO: Investigate this
     public readonly EIoEncryptionMethod EncryptionMethod;
     public readonly FIoStoreEncryptionIV[] EncryptionIVs;
     public readonly FIoStoreEncryptionIV[] TocSectionsIVs;
 
     private bool bDecryptedSections = false;
-    private readonly byte[] _encryptedChunkIds;
+    private readonly byte[]? _encryptedChunkIds;
     //private readonly byte[] _encryptedToolingSections;
 
-    public byte[]? GetDirectoryIndexBuffer()
+    public byte[]? GetDirectoryIndexBuffer(int maxSize = int.MaxValue)
     {
         if (_tocAr == null || DirectoryIndexBufferOffset == -1)
             return null;
 
+        var size = (int) Math.Min(Header.DirectoryIndexSize, maxSize);
         if (_tocAr.Game is GAME_TheFinals or GAME_TheFinalsTencent or GAME_ArcRaiders)
         {
             var readOffset = DirectoryIndexBufferOffset & ~((long) Aes.ALIGN - 1);
             var dataOffset = DirectoryIndexBufferOffset - readOffset;
-            var readSize = (dataOffset + Header.DirectoryIndexSize).Align(Aes.ALIGN);
+            var readSize = (dataOffset + size).Align(Aes.ALIGN);
             var decrypted = _tocAr.ReadBytesAt(readOffset, (int) readSize).Decrypt(new FAesKey("0x5A4741BC469E10E569D48057B7AB43320388C9748759663BB5D13E201CA2052E"));
-            return dataOffset == 0 && Header.DirectoryIndexSize == decrypted.Length ? decrypted : decrypted[(int) dataOffset..(int) (dataOffset + Header.DirectoryIndexSize)];
+            return dataOffset == 0 && size == decrypted.Length ? decrypted : decrypted[(int) dataOffset..(int) (dataOffset + size)];
         }
 
-        return _tocAr.ReadBytesAt(DirectoryIndexBufferOffset, (int) Header.DirectoryIndexSize);
+        return _tocAr.ReadBytesAt(DirectoryIndexBufferOffset, size);
     }
     public readonly long DirectoryIndexBufferOffset = -1;
     public readonly long DirectoryIndexBufferSize = -1;
@@ -59,16 +60,21 @@ public class FIoStoreTocResource
     public FIoStoreTocResource(FArchive Ar, EIoStoreTocReadOptions readOptions = EIoStoreTocReadOptions.Default)
     {
         _tocAr = Ar;
-        var streamBuffer = new byte[Ar.Length];
-        Ar.Read(streamBuffer, 0, streamBuffer.Length);
 
-        if (Ar.Game is GAME_TheFinals or GAME_TheFinalsTencent or GAME_ArcRaiders)
+        var archive = Ar;
+        if (Ar.Game is GAME_TheFinals or GAME_TheFinalsTencent or GAME_ArcRaiders or GAME_FragPunk)
         {
-            var decrypted = streamBuffer.Decrypt(FIoStoreTocHeader.SIZE, (int) (Ar.Length - FIoStoreTocHeader.SIZE), new FAesKey("0x5A4741BC469E10E569D48057B7AB43320388C9748759663BB5D13E201CA2052E"));
-            Array.Copy(decrypted, 0, streamBuffer, FIoStoreTocHeader.SIZE, decrypted.Length);
-        }
+            var streamBuffer = new byte[Ar.Length];
+            Ar.ReadExactly(streamBuffer, 0, streamBuffer.Length);
 
-        using var archive = new FByteArchive(Ar.Name, streamBuffer, Ar.Versions);
+            if (Ar.Game is not GAME_FragPunk)
+            {
+                var decrypted = streamBuffer.Decrypt(FIoStoreTocHeader.SIZE, (int) (Ar.Length - FIoStoreTocHeader.SIZE), new FAesKey("0x5A4741BC469E10E569D48057B7AB43320388C9748759663BB5D13E201CA2052E"));
+                Array.Copy(decrypted, 0, streamBuffer, FIoStoreTocHeader.SIZE, decrypted.Length);
+            }
+
+            archive = new FByteArchive(Ar.Name, streamBuffer, Ar.Versions);
+        }
 
         // Header
         Header = new FIoStoreTocHeader(archive);
@@ -252,7 +258,7 @@ public class FIoStoreTocResource
             throw new ParserException("TocSectionsIVs.Length != tocSectionIVCount");
 
         // We only process encrypted chunk ids for now
-        if (_encryptedChunkIds.Length == 0)
+        if (_encryptedChunkIds is not { Length: > 0 })
             return;
 
         if (tocSectionIVCount > 0) _encryptedChunkIds.CryptCtrInPlace(key, TocSectionsIVs[FIoStoreTocHeader.RuntimeBlockIVIdx].Bytes);

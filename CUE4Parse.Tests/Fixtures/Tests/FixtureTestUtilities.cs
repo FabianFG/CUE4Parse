@@ -257,7 +257,7 @@ internal static class FixtureTestUtilities
     public static UObject[] LoadPackageExports(DefaultFileProvider provider, string packageSuffix)
     {
         var packagePath = Assert.Single(
-            provider.Files.Keys.Distinct(StringComparer.OrdinalIgnoreCase),
+            provider.Files.Select(entry => entry.Key).Distinct(StringComparer.OrdinalIgnoreCase),
             path => path.EndsWith(packageSuffix, StringComparison.OrdinalIgnoreCase));
         return provider.LoadPackage(packagePath).GetExports().ToArray();
     }

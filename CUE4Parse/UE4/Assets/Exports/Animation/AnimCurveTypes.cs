@@ -32,22 +32,27 @@ public class FFloatCurve : FAnimCurveBase
 {
     public FRichCurve FloatCurve;
 
-    public FFloatCurve() { }
+    public FFloatCurve() : this(new FRichCurve()) { }
+
+    public FFloatCurve(FRichCurve curve)
+    {
+        FloatCurve = curve;
+    }
 
     public FFloatCurve(FStructFallback data) : base(data)
     {
-        FloatCurve = data.GetOrDefault<FRichCurve>(nameof(FloatCurve));
+        FloatCurve = data.GetOrDefault<FRichCurve>(nameof(FloatCurve)) ?? new();
     }
 }
 
 [StructFallback]
 public readonly struct FRawCurveTracks
 {
-    public readonly FFloatCurve[]? FloatCurves;
+    public readonly FFloatCurve[] FloatCurves = [];
 
     public FRawCurveTracks(FStructFallback data)
     {
-        FloatCurves = data.GetOrDefault<FFloatCurve[]>(nameof(FloatCurves));
+        FloatCurves = data.GetOrDefault<FFloatCurve[]>(nameof(FloatCurves), []);
     }
 
     public FRawCurveTracks(FFloatCurve[] floatCurves)

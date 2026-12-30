@@ -12,11 +12,11 @@ public class FNiagaraShaderMapId
     public FGuid CompilerVersionID;
     public ERHIFeatureLevel FeatureLevel;
     public string[] AdditionalDefines;
-    public string[]? AdditionalVariables;
+    public string[] AdditionalVariables = [];
     public FSHAHash BaseCompileHash;
     public FSHAHash[] ReferencedCompileHashes;
     public FPlatformTypeLayoutParameters LayoutParams;
-    public FShaderTypeDependency[]? ShaderTypeDependencies;
+    public FShaderTypeDependency[] ShaderTypeDependencies = [];
     public bool bUsesRapidIterationParams = true;
 
     public FNiagaraShaderMapId(FMemoryImageArchive Ar)

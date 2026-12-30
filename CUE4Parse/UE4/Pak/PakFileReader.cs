@@ -43,7 +43,7 @@ public partial class PakFileReader : AbstractAesVfsReader
     public readonly FArchive Ar;
     public readonly FPakInfo Info;
 
-    public override string MountPoint { get; protected set; }
+    public override string MountPoint { get; protected set; } = string.Empty;
     public sealed override long Length { get; set; }
 
     public override bool HasDirectoryIndex => true;
@@ -428,7 +428,7 @@ public partial class PakFileReader : AbstractAesVfsReader
 
         using var directoryIndex = new GenericBufferReader(data);
 
-        var files = new GameFileSet(fileCount, pathComparer);
+        var files = new GameFileSet(fileCount, pathComparer, true);
 
         if (Info.Version >= PakFile_Version_SortedDirectoryIndex &&
             data.Length >= sizeof(int) &&
@@ -680,8 +680,7 @@ public partial class PakFileReader : AbstractAesVfsReader
     {
         var reader = IsConcurrent ? (FArchive) Ar.Clone() : Ar;
         reader.Position = Info.IndexOffset;
-        var size = Math.Min((int) Info.IndexSize, 4 + MAX_MOUNTPOINT_TEST_LENGTH * 2);
-        return reader.ReadBytes(size.Align(Aes.ALIGN));
+        return reader.ReadBytes(Math.Min((int) Info.IndexSize, MountPointCheckSize).Align(Aes.ALIGN));
     }
 
     public override void Dispose()

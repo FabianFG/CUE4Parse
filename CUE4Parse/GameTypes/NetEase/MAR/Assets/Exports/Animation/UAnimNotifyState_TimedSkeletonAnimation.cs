@@ -9,7 +9,7 @@ namespace CUE4Parse.GameTypes.NetEase.MAR.Assets.Exports.Animation;
 public class UAnimNotifyState_TimedSkeletonAnimation : UAnimNotifyState
 {
     public FSoftObjectPath? SkeletalMeshTemplate;
-    public FSoftObjectPath?[]? OverrideMaterials;
+    public FSoftObjectPath?[] OverrideMaterials = [];
     public FName? TargetComponentTag;
     public FName? SocketName;
     public FVector LocationOffset;
@@ -40,7 +40,7 @@ public class UAnimNotifyState_TimedSkeletonAnimation : UAnimNotifyState
         base.Deserialize(Ar, validPos);
 
         SkeletalMeshTemplate = GetOrDefault<FSoftObjectPath?>(nameof(SkeletalMeshTemplate));
-        OverrideMaterials = GetOrDefault<FSoftObjectPath?[]?>(nameof(OverrideMaterials));
+        OverrideMaterials = GetOrDefault<FSoftObjectPath?[]>(nameof(OverrideMaterials), []);
         TargetComponentTag = GetOrDefault<FName>(nameof(TargetComponentTag));
         SocketName = GetOrDefault<FName?>(nameof(SocketName));
         LocationOffset = GetOrDefault<FVector>(nameof(LocationOffset));

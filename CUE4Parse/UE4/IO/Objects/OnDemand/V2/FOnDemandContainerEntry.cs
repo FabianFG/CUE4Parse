@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.IO.Objects.OnDemand.V2;
 public class FOnDemandContainerEntry : IOnDemandContainerEntry
 {
     public FGuid EncryptionKeyGuid;
-    public FIoContainerId ContainerId;
+    public FIoContainerId ContainerId { get; }
     public string ContainerName { get; }
     public uint ContainerHeaderSize;
     public uint DataOffset;

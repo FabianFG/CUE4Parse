@@ -8,9 +8,9 @@ namespace CUE4Parse.UE4.Shaders
     [JsonConverter(typeof(FShaderCodeArchiveConverter))]
     public class FShaderCodeArchive
     {
-        public readonly byte[][] ShaderCode;
-        public readonly FRHIShaderLibrary SerializedShaders;
-        public readonly Dictionary<FSHAHash, FShaderCodeEntry> PrevCookedShaders;
+        public readonly byte[][] ShaderCode = [];
+        public readonly FRHIShaderLibrary? SerializedShaders;
+        public readonly Dictionary<FSHAHash, FShaderCodeEntry> PrevCookedShaders = [];
 
         public FShaderCodeArchive(FArchive Ar)
         {

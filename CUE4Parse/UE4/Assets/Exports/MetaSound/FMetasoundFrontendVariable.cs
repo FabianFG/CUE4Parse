@@ -10,7 +10,7 @@ public class FMetasoundFrontendVariable
 {
     public FName Name;
     public FName TypeName;
-    public FMetasoundFrontendLiteral Literal;
+    public FMetasoundFrontendLiteral? Literal;
     public FGuid ID;
     public FGuid VariableNodeID;
     public FGuid MutatorNodeID;

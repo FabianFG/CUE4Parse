@@ -18,17 +18,17 @@ namespace CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 
 public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
 {
-    public FBoxSphereBounds ImportedBounds { get; private set; }
+    public FBoxSphereBounds? ImportedBounds { get; private set; }
     public byte NumVertexColorChannels { get; private set; }
     public bool bEnablePerPolyCollision { get; private set; }
-    public FPackageIndex?[]? AssetUserData { get; private set; }
+    public FPackageIndex?[] AssetUserData { get; private set; } = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         if (Ar.Game == GAME_WorldofJadeDynasty) Ar.Position += 8;
         base.Deserialize(Ar, validPos);
 
-        LODInfo = GetOrDefault<FSkeletalMeshLODGroupSettings[]?>(nameof(LODInfo)) ?? GetOrDefault<FSkeletalMeshLODGroupSettings[]>("SourceModels");
+        LODInfo = GetOrDefault<FSkeletalMeshLODGroupSettings[]?>(nameof(LODInfo)) ?? GetOrDefault<FSkeletalMeshLODGroupSettings[]>("SourceModels", []);
         bHasVertexColors = GetOrDefault<bool>(nameof(bHasVertexColors));
         NumVertexColorChannels = GetOrDefault<byte>(nameof(NumVertexColorChannels));
         MorphTargets = GetOrDefault(nameof(MorphTargets), Array.Empty<FPackageIndex>());
@@ -36,7 +36,7 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
         Skeleton = GetOrDefault(nameof(Skeleton), new FPackageIndex());
         bEnablePerPolyCollision = GetOrDefault<bool>(nameof(bEnablePerPolyCollision));
         PhysicsAsset = GetOrDefault(nameof(PhysicsAsset), new FPackageIndex());
-        AssetUserData = GetOrDefault<FPackageIndex?[]?>(nameof(AssetUserData));
+        AssetUserData = GetOrDefault<FPackageIndex?[]>(nameof(AssetUserData), []);
 
         var stripDataFlags = new FStripDataFlags(Ar);
 
@@ -57,12 +57,13 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
 
         if (Ar.Game < GAME_UE4_0)
         {
-            Materials = Ar.ReadArray(() => new FPackageIndex(Ar));
+            var materials = Ar.ReadArray(() => new FPackageIndex(Ar));
+            Materials = materials;
 
-            SkeletalMaterials = new FSkeletalMaterial[Materials.Length];
-            for (var i = 0; i < Materials.Length; i++)
+            SkeletalMaterials = new FSkeletalMaterial[materials.Length];
+            for (var i = 0; i < materials.Length; i++)
             {
-                SkeletalMaterials[i] = new FSkeletalMaterial(Materials[i]);
+                SkeletalMaterials[i] = new FSkeletalMaterial(materials[i]);
             }
 
             Ar.Position += sizeof(float) * 3; // FVector - MeshOrigin
@@ -391,14 +392,15 @@ public partial class USkeletalMesh : USkinnedAsset, IAssetUserData
 
             for (int j = 0; j < morphLODModels.Length; j++)
             {
+                var sectionIndices = morphLODModels[j].SectionIndices;
                 if (morphTarget.TryGetCompressedLODModel(j, out var compressedLodModel))
                 {
-                    morphLODModels[j] = new FMorphTargetLODModel(morphLODModels[j].SectionIndices, compressedLodModel.PackedDeltaHeaders, compressedLodModel.PackedDeltaData, compressedLodModel.PositionPrecision, compressedLodModel.TangentPrecision);
+                    morphLODModels[j] = new FMorphTargetLODModel(sectionIndices, compressedLodModel.PackedDeltaHeaders, compressedLodModel.PackedDeltaData, compressedLodModel.PositionPrecision, compressedLodModel.TangentPrecision);
                 }
                 else
                 {
-                    if (morphLODModels[j].Vertices.Length > 0 || morphLODModels[j].NumBaseMeshVerts == 0 || morphLODModels[j].SectionIndices.Length == 0 || j >= LODModels.Length || LODModels[j].MorphTargetVertexInfoBuffers is null) continue;
-                    morphLODModels[j] = new FMorphTargetLODModel(LODModels[j].MorphTargetVertexInfoBuffers!, index, morphLODModels[j].SectionIndices);
+                    if (morphLODModels[j].Vertices.Length > 0 || morphLODModels[j].NumBaseMeshVerts == 0 || sectionIndices.Length == 0 || j >= LODModels.Length || LODModels[j].MorphTargetVertexInfoBuffers is not { } buffers) continue;
+                    morphLODModels[j] = new FMorphTargetLODModel(buffers, index, sectionIndices);
                 }
             }
 

@@ -49,7 +49,7 @@ public sealed class FHoKEntry : FPakEntry
             if (bulk.BulkDataFlags.HasFlag(EBulkDataFlags.BULKDATA_WorkspaceDomainPayload) && Extension.Equals("ubulk", StringComparison.OrdinalIgnoreCase))
             {
                 var path = System.IO.Path.ChangeExtension(Path, ".g.ubulk");
-                if (Vfs is HoKdbFileReader reader && reader.Provider.TryGetGameFile(path, out var gbulk))
+                if (Vfs is HoKdbFileReader reader && reader.Provider?.TryGetGameFile(path, out var gbulk) == true)
                 {
                     return gbulk.Read(header);
                 }

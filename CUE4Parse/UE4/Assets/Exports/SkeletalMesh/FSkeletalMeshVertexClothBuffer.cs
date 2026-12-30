@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 
 public class FSkeletalMeshVertexClothBuffer
 {
-    public readonly FClothBufferIndexMapping[]? ClothIndexMapping;
+    public readonly FClothBufferIndexMapping[] ClothIndexMapping = [];
 
     public FSkeletalMeshVertexClothBuffer(FArchive Ar)
     {

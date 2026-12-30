@@ -146,9 +146,9 @@ public struct FRigElementWeight(float value)
 public struct FRigElementParentConstraints
 {
     public int NumParents;
-    public FRigElementParentConstraint[]? ParentConstraints_Deprecated;
-    public FRigElementParentConstraintTopology[]? ParentConstraints;
-    public FRigElementParentConstraintData[]? ParentConstraintsData;
+    public FRigElementParentConstraint[] ParentConstraints_Deprecated = [];
+    public FRigElementParentConstraintTopology[] ParentConstraints = [];
+    public FRigElementParentConstraintData[] ParentConstraintsData = [];
 
     public FRigElementParentConstraints(FArchive Ar)
     {
@@ -410,7 +410,7 @@ public struct FRigControlSettings
     /** If Created from a Curve  Container*/
     public bool bIsCurve;
     /** True if the control has limits. */
-    public FRigControlLimitEnabled[] LimitEnabled;
+    public FRigControlLimitEnabled[] LimitEnabled = [];
     public bool bDrawLimits;
     /** The minimum limit of the control's value */
     public FRigControlValue MinimumValue;

@@ -9,7 +9,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Engine;
 [StructFallback]
 public struct FComponentKey: IUStruct
 {
-    public UClass OwnerClass;
+    public UClass? OwnerClass;
     public FName SCSVariableName;
     public FGuid AssociatedGuid;
 
@@ -24,7 +24,7 @@ public struct FComponentKey: IUStruct
 [StructFallback]
 public struct FComponentOverrideRecord : IUStruct
 {
-    public FPackageIndex ComponentClass;
+    public FPackageIndex? ComponentClass;
     public FPackageIndex? ComponentTemplate; // UActorComponent*
     public FComponentKey ComponentKey;
     // public FBlueprintCookedComponentInstancingData CookedComponentInstancingData;

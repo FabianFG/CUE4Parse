@@ -48,7 +48,7 @@ public class FArchiveBigEndian : FArchive
     {
         var size = Unsafe.SizeOf<T>();
         Span<byte> span = stackalloc byte[size];
-        Read(span);
+        ReadExactly(span);
 
         var layout = Layouts.GetOrAdd(typeof(T), BuildLayout(typeof(T)));
         foreach (var field in layout)
@@ -68,12 +68,15 @@ public class FArchiveBigEndian : FArchive
         var readLength = size * length;
         CheckReadSize(readLength);
 
+        if (length == 0)
+            return [];
+
         if (PrimitiveTypes.TryGetValue(typeof(T), out _))
         {
             var buffer = ReadBytes(readLength);
             ReverseEndian(buffer, size);
             var result = new T[length];
-            if (length > 0) Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref result[0]), ref buffer[0], (uint)(readLength));
+            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref result[0]), ref buffer[0], (uint)(readLength));
             return result;
         }
 

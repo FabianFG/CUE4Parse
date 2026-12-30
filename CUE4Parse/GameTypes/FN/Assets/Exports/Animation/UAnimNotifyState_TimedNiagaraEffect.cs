@@ -7,7 +7,7 @@ namespace CUE4Parse.GameTypes.FN.Assets.Exports.Animation;
 
 public class UAnimNotifyState_TimedNiagaraEffect : UAnimNotifyState
 {
-    public ILoadableObject? Template;
+    public new ILoadableObject? Template;
     public FName? SocketName;
     public FVector LocationOffset;
     public FRotator RotationOffset;

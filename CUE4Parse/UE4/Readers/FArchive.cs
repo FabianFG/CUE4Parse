@@ -56,20 +56,20 @@ namespace CUE4Parse.UE4.Readers
         }
 
         public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count,
-            CancellationToken cancellationToken = default)
+            CancellationToken ct = default)
         {
             Position = position;
             CheckReadSize(count);
 
-            return ReadAsync(buffer, offset, count, cancellationToken);
+            return ReadAsync(buffer, offset, count, ct);
         }
 
-        public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken cancellationToken = default)
+        public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken ct = default)
         {
             Position = position;
             CheckReadSize(memory.Length);
 
-            return ReadAsync(memory, cancellationToken);
+            return ReadAsync(memory, ct);
         }
 
         public virtual byte[] ReadBytes(int length)
@@ -77,7 +77,7 @@ namespace CUE4Parse.UE4.Readers
             CheckReadSize(length);
 
             var result = new byte[length];
-            Read(result, 0, length);
+            ReadExactly(result, 0, length);
             return result;
         }
 
@@ -99,11 +99,16 @@ namespace CUE4Parse.UE4.Readers
             var size = Unsafe.SizeOf<T>();
             var saved = Position;
             var buffer = ArrayPool<byte>.Shared.Rent(size);
-            Read(buffer, 0,  size);
-            Position = saved;
-            var result = Unsafe.ReadUnaligned<T>(ref buffer[0]);
-            ArrayPool<byte>.Shared.Return(buffer);
-            return result;
+            try
+            {
+                ReadExactly(buffer, 0, size);
+                return Unsafe.ReadUnaligned<T>(ref buffer[0]);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buffer);
+                Position = saved;
+            }
         }
 
         public virtual T Read<T>()
@@ -118,10 +123,11 @@ namespace CUE4Parse.UE4.Readers
             var size = Unsafe.SizeOf<T>();
             var readLength = size * length;
             CheckReadSize(readLength);
+            if (length == 0) return [];
 
             var buffer = ReadBytes(readLength);
             var result = new T[length];
-            if (length > 0) Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref result[0]), ref buffer[0], (uint)(readLength));
+            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref result[0]), ref buffer[0], (uint)(readLength));
             return result;
         }
 
@@ -516,7 +522,7 @@ namespace CUE4Parse.UE4.Readers
             CheckReadSize(length);
 
             var result = new byte[length];
-            Read(result, 0, length);
+            ReadExactly(result, 0, length);
             return result;
         }
 
@@ -621,8 +627,7 @@ namespace CUE4Parse.UE4.Readers
             //	assume it was CompressionFormatToDecodeOldV1Files (usually Zlib)
             var compressionFormatToDecode = compressionFormatToDecodeOldV1Files;
 
-            var bHeaderWasValid = false;
-            var bWasByteSwapped = false;
+            bool bWasByteSwapped;
             var bReadCompressionFormat = false;
 
             // FPackageFileSummary has int32 Tag == PACKAGE_FILE_TAG
@@ -634,20 +639,18 @@ namespace CUE4Parse.UE4.Readers
             if (packageFileTag.CompressedSize == PACKAGE_FILE_TAG || packageFileTag.CompressedSize == PACKAGE_FILE_TAG_LOS)
             {
                 // v1 header, not swapped
-                bHeaderWasValid = true;
+                bWasByteSwapped = false;
             }
             else if (packageFileTag.CompressedSize == PACKAGE_FILE_TAG_SWAPPED ||
                      packageFileTag.CompressedSize == (long) BYTESWAP_ORDER64(PACKAGE_FILE_TAG))
             {
                 // v1 header, swapped
-                bHeaderWasValid = true;
                 bWasByteSwapped = true;
             }
             else if (packageFileTag.CompressedSize == (long) ARCHIVE_V2_HEADER_TAG ||
                      packageFileTag.CompressedSize == (long) BYTESWAP_ORDER64(ARCHIVE_V2_HEADER_TAG))
             {
                 // v2 header
-                bHeaderWasValid = true;
                 bWasByteSwapped = (packageFileTag.CompressedSize != (long) ARCHIVE_V2_HEADER_TAG);
                 bReadCompressionFormat = true;
 
@@ -746,7 +749,7 @@ namespace CUE4Parse.UE4.Readers
             {
                 ref var chunk = ref compressionChunks[chunkIndex];
                 // Read compressed data.
-                Read(compressedBuffer, 0, (int) chunk.CompressedSize);
+                ReadExactly(compressedBuffer, 0, (int) chunk.CompressedSize);
 
                 // Decompress into dest pointer directly.
                 try

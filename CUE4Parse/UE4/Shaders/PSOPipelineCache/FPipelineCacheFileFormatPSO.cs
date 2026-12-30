@@ -73,7 +73,7 @@ public readonly struct GraphicsDescriptor
     public readonly FPipelineFileCacheRasterizerState RasterizerState;
     public readonly FDepthStencilStateInitializerRHI DepthStencilState;
 
-    public readonly uint[]? IDs;
+    public readonly uint[] IDs = [];
     public readonly EPixelFormat[] RenderTargetFormats;
     public readonly ETextureCreateFlags[] RenderTargetFlags;
     public readonly uint RenderTargetsActive;

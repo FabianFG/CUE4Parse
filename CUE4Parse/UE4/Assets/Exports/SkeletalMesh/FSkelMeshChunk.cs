@@ -10,9 +10,9 @@ namespace CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 public class FSkelMeshChunk
 {
     public readonly int BaseVertexIndex;
-    public readonly FRigidVertex[]? RigidVertices;
-    public readonly FSoftVertex[]? SoftVertices;
-    public readonly ushort[] BoneMap;
+    public readonly FRigidVertex[] RigidVertices = [];
+    public readonly FSoftVertex[] SoftVertices = [];
+    public readonly ushort[] BoneMap = [];
     public readonly int NumRigidVertices;
     public readonly int NumSoftVertices;
     public readonly int MaxBoneInfluences;

@@ -530,10 +530,10 @@ public partial class WwiseProvider
         _loadedMultiRefLibrary = true;
 
         var configFiles = LoadWwisePackagingSettings(); // FSoftObjectPath
-        var libraryFiles = configFiles.Select(x => _provider.FixPath(x.TrimStart('/').SubstringBeforeLast('.') + ".uasset")).ToArray();
+        var libraryFiles = configFiles.Select(x => _provider.Files.TryGetValue(_provider.FixPath(x.TrimStart('/').SubstringBeforeLast('.') + ".uasset"), out var file) ? file : null).OfType<GameFile>().ToHashSet();
 
         var assetFiles = _provider.Files.Values.Where(f =>
-            f.Path.EndsWith("ReferenceAssetLibrary.uasset", StringComparison.OrdinalIgnoreCase) || libraryFiles.Contains(f.Path, _provider.PathComparer));
+            f.Name.EndsWith("ReferenceAssetLibrary.uasset", StringComparison.OrdinalIgnoreCase) || libraryFiles.Contains(f));
 
         foreach (var assetFile in assetFiles)
         {
@@ -585,7 +585,7 @@ public partial class WwiseProvider
 
         try
         {
-            var package = _provider.LoadPackage(assetFile.Path);
+            var package = _provider.LoadPackage(assetFile);
 
             var wwiseAssetLib = package.GetExports()
                 .OfType<UWwiseAssetLibrary>()

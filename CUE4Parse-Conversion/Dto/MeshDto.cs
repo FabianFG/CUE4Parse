@@ -10,6 +10,7 @@ using CUE4Parse.UE4.Assets.Exports.GeometryCollection;
 using CUE4Parse.UE4.Assets.Exports.Houdini;
 using CUE4Parse.UE4.Assets.Exports.Nanite;
 using CUE4Parse.UE4.Assets.Exports.StaticMesh;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Chaos.GeometryCollection;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.UObject;
@@ -83,16 +84,17 @@ public abstract class MeshDto<TVertex> : ObjectDto where TVertex : struct, IMesh
 
     protected MeshDto(USkinnedAsset mesh, ExportOptions options) : base(mesh)
     {
-        Materials = new MeshMaterialDto[mesh.SkeletalMaterials.Length];
+        var materials = mesh.SkeletalMaterials;
+        Materials = new MeshMaterialDto[materials.Length];
         for (var i = 0; i < Materials.Length; i++)
         {
-            Materials[i] = new MeshMaterialDto(mesh.SkeletalMaterials[i]);
+            Materials[i] = new MeshMaterialDto(materials[i]);
         }
 
         if (options.ExportSockets)
         {
             var sockets = new List<FPackageIndex>(mesh.Sockets);
-            if (mesh.Skeleton.TryLoad<USkeleton>(out var skeleton))
+            if (mesh.Skeleton?.TryLoad<USkeleton>(out var skeleton) == true)
             {
                 sockets.AddRange(skeleton.Sockets);
             }
@@ -377,14 +379,14 @@ public class SkeletonDto : MeshDto<SkinnedMeshVertex>
 
     protected SkeletonDto(USkinnedAsset mesh, ExportOptions options) : base(mesh, options)
     {
-        var refSkeleton = mesh.ReferenceSkeleton;
+        var refSkeleton = mesh.ReferenceSkeleton ?? throw new ParserException($"Missing reference skeleton for mesh {mesh.Name}");
         Bones = new MeshBoneDto[refSkeleton.FinalRefBonePose.Length];
         for (var i = 0; i < Bones.Length; i++)
         {
             Bones[i] = new MeshBoneDto(refSkeleton.FinalRefBoneInfo[i], refSkeleton.FinalRefBonePose[i]);
         }
 
-        if (mesh.Skeleton.TryLoad<USkeleton>(out var skeleton))
+        if (mesh.Skeleton?.TryLoad<USkeleton>(out var skeleton) == true)
         {
             SkeletonName = skeleton.Name;
             SkeletonPathName = skeleton.GetPathName();
@@ -394,7 +396,7 @@ public class SkeletonDto : MeshDto<SkinnedMeshVertex>
 
     public SkeletonDto(USkeleton skeleton, ExportOptions options) : base(skeleton, options)
     {
-        var refSkeleton = skeleton.ReferenceSkeleton;
+        var refSkeleton = skeleton.ReferenceSkeleton ?? throw new ParserException($"Missing reference skeleton for {skeleton.Name}");
         Bones = new MeshBoneDto[refSkeleton.FinalRefBonePose.Length];
 
         var componentSpace = new FTransform[Bones.Length];
@@ -473,7 +475,7 @@ public sealed class SkeletalMeshDto : SkeletonDto
         var lodInfo = mesh.LODInfo;
         foreach (var sourceLodIndex in options.MeshQuality.GetRange(mesh.LODModels!.Length, i => mesh.LODModels[i].SkipLod))
         {
-            var screenSize = lodInfo is not null && sourceLodIndex < lodInfo.Length ? lodInfo[sourceLodIndex].ScreenSize.Value : 1.0f;
+            var screenSize = sourceLodIndex < lodInfo.Length ? lodInfo[sourceLodIndex].ScreenSize.Value : 1.0f;
             LODs.Add(MeshLodDto<SkinnedMeshVertex>.FromSkeletalMesh(this, options, sourceLodIndex, mesh.LODModels[sourceLodIndex], screenSize));
         }
     }

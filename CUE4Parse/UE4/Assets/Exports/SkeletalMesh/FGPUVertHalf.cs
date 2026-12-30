@@ -5,7 +5,7 @@ namespace CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 
 public class FGPUVertHalf : FSkelMeshVertexBase
 {
-    public sealed override FMeshUVFloat[] UVs { get; }
+    public sealed override FMeshUVFloat[] UVs { get; } = [];
 
     public FGPUVertHalf()
     {

@@ -531,7 +531,7 @@ public class FScriptStruct
         return ReadInstancedStructWithoutSerialSize(Ar, structType);
     }
 
-    public static FScriptStruct? ReadInstancedStructWithoutSerialSize(FAssetArchive Ar, FPackageIndex structType)
+    public static FScriptStruct? ReadInstancedStructWithoutSerialSize(FAssetArchive Ar, FPackageIndex? structType)
     {
         FScriptStruct? result = null;
         if (structType is null || structType.IsNull)

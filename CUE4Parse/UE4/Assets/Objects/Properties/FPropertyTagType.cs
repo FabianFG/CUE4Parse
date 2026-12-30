@@ -92,10 +92,10 @@ public abstract class FPropertyTagType
                 var index = str.LastIndexOf('.');
                 var (path, substring) = index == -1 ? (str, "") : (str[..index], str[(index+1)..]);
                 return new FSoftObjectPath(path, substring, assetObjectProp.Owner);
-            case FloatProperty when type == typeof(double):
-                return (double)(float)GenericValue;
-            case DoubleProperty when type == typeof(double):
-                return (float)(double)GenericValue;
+            case FloatProperty floatProperty when type == typeof(double):
+                return (double)floatProperty.Value;
+            case DoubleProperty doubleProperty when type == typeof(double):
+                return (float)doubleProperty.Value;
             default:
                 Log.Warning("Incorrect type conversion from {0} to {1}", this, type);
                 return null;
@@ -119,25 +119,25 @@ public abstract class FPropertyTagType
         return result;
     }
 
-    private Array CreateArray(Type type, List<FPropertyTagType> properties)
+    private Array CreateArray(Type type, IReadOnlyList<FPropertyTagType?> properties)
     {
         var contentType = type.GetElementType()!;
         var result = Array.CreateInstance(contentType, properties.Count);
         for (var i = 0; i < properties.Count; i++)
         {
-            result.SetValue(properties[i].GetValue(contentType), i);
+            result.SetValue(properties[i]?.GetValue(contentType), i);
         }
         return result;
     }
 
-    private IList CreateList(Type type, List<FPropertyTagType> properties)
+    private IList CreateList(Type type, IReadOnlyList<FPropertyTagType?> properties)
     {
         var contentType = type.GenericTypeArguments[0];
         var listType = typeof(List<>).MakeGenericType(contentType);
         var result = (IList) Activator.CreateInstance(listType, properties.Count)!;
         foreach (var element in properties)
         {
-            result.Add(element.GetValue(contentType));
+            result.Add(element?.GetValue(contentType));
         }
         return result;
     }
@@ -149,7 +149,7 @@ public abstract class FPropertyTagType
 
     public abstract override string ToString();
 
-    internal static FPropertyTagType? ReadPropertyTagType(FAssetArchive Ar, string propertyType, FPropertyTagData? tagData, ReadType type, int size = 0)
+    internal static FPropertyTagType? ReadPropertyTagType(FAssetArchive Ar, string? propertyType, FPropertyTagData? tagData, ReadType type, int size = 0)
     {
         var tagType = propertyType switch
         {

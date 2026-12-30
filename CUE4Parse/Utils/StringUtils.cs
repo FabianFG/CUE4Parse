@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Buffers;
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -16,7 +17,7 @@ public static class StringUtils
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool TryParseAesKey(this string s, out FAesKey key)
+    public static bool TryParseAesKey(this string s, [MaybeNullWhen(false)] out FAesKey key)
     {
         try
         {

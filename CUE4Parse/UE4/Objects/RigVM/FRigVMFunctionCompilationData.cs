@@ -18,10 +18,10 @@ public class FRigVMFunctionCompilationData
     public FRigVMFunctionCompilationPropertyPath[] ExternalPropertyPathDescriptions;
     public Dictionary<int, FName> ExternalRegisterIndexToVariable;
     public Dictionary<string, FRigVMOperand> Operands;
-    public Dictionary<FName, FRigVMOperand>? InterfaceOperands;
+    public Dictionary<FName, FRigVMOperand> InterfaceOperands = [];
     public uint Hash;
     public bool bEncounteredSurpressedErrors;
-    public Dictionary<FRigVMOperand, FRigVMOperand[]>? OperandToDebugRegisters;
+    public Dictionary<FRigVMOperand, FRigVMOperand[]> OperandToDebugRegisters = [];
 
     public FRigVMFunctionCompilationData(FAssetArchive Ar)
     {

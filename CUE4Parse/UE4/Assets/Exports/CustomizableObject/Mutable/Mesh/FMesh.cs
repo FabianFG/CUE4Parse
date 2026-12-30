@@ -22,17 +22,17 @@ public class FMesh
     public FSkeleton? Skeleton;
     public FPhysicsBody? PhysicsBody;
     public EMeshFlags Flags;
-    public FMeshSurface[] Surfaces;
-    public string[] Tags;
-    public ulong[] StreamedResources;
-    public FBonePose[] BonePoses;
-    public FBoneName[] BoneMap;
-    public FPhysicsBody[] AdditionalPhysicsBodies;
+    public FMeshSurface[] Surfaces = [];
+    public string[] Tags = [];
+    public ulong[] StreamedResources = [];
+    public FBonePose[] BonePoses = [];
+    public FBoneName[] BoneMap = [];
+    public FPhysicsBody[] AdditionalPhysicsBodies = [];
     public uint MeshIDPrefix;
-    public FCloth[] ClothSections;
-    public FMeshMorph Morph;
-    public uint[] MorphDataBuffer;
-    public FSkinWeightProfile[] SkinWeightProfiles;
+    public FCloth[] ClothSections = [];
+    public FMeshMorph? Morph;
+    public uint[] MorphDataBuffer = [];
+    public FSkinWeightProfile[] SkinWeightProfiles = [];
 
     public FMeshBufferSet? FaceBuffers;
     public FACE_GROUP_DEPRECATED[] FaceGroups = [];

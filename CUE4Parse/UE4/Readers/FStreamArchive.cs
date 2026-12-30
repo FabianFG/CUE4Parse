@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using CUE4Parse.UE4.Versions;
 using Microsoft.Win32.SafeHandles;
 using OffiUtils;
@@ -70,11 +72,11 @@ public class FRandomAccessStreamArchive : FArchive
     public override int ReadAt(long position, byte[] buffer, int offset, int count)
         => _baseStream.ReadAt(position, buffer, offset, count);
 
-    public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken cancellationToken = default)
-        => _baseStream.ReadAtAsync(position, buffer, offset, count, cancellationToken);
+    public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken ct = default)
+        => _baseStream.ReadAtAsync(position, buffer, offset, count, ct);
 
-    public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken cancellationToken = default)
-        => _baseStream.ReadAtAsync(position, memory, cancellationToken);
+    public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken ct = default)
+        => _baseStream.ReadAtAsync(position, memory, ct);
 
     public override long Seek(long offset, SeekOrigin origin)
         => _baseStream.Seek(offset, origin);
@@ -134,6 +136,17 @@ public class FRandomAccessFileStreamArchive : FArchive
         return bytesRead;
     }
 
+    public override T[] ReadArray<T>(int length)
+    {
+        var size = Unsafe.SizeOf<T>() * length;
+        CheckReadSize(size);
+        if (length == 0) return [];
+
+        var result = new T[length];
+        ReadExactly(MemoryMarshal.CreateSpan(ref Unsafe.As<T, byte>(ref result[0]), size));
+        return result;
+    }
+
     public override int ReadAt(long position, byte[] buffer, int offset, int count)
     {
         return ReadAt(position, buffer.AsSpan(offset, count));
@@ -144,15 +157,15 @@ public class FRandomAccessFileStreamArchive : FArchive
         return RandomAccess.Read(_fileHandle, buffer, position);
     }
 
-    public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken cancellationToken = default)
+    public override Task<int> ReadAtAsync(long position, byte[] buffer, int offset, int count, CancellationToken ct = default)
     {
         var memory = buffer.AsMemory(offset, count);
-        return ReadAtAsync(position, memory, cancellationToken).AsTask();
+        return ReadAtAsync(position, memory, ct).AsTask();
     }
 
-    public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken cancellationToken = default)
+    public override ValueTask<int> ReadAtAsync(long position, Memory<byte> memory, CancellationToken ct = default)
     {
-        return RandomAccess.ReadAsync(_fileHandle, memory, position, cancellationToken);
+        return RandomAccess.ReadAsync(_fileHandle, memory, position, ct);
     }
 
     public override long Seek(long offset, SeekOrigin origin)

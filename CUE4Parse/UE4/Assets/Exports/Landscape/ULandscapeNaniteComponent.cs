@@ -9,7 +9,7 @@ public class ULandscapeNaniteComponent : UStaticMeshComponent
 {
     public FGuid? ProxyContentId { get; private set; }
     public bool bEnabled { get; private set; } = true;
-    public FPackageIndex?[]? SourceLandscapeComponents { get; private set; }
+    public FPackageIndex?[] SourceLandscapeComponents { get; private set; } = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -17,6 +17,6 @@ public class ULandscapeNaniteComponent : UStaticMeshComponent
 
         ProxyContentId = GetOrDefault<FGuid?>(nameof(ProxyContentId));
         bEnabled = GetOrDefault(nameof(bEnabled), bEnabled);
-        SourceLandscapeComponents = GetOrDefault<FPackageIndex?[]?>(nameof(SourceLandscapeComponents));
+        SourceLandscapeComponents = GetOrDefault<FPackageIndex?[]>(nameof(SourceLandscapeComponents), []);
     }
 }

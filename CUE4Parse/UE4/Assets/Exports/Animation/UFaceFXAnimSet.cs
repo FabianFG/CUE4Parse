@@ -17,7 +17,7 @@ public class UFaceFXAnimSet : UObject
         if (Ar.Game is GAME_Borderlands4)
         {
             FaceFXAnimDataList = GetOrDefault<GbxFaceFXAnimData[]>(nameof(FaceFXAnimDataList)) ?? [];
-            AnimBuffer = GetOrDefault<byte[]>(nameof(AnimBuffer));
+            AnimBuffer = GetOrDefault<byte[]>(nameof(AnimBuffer), []);
             return;
         }
 

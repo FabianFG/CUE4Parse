@@ -10,9 +10,9 @@ namespace CUE4Parse.UE4.Assets.Exports.ControlRig;
 
 public class URigHierarchy : UObject
 {
-    public FRigBaseElement[] Elements;
-    public Dictionary<FRigHierarchyKey, FRigHierarchyKey> PreviousHierarchyNameMap;
-    public Dictionary<FRigHierarchyKey, FRigHierarchyKey> PreviousHierarchyParentMap;
+    public FRigBaseElement[] Elements = [];
+    public Dictionary<FRigHierarchyKey, FRigHierarchyKey> PreviousHierarchyNameMap = [];
+    public Dictionary<FRigHierarchyKey, FRigHierarchyKey> PreviousHierarchyParentMap = [];
     public Dictionary<FRigElementKey, FRigElementKey> PreviousNameMap = [];
     public Dictionary<FRigElementKey, FRigElementKey> PreviousParentMap = [];
     public Dictionary<FRigElementKey, FMetadataStorage> LoadedElementMetadata = [];
@@ -57,7 +57,7 @@ public class URigHierarchy : UObject
         {
             var elementsInfo = new FRigHierarchyElementsInfo(archiveForElements);
             var loadedContentHash = archiveForElements.Read<uint>();
-            var bHasLoadedContentHash = true;
+            // var bHasLoadedContentHash = true;
         }
 
         var elementCount = archiveForElements.Read<int>();

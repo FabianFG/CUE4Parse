@@ -11,11 +11,13 @@ public sealed class GameFileSet : IReadOnlyDictionary<string, GameFile>
 {
     private readonly HashSet<GameFile> _files;
     private readonly HashSet<GameFile>.AlternateLookup<ReadOnlySpan<char>> _lookup;
+    private readonly bool _foldersAlreadyShared;
 
-    public GameFileSet(int capacity, IEqualityComparer<string> pathComparer)
+    public GameFileSet(int capacity, IEqualityComparer<string> pathComparer, bool foldersAlreadyShared = false)
     {
         _files = new HashSet<GameFile>(capacity, GameFilePathComparer.From(pathComparer));
         _lookup = _files.GetAlternateLookup<ReadOnlySpan<char>>();
+        _foldersAlreadyShared = foldersAlreadyShared;
     }
 
     public GameFileSet(IEqualityComparer<string> pathComparer) : this(0, pathComparer) { }
@@ -32,6 +34,9 @@ public sealed class GameFileSet : IReadOnlyDictionary<string, GameFile>
     /// <summary>Makes the files of a folder share one folder string, for files named from their full path.</summary>
     public void ShareFolders()
     {
+        if (_foldersAlreadyShared)
+            return;
+
         var folders = new HashSet<string>(StringComparer.Ordinal);
         string? previous = null;
         foreach (var file in _files)
@@ -51,6 +56,7 @@ public sealed class GameFileSet : IReadOnlyDictionary<string, GameFile>
     public bool ContainsKey(string key) => _lookup.Contains(key);
     public bool TryGetValue(string key, [MaybeNullWhen(false)] out GameFile value) => _lookup.TryGetValue(key, out value);
     public bool TryGetValue(ReadOnlySpan<char> key, [MaybeNullWhen(false)] out GameFile value) => _lookup.TryGetValue(key, out value);
+    public bool TryGetValue(GameFile file, [MaybeNullWhen(false)] out GameFile value) => _files.TryGetValue(file, out value);
 
     internal const string PathsBuiltMessage = "Builds the path of every file, files don't store it. Use Values and filter on Name or Folder first.";
 

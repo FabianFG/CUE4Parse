@@ -9,11 +9,11 @@ namespace CUE4Parse.UE4.Objects.Engine.Animation
 {
     public class UPoseAsset : UAnimationAsset
     {
-        public FPoseDataContainer PoseContainer;
+        public FPoseDataContainer? PoseContainer;
         public bool bAdditivePose;
         public int BasePoseIndex;
         public FName RetargetSource;
-        public FTransform[] RetargetSourceAssetReferencePose;
+        public FTransform[] RetargetSourceAssetReferencePose = [];
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {
@@ -23,7 +23,7 @@ namespace CUE4Parse.UE4.Objects.Engine.Animation
             bAdditivePose = GetOrDefault<bool>(nameof(bAdditivePose));
             BasePoseIndex = GetOrDefault<int>(nameof(BasePoseIndex));
             RetargetSource = GetOrDefault<FName>(nameof(RetargetSource));
-            RetargetSourceAssetReferencePose = GetOrDefault<FTransform[]>(nameof(RetargetSourceAssetReferencePose));
+            RetargetSourceAssetReferencePose = GetOrDefault<FTransform[]>(nameof(RetargetSourceAssetReferencePose), []);
         }
     }
 
@@ -36,8 +36,8 @@ namespace CUE4Parse.UE4.Objects.Engine.Animation
 
         public FPoseData(FStructFallback fallback)
         {
-            LocalSpacePose = fallback.GetOrDefault<FTransform[]>(nameof(LocalSpacePose));
-            CurveData = fallback.GetOrDefault<float[]>(nameof(CurveData));
+            LocalSpacePose = fallback.GetOrDefault<FTransform[]>(nameof(LocalSpacePose), []);
+            CurveData = fallback.GetOrDefault<float[]>(nameof(CurveData), []);
             
             if (fallback.GetOrDefault<UScriptMap?>("TrackToBufferIndex") is { } trackToBufferIndexMap)
             {
@@ -74,7 +74,7 @@ namespace CUE4Parse.UE4.Objects.Engine.Animation
 
         public FPoseAssetInfluences(FStructFallback fallback)
         {
-            Influences = fallback.GetOrDefault<FPoseAssetInfluence[]>(nameof(Influences));
+            Influences = fallback.GetOrDefault<FPoseAssetInfluence[]>(nameof(Influences), []);
         }
     }
 

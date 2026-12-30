@@ -69,9 +69,9 @@ public class FIoStoreTocHeader
     public uint ChunkIdsSize;
     public uint ChunkMetaDataSize;
     public uint SourceHashesSize;
-    private readonly ulong[] _reserved9;
+    private readonly ulong[]? _reserved9;
 
-    internal ulong[] CustomGameData;
+    internal ulong[]? CustomGameData;
 
     public const uint EncryptedTocSectionIVCount = 2;
     public const uint RuntimeBlockIVIdx = 0;

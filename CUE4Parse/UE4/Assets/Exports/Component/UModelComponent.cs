@@ -8,13 +8,13 @@ namespace CUE4Parse.UE4.Assets.Exports.Component;
 
 public class UModelComponent : UPrimitiveComponent
 {
-    public FPackageIndex Model;
+    public FPackageIndex? Model;
     /** The elements used to render the nodes. */
     public FModelElement[] Elements = [];
     /** The index of this component in the ULevel's ModelComponents array. */
     public int ComponentIndex;
     /** The nodes which this component renders. */
-    public ushort[] Nodes;
+    public ushort[] Nodes = [];
 
     public UModelComponent()
     {
@@ -88,9 +88,7 @@ public class FModelElement
             Ar.ReadArray(() => new FPackageIndex(Ar)); // ShadowMaps
         }
 
-        if (FRenderingObjectVersion.Get(Ar) < FRenderingObjectVersion.Type.MapBuildDataSeparatePackage)
-        {
-            LegacyMapBuildData.IrrelevantLights = Ar.ReadArray<FGuid>();
-        }
+        // LegacyMapBuildData is created only when FRenderingObjectVersion.Get(Ar) < FRenderingObjectVersion.Type.MapBuildDataSeparatePackage
+        LegacyMapBuildData?.IrrelevantLights = Ar.ReadArray<FGuid>();
     }
 }

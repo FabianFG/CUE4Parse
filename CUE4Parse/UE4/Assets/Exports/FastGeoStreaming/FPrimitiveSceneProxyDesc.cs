@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Assets.Exports.FastGeoStreaming;
 
 public class FSceneProxyDesc
 {
-    public FPrimitiveSceneProxyDesc PrimitiveSceneProxyDesc;
+    public FPrimitiveSceneProxyDesc? PrimitiveSceneProxyDesc;
     public FStaticMeshSceneProxyDesc? StaticMeshSceneProxyDesc;
     public FInstancedStaticMeshSceneProxyDesc? InstancedStaticMeshSceneProxyDesc;
     public FSkinnedMeshSceneProxyDesc? SkinnedMeshSceneProxyDesc;
@@ -149,9 +149,9 @@ public class FInstancedSkinnedMeshSceneProxyDesc(FFastGeoArchive Ar)// : FSkinne
 public class FStaticMeshSceneProxyDesc
 {
     public FPackageIndex StaticMesh;
-    public FPackageIndex MeshPaintTexture;
-    public FPackageIndex OverlayMaterial;
-    public FPackageIndex[] MaterialSlotsOverlayMaterial;
+    public FPackageIndex? MeshPaintTexture;
+    public FPackageIndex? OverlayMaterial;
+    public FPackageIndex[] MaterialSlotsOverlayMaterial = [];
     public float OverlayMaterialMaxDrawDistance;
     public int ForcedLodModel;
     public int MinLOD;

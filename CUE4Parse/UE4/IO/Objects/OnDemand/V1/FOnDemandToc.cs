@@ -9,8 +9,8 @@ public class FOnDemandToc : IOnDemandToc
 
     private readonly FOnDemandTocHeader Header;
     public FTocMeta? TocMeta;
-    public FOnDemandTocAdditionalFile[]? AdditionalFiles;
-    public FOnDemandTocTagSet[] TagSets;
+    public FOnDemandTocAdditionalFile[] AdditionalFiles = [];
+    public FOnDemandTocTagSet[] TagSets = [];
 
     public FOnDemandToc(FArchive Ar)
     {

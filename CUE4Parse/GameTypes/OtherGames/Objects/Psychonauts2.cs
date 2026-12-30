@@ -64,7 +64,7 @@ public class FP2Attribute : IUStruct
 
 public class UStoryData : UObject
 {
-    public FP2StoryDataStruct[] Data;
+    public FP2StoryDataStruct[] Data = [];
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);

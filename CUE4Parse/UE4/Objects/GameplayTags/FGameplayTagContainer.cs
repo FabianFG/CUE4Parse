@@ -157,14 +157,14 @@ public class FGameplayTagQuery
     public EGameplayTagQueryStreamVersion TokenStreamVersion;
     public FGameplayTag[] TagDictionary;
     public byte[] QueryTokenStream;
-    public string UserDescription;
-    public string AutoDescription;
+    public string? UserDescription;
+    public string? AutoDescription;
 
     public FGameplayTagQuery(FStructFallback fallback)
     {
         TokenStreamVersion = fallback.GetOrDefault<EGameplayTagQueryStreamVersion>(nameof(TokenStreamVersion));
-        TagDictionary = fallback.GetOrDefault<FGameplayTag[]>(nameof(TagDictionary));
-        QueryTokenStream = fallback.GetOrDefault<byte[]>(nameof(QueryTokenStream));
+        TagDictionary = fallback.GetOrDefault<FGameplayTag[]>(nameof(TagDictionary), []);
+        QueryTokenStream = fallback.GetOrDefault<byte[]>(nameof(QueryTokenStream), []);
         UserDescription = fallback.GetOrDefault<string>(nameof(UserDescription));
         AutoDescription = fallback.GetOrDefault<string>(nameof(AutoDescription));
     }

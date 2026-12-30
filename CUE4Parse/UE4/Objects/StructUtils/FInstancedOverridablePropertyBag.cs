@@ -9,7 +9,7 @@ namespace CUE4Parse.UE4.Objects.StructUtils;
 public class FInstancedOverridablePropertyBag : FInstancedPropertyBag
 {
     public FStructFallback? Defaults;
-    public FGuid[]? OverridenPropertyIDs;
+    public FGuid[] OverridenPropertyIDs = [];
 
     public FInstancedOverridablePropertyBag(FAssetArchive Ar) : base(Ar)
     {

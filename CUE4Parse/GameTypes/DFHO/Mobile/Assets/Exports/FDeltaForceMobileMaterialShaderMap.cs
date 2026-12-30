@@ -14,6 +14,10 @@ public sealed class FDeltaForceMobileMaterialShaderMap : FMaterialShaderMap
     public FDeltaForceMobileMaterialShaderMap(FAssetArchive Ar, long end, EShaderPlatform platform, FNameEntrySerialized[] names)
     {
         ShaderMapId = new FMaterialShaderMapId(Ar);
+
+        if (Content is null)
+            throw new ParserException(Ar, "Shader map has not been initialized");
+
         ShaderPlatform = Content.ShaderPlatform = platform;
         ShaderMapNames = names;
 

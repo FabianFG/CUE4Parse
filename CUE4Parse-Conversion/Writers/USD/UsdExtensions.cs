@@ -107,7 +107,8 @@ public static class UsdExtensions
         var points = model.Points;
         var nodes  = model.Nodes;
         var verts  = model.Verts;
-        if (points.Length == 0 || nodes.Length == 0 || verts.Length == 0) return prim;
+        if (points is not { Length: > 0 } || nodes is not { Length: > 0 } || verts is not { Length: > 0 })
+            return prim;
 
         var positions         = new List<UsdValue>();
         var faceVertexCounts  = new List<int>();

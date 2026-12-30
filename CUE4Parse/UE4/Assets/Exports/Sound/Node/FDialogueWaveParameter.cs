@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Sound.Node;
 [StructFallback]
 public struct FDialogueWaveParameter
 {
-    public FPackageIndex DialogueWave;
+    public FPackageIndex? DialogueWave;
     public FDialogueContext Context;
     
     public FDialogueWaveParameter(FStructFallback fallback)

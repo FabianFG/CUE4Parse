@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using CUE4Parse.UE4.Assets.Exports.Niagara.NiagaraShader;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Compression;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Core.Misc;
@@ -63,15 +64,18 @@ public class FGlobalShaderCache
 
 public abstract class FShaderMapBase
 {
-    public FShaderMapContent Content;
-    public FPointerTableBase PointerTable;
+    public FShaderMapContent? Content;
+    public FPointerTableBase? PointerTable;
     public FSHAHash? ResourceHash;
     public FShaderMapResourceCode? Code;
     public EShaderPlatform ShaderPlatform;
-    public FMemoryImageResult FrozenArchive;
+    public FMemoryImageResult? FrozenArchive;
 
     public void Deserialize(FMaterialResourceProxyReader Ar)
     {
+        if (Content is null || PointerTable is null)
+            throw new ParserException(Ar, "Shader map has not been initialized");
+
         FrozenArchive = new FMemoryImageResult();
         FrozenArchive.LoadFromArchive(Ar, PointerTable);
 
@@ -205,9 +209,9 @@ public class FShader
             UniformBufferParameters = Ar.ReadArrayDI2(Ar.Read<FShaderUniformBufferParameter>);
 
             var type1 = Ar.Read<ulong>() >> 1;
-            Type = Ar.PointerTable is FShaderMapPointerTable pointerTable2 && type1 < (ulong)pointerTable2.Types.Length ? pointerTable2.Types[type1] : new(type1);
+            Type = Ar.PointerTable is FShaderMapPointerTable { Types: { } shaderTypes } && type1 < (ulong)shaderTypes.Length ? shaderTypes[type1] : new(type1);
             var vfType1 = Ar.Read<ulong>() >> 1;
-            VFType = Ar.PointerTable is FShaderMapPointerTable pointerTable3 && vfType1 < (ulong)pointerTable3.VFTypes.Length ? pointerTable3.VFTypes[vfType1] : new(vfType1);
+            VFType = Ar.PointerTable is FShaderMapPointerTable { VFTypes: { } vertexFactoryTypes } && vfType1 < (ulong)vertexFactoryTypes.Length ? vertexFactoryTypes[vfType1] : new(vfType1);
             Target = Ar.Read<FShaderTarget>();
             ResourceIndex = Ar.Read<int>();
             NumInstructions = Ar.Read<uint>();
@@ -220,9 +224,9 @@ public class FShader
         UniformBufferParameters = Ar.ReadArray<FShaderUniformBufferParameter>();
 
         var type = Ar.Read<ulong>() >> 1;
-        Type = Ar.PointerTable is FShaderMapPointerTable pointerTable && type < (ulong)pointerTable.Types.Length ? pointerTable.Types[type] : new(type);
+        Type = Ar.PointerTable is FShaderMapPointerTable { Types: { } types } && type < (ulong)types.Length ? types[type] : new(type);
         var vfType = Ar.Read<ulong>() >> 1;
-        VFType = Ar.PointerTable is FShaderMapPointerTable pointerTable1 && vfType < (ulong)pointerTable1.VFTypes.Length ? pointerTable1.VFTypes[vfType] : new(vfType);
+        VFType = Ar.PointerTable is FShaderMapPointerTable { VFTypes: { } vfTypes } && vfType < (ulong)vfTypes.Length ? vfTypes[vfType] : new(vfType);
         Target = Ar.Read<FShaderTarget>();
         ResourceIndex = Ar.Read<int>();
         NumInstructions = Ar.Game < GAME_UE5_6 ? Ar.Read<uint>() : 0u;
@@ -233,18 +237,18 @@ public class FShader
 [JsonConverter(typeof(FShaderParameterBindingsJsonConverter))]
 public class FShaderParameterBindings
 {
-    public FParameter[] Parameters;
-    public FResourceParameter[]? Textures;
-    public FResourceParameter[]? SRVs;
-    public FResourceParameter[]? UAVs;
-    public FResourceParameter[]? Samplers;
-    public FResourceParameter[]? GraphTextures;
-    public FResourceParameter[]? GraphSRVs;
-    public FResourceParameter[]? GraphUAVs;
-    public FResourceParameter[]? ResourceParameters;
-    public FBindlessResourceParameter[] BindlessResourceParameters;
-    public FParameterStructReference[] GraphUniformBuffers;
-    public FParameterStructReference[] ParameterReferences;
+    public FParameter[] Parameters = [];
+    public FResourceParameter[] Textures = [];
+    public FResourceParameter[] SRVs = [];
+    public FResourceParameter[] UAVs = [];
+    public FResourceParameter[] Samplers = [];
+    public FResourceParameter[] GraphTextures = [];
+    public FResourceParameter[] GraphSRVs = [];
+    public FResourceParameter[] GraphUAVs = [];
+    public FResourceParameter[] ResourceParameters = [];
+    public FBindlessResourceParameter[] BindlessResourceParameters = [];
+    public FParameterStructReference[] GraphUniformBuffers = [];
+    public FParameterStructReference[] ParameterReferences = [];
 
     public uint StructureLayoutHash = 0;
     public ushort RootParameterBufferIndex = 0xFFFF;
@@ -387,10 +391,10 @@ public class FShaderParameterBindingsJsonConverter : JsonConverter<FShaderParame
 
 public class FShaderParameterMapInfo
 {
-    public FShaderParameterInfo[] UniformBuffers;
-    public FShaderParameterInfo[] TextureSamplers;
-    public FShaderParameterInfo[] SRVs;
-    public FShaderLooseParameterBufferInfo[] LooseParameterBuffers;
+    public FShaderParameterInfo[] UniformBuffers = [];
+    public FShaderParameterInfo[] TextureSamplers = [];
+    public FShaderParameterInfo[] SRVs = [];
+    public FShaderLooseParameterBufferInfo[] LooseParameterBuffers = [];
     public ulong Hash;
 
     public FShaderParameterMapInfo() {}
@@ -478,6 +482,12 @@ public class FShaderResourceParameterInfoConverter : JsonConverter<FShaderResour
 {
     public override void WriteJson(JsonWriter writer, FShaderResourceParameterInfo? value, JsonSerializer serializer)
     {
+        if (value is null)
+        {
+            writer.WriteNull();
+            return;
+        }
+
         writer.WriteStartObject();
         writer.WritePropertyName(nameof(value.BaseIndex));
         writer.WriteValue(value.BaseIndex);
@@ -528,6 +538,12 @@ public class FShaderUniformBufferParameterInfoConverter : JsonConverter<FShaderU
 {
     public override void WriteJson(JsonWriter writer, FShaderUniformBufferParameterInfo? value, JsonSerializer serializer)
     {
+        if (value is null)
+        {
+            writer.WriteNull();
+            return;
+        }
+
         writer.WriteStartObject();
         writer.WritePropertyName(nameof(value.BaseIndex));
         writer.WriteValue(value.BaseIndex);
@@ -614,8 +630,8 @@ public class FGlobalShaderMapContent : FShaderMapContent
 
 public class FMaterialShaderMapContent : FShaderMapContent
 {
-    public FMeshMaterialShaderMap[] OrderedMeshShaderMaps;
-    public FMaterialCompilationOutput MaterialCompilationOutput;
+    public FMeshMaterialShaderMap[] OrderedMeshShaderMaps = [];
+    public FMaterialCompilationOutput? MaterialCompilationOutput;
     public FSHAHash ShaderContentHash;
     public FName UserSceneTextureOutput;
     public int UserTextureDivisorX = 0;
@@ -734,19 +750,19 @@ public class FUniformExpressionSet
 
     public FMaterialUniformParameterEvaluation[] UniformParameterEvaluations = [];
     public FMaterialUniformPreshaderHeader[] UniformPreshaders = [];
-    public FMaterialUniformPreshaderField[]? UniformPreshaderFields;
+    public FMaterialUniformPreshaderField[] UniformPreshaderFields = [];
     public FMaterialNumericParameterInfo[] UniformNumericParameters = [];
     public FMaterialTextureParameterInfo[][] UniformTextureParameters;
     public FMaterialExternalTextureParameterInfo[] UniformExternalTextureParameters;
-    public FMaterialTextureCollectionParameterInfo[] UniformTextureCollectionParameters;
+    public FMaterialTextureCollectionParameterInfo[] UniformTextureCollectionParameters = [];
     public uint UniformPreshaderBufferSize;
     public FMaterialPreshaderData UniformPreshaderData;
-    public byte[]? DefaultValues;
+    public byte[] DefaultValues = [];
     public FMaterialVirtualTextureStack[] VTStacks;
-    public FMaterialCacheTagStack[]? MaterialCacheTagStacks;
+    public FMaterialCacheTagStack[] MaterialCacheTagStacks = [];
     public FGuid[] ParameterCollections;
     public FRHIUniformBufferLayoutInitializer UniformBufferLayoutInitializer;
-    public FCompactUniformExpressionSet[]? CompactUniformsVSOptional;
+    public FCompactUniformExpressionSet[] CompactUniformsVSOptional = [];
 
     public FUniformExpressionSet(FMemoryImageArchive Ar)
     {
@@ -1119,10 +1135,10 @@ public class FMaterialExternalTextureParameterInfo(FMemoryImageArchive Ar)
 
 public class FMaterialPreshaderData
 {
-    public FName[]? Names;
-    public uint[]? NamesOffset;
-    public FPreshaderStructType[]? StructTypes;
-    public EValueComponentType[]? StructComponentTypes;
+    public FName[] Names = [];
+    public uint[] NamesOffset = [];
+    public FPreshaderStructType[] StructTypes = [];
+    public EValueComponentType[] StructComponentTypes = [];
     public byte[] Data;
     public bool bPreshader2;
     public bool bPreFixup;
@@ -1202,11 +1218,11 @@ public class FRHIUniformBufferLayoutInitializer
 {
     public string Name;
     public FRHIUniformBufferResource[] Resources;
-    public FRHIUniformBufferResource[]? GraphResources;
-    public FRHIUniformBufferResource[]? GraphTextures;
-    public FRHIUniformBufferResource[]? GraphBuffers;
-    public FRHIUniformBufferResource[]? GraphUniformBuffers;
-    public FRHIUniformBufferResource[]? UniformBuffers;
+    public FRHIUniformBufferResource[] GraphResources = [];
+    public FRHIUniformBufferResource[] GraphTextures = [];
+    public FRHIUniformBufferResource[] GraphBuffers = [];
+    public FRHIUniformBufferResource[] GraphUniformBuffers = [];
+    public FRHIUniformBufferResource[] UniformBuffers = [];
     public uint Hash = 0;
     public uint ConstantBufferSize = 0;
     public ushort RenderTargetsOffset = ushort.MaxValue;
@@ -1329,8 +1345,8 @@ public class FShaderCodeResource
         public int UncompressedSize = 0;		// full size of code array before compression
         public int ShaderCodeSize = 0;		// uncompressed size excluding optional data
         public EShaderFrequency Frequency = EShaderFrequency.SF_NumFrequencies;
-        byte _Pad0 = 0;
-        ushort _Pad1 = 0;
+        internal byte _Pad0 = 0;
+        internal ushort _Pad1 = 0;
 
         public FHeader() { }
     };
@@ -1450,8 +1466,8 @@ public class FMemoryImageName
 
 public class FShaderMapPointerTable : FPointerTableBase
 {
-    public FHashedName[] Types;
-    public FHashedName[] VFTypes;
+    public FHashedName[] Types = [];
+    public FHashedName[] VFTypes = [];
 
     public override void LoadFromArchive(FMaterialResourceProxyReader Ar)
     {
@@ -1506,7 +1522,7 @@ public class FHashedNameJsonConverter : JsonConverter<FHashedName>
 
 public class FPointerTableBase
 {
-    public FTypeLayoutDesc[] TypeDependencies;
+    public FTypeLayoutDesc[] TypeDependencies = [];
 
     public virtual void LoadFromArchive(FMaterialResourceProxyReader Ar)
     {
@@ -1599,7 +1615,7 @@ public class FMaterialShaderMapId
         if (Ar.Game == GAME_TheFirstDescendant) Ar.Position += 4;
         CookedShaderMapIdHash = new FSHAHash(Ar, Ar.Game >= GAME_UE5_8 ? 8 : FSHAHash.SIZE);
 
-        if (!bIsLegacyPackage && Ar.Game is not GAME_DeltaForceMobile)
+        if (!bIsLegacyPackage && Ar.Game is not (GAME_DeltaForce or GAME_DeltaForceMobile))
         {
             LayoutParams = new FPlatformTypeLayoutParameters(Ar);
         }

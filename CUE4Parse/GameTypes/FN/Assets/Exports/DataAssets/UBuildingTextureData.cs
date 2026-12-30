@@ -7,11 +7,11 @@ namespace CUE4Parse.GameTypes.FN.Assets.Exports.DataAssets;
 
 public class UBuildingTextureData : UDataAsset
 {
-    public FPackageIndex Diffuse;
-    public FPackageIndex Normal;
-    public FPackageIndex Specular;
+    public FPackageIndex? Diffuse;
+    public FPackageIndex? Normal;
+    public FPackageIndex? Specular;
     public FColor? TintColor;
-    public FPackageIndex OverrideMaterial;
+    public FPackageIndex? OverrideMaterial;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

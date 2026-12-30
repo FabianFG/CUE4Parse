@@ -1,5 +1,6 @@
 using CUE4Parse.FileProvider;
 using CUE4Parse.FileProvider.Objects;
+using CUE4Parse.FileProvider.Vfs;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.IO.Objects;
@@ -74,6 +75,39 @@ public class FixturePatchPrecedenceTests
             "CUE4ParseFixtures-PatchBase_0_P.utoc");
     }
 
+    // patches named after their build get the same read order, the later build must still win
+    [Theory]
+    [InlineData("Patch_-Windows_1.1.3962284_P.utoc", "Patch_-Windows_1.1.3984769_P.utoc")]
+    [InlineData("Patch_-Windows_1.1.3984769_P.utoc", "Patch_-Windows_1.1.3962284_P.utoc")]
+    public void PatchOfLaterBuildWinsOnEqualReadOrder(string firstMounted, string secondMounted)
+    {
+        var dictionary = new FileProviderDictionary();
+        var archives = new[] { new SingleFileArchive(firstMounted), new SingleFileArchive(secondMounted) };
+        foreach (var archive in archives)
+            archive.MountTo(dictionary, StringComparer.OrdinalIgnoreCase);
+
+        Assert.Equal(archives[0].ReadOrder, archives[1].ReadOrder);
+        Assert.Same(archives.Single(archive => archive.Name.Contains("3984769")).Files["Game/A.uasset"], dictionary["Game/A.uasset"]);
+    }
+
+    private sealed class SingleFileArchive : AbstractVfsReader
+    {
+        public SingleFileArchive(string name) : base(name, new VersionContainer())
+        {
+            var mountPoint = "../../../";
+            ValidateMountPoint(ref mountPoint); // computes the read order from the name
+            MountPoint = mountPoint;
+            Files = new GameFileSet(StringComparer.OrdinalIgnoreCase);
+            Files.Set(new DummyGameFile("Game/A.uasset"));
+        }
+
+        public override string MountPoint { get; protected set; }
+        public override bool HasDirectoryIndex => true;
+        public override void Mount(StringComparer pathComparer) { }
+        public override byte[] Extract(VfsEntry entry, FByteBulkDataHeader? header = null) => throw new NotImplementedException();
+        public override void Dispose() { }
+    }
+
     private static DefaultFileProvider CreatePatchProvider(PatchContainerType containerType)
     {
         var directory = FixturePath("Patch", containerType.ToString());
@@ -141,7 +175,7 @@ public class FixturePatchPrecedenceTests
         string packageSuffix,
         string expectedArchive)
     {
-        var path = Assert.Single(provider.Files.Keys.Distinct(StringComparer.OrdinalIgnoreCase),
+        var path = Assert.Single(provider.Files.Select(entry => entry.Key).Distinct(StringComparer.OrdinalIgnoreCase),
             candidate => candidate.EndsWith(packageSuffix, StringComparison.OrdinalIgnoreCase));
         AssertSelectedArchive(provider.Files[path], expectedArchive);
     }

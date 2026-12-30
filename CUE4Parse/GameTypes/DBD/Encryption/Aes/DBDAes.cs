@@ -40,10 +40,10 @@ public static class DBDAes
         switch (reader)
         {
             case PakFileReader pak:
-                return pak.Info.CustomEncryptionData;
+                return pak.Info.CustomEncryptionData ?? throw new ParserException("Missing custom pak data");
             case IoStoreReader ioreader:
                 var key = new byte[36];
-                Buffer.BlockCopy(ioreader.TocResource.Header.CustomGameData, 0, key, 0, key.Length);
+                Buffer.BlockCopy(ioreader.TocResource.Header.CustomGameData ?? throw new ParserException("Missing custom TOC data"), 0, key, 0, key.Length);
                 return key;
             default:
                 return [];

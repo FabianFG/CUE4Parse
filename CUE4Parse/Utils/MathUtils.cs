@@ -166,9 +166,9 @@ namespace CUE4Parse.Utils
             var cubeOfP = p * p * p;
             var d = q * q + cubeOfP;
 
-            if (UnrealMath.IsNearlyZero(d))
+            if (UnrealMath.IsNearlyZero(d, UnrealMath.SmallNumber))
             {
-                if (UnrealMath.IsNearlyZero(q)) // one triple solution
+                if (UnrealMath.IsNearlyZero(q, UnrealMath.SmallNumber)) // one triple solution
                 {
                     solution[0] = 0;
                     numSolutions = 1;

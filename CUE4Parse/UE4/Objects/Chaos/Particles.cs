@@ -41,7 +41,7 @@ public class FParticles : TParticles<float> // actually double TVector is going 
 
 public class FBVHParticles : FParticles, IChaosClass
 {
-    public TBoundingVolumeHierarchy<FParticles, int, float> MBVH;
+    public TBoundingVolumeHierarchy<FParticles, int, float>? MBVH;
 
     public FBVHParticles() { }
 

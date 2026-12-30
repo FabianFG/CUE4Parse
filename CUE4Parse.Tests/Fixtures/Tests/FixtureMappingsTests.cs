@@ -137,6 +137,7 @@ public class FixtureMappingsTests
         var expectedProperties = new HashSet<string>(properties.Length, StringComparer.OrdinalIgnoreCase);
         foreach (var property in properties)
             expectedProperties.Add(property);
+        Assert.NotNull(schema.Properties);
         var actualProperties = schema.Properties.Values.Select(x => x.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var missing = expectedProperties.Except(actualProperties, StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
         var unexpected = actualProperties.Except(expectedProperties, StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -154,6 +155,7 @@ public class FixtureMappingsTests
         string? innerType = null,
         string? valueType = null)
     {
+        Assert.NotNull(schema.Properties);
         var property = Assert.Single(schema.Properties.Values, x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         Assert.Equal(type, property.MappingType.Type);
         Assert.Equal(structType, property.MappingType.StructType);
@@ -166,6 +168,8 @@ public class FixtureMappingsTests
         Assert.Equal(expected.Name, actual.Name);
         Assert.Equal(expected.SuperType, actual.SuperType);
         Assert.Equal(expected.PropertyCount, actual.PropertyCount);
+        Assert.NotNull(actual.Properties);
+        Assert.NotNull(expected.Properties);
         Assert.Equal(expected.Properties.Keys.Order(), actual.Properties.Keys.Order());
 
         foreach (var index in expected.Properties.Keys)

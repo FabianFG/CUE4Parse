@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
 using CUE4Parse_Conversion.Options;
 using CUE4Parse_Conversion.Writers.ActorX.Structs.Animations;
-using CUE4Parse_Conversion.Writers.UEFormat.Structs;
 using CUE4Parse.UE4.Writers;
 
 namespace CUE4Parse_Conversion.Writers.UEFormat;
@@ -11,8 +8,7 @@ public sealed class UEPose : UEFormatExport
 {
     protected override string Identifier => "UEPOSE";
 
-    public UEPose(string name, string objectPath, CPoseAsset poseAsset, ExportOptions options)
-        : base(name, objectPath, options)
+    public UEPose(string name, string objectPath, CPoseAsset poseAsset, ExportOptions options) : base(name, objectPath, options)
     {
         WriteRoot(root =>
         {
@@ -37,7 +33,9 @@ public sealed class UEPose : UEFormatExport
         for (var curveIndex = 0; curveIndex < pose.CurveData.Length; curveIndex++)
         {
             var curveValue = pose.CurveData[curveIndex];
-            if (Math.Abs(curveValue) < 0.001f) continue;
+            if (Math.Abs(curveValue) < 0.001f)
+                continue;
+
             influences.Add(new KeyValuePair<int, float>(curveIndex, curveValue));
         }
 

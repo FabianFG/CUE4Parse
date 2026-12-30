@@ -8,8 +8,8 @@ public class ULoudnessNRT : UObject
 {
     public float DurationInSeconds;
     public bool bIsSortedChronologically;
-    public Dictionary<int, FLoudnessDatum[]> ChannelLoudnessArrays;
-    public Dictionary<int, FFloatInterval> ChannelLoudnessIntervals;
+    public Dictionary<int, FLoudnessDatum[]> ChannelLoudnessArrays = [];
+    public Dictionary<int, FFloatInterval> ChannelLoudnessIntervals = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

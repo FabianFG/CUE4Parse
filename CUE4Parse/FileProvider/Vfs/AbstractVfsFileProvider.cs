@@ -245,9 +245,14 @@ namespace CUE4Parse.FileProvider.Vfs
             if (OnDemandOptions is null)
                 return;
 
+            var vfs = _unloadedVfs.Keys.Concat(_mountedVfs.Keys).OfType<IoStoreReader>();
             var downloader = new IoStoreOnDemandDownloader(OnDemandOptions);
+
             foreach (var container in chunkToc.OnDemandToc.Containers)
             {
+                if (IsRegistered(container.ContainerId))
+                    continue;
+
                 try
                 {
                     var url = $"{chunkToc.OnDemandToc.ChunksDirectory}/{container.UTocHash.ToString().ToLower()}.utoc";
@@ -259,6 +264,12 @@ namespace CUE4Parse.FileProvider.Vfs
                 {
                     Log.Error(e, "Failed to load on-demand UTOC for container {ContainerContainerName}", container.ContainerName);
                 }
+            }
+
+            bool IsRegistered(FIoContainerId containerId)
+            {
+                if (containerId.Id == 0) return false;
+                return vfs.Any(vfs => vfs.TocResource.Header.ContainerId.Id == containerId.Id);
             }
         }
 
@@ -573,13 +584,15 @@ namespace CUE4Parse.FileProvider.Vfs
                 for (var i = 0; i < header.StoreEntries.Length; i++)
                 {
                     var imports = header.StoreEntries[i].ImportedPackages;
-                    if (imports.Length == 0)
+                    if (imports.Length == 0 || FPackageId.IndexOf(imports, id) < 0 ||
+                        !Files.ById.TryGetValue(header.PackageIds[i], out var file))
                         continue;
 
-                    if (FPackageId.IndexOf(imports, id) >= 0 && Files.ById.TryGetValue(header.PackageIds[i], out var file) && file is VfsEntry { Vfs: var vfs } && vfs == ioReader)
-                    {
+                    if (file is not VfsEntry { Vfs: var vfs } || vfs != ioReader)
+                        ioReader.Files.TryGetValue(file, out file);
+
+                    if (file != null)
                         refList.Add(file);
-                    }
                 }
             }
 
@@ -613,7 +626,7 @@ namespace CUE4Parse.FileProvider.Vfs
             FFilePackageStoreEntry? storeEntry = null;
             foreach (var reader in MountedVfs)
             {
-                if (reader is not IoStoreReader { ContainerHeader: { OptionalSegmentStoreEntries.Length: > 0 } header })
+                if (reader is not IoStoreReader { ContainerHeader: { OptionalSegmentStoreEntries.Length: > 0, OptionalSegmentPackageIds: not null } header })
                     continue;
 
                 var idx = FPackageId.IndexOf(header.OptionalSegmentPackageIds, packageId);

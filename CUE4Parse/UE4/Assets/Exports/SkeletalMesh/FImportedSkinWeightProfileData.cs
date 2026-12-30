@@ -4,8 +4,8 @@ namespace CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 
 public class FImportedSkinWeightProfileData
 {
-    public FSkinWeightInfo[] SkinWeights;
-    public FVertInfluence[] SourceModelInfluences;
+    public FSkinWeightInfo[] SkinWeights = [];
+    public FVertInfluence[] SourceModelInfluences = [];
 
     public FImportedSkinWeightProfileData(FAssetArchive Ar)
     {

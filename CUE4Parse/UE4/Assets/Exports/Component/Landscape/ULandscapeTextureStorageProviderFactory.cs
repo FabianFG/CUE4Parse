@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Exceptions;
@@ -17,8 +17,8 @@ public class ULandscapeTextureStorageProviderFactory : UTextureAllMipDataProvide
     public int NumNonOptionalMips { get; private set; }
     public int NumNonStreamingMips { get; private set; }
     public FVector LandscapeGridScale { get; private set; }
-    public FLandscapeTexture2DMipMap[] Mips { get; private set; }
-    public FPackageIndex Texture { get; private set; }
+    public FLandscapeTexture2DMipMap[]? Mips { get; private set; }
+    public FPackageIndex? Texture { get; private set; }
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -132,7 +132,10 @@ public class ULandscapeTextureStorageProviderFactory : UTextureAllMipDataProvide
     public unsafe void DecompressMip(byte[] sourceData, long sourceDataBytes, byte[] destData, long destDataBytes, int mipIndex)
     {
         // Check if the mip is not compressed, just copy it
-        FLandscapeTexture2DMipMap mip = Mips[mipIndex];
+        if (Mips is null)
+            throw new ParserException("Missing landscape mips");
+
+        var mip = Mips[mipIndex];
         if (!mip.bCompressed)
         {
             Array.Copy(sourceData, 0, destData, 0, destDataBytes);

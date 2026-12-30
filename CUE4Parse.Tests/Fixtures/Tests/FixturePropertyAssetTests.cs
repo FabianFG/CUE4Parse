@@ -32,6 +32,21 @@ public class FixturePropertyAssetTests
         AssertInlineObjectDelegatesAndTextHistories(fixture);
     }
 
+    [Theory]
+    [InlineData(FixtureSerialization.Tagged)]
+    [InlineData(FixtureSerialization.Unversioned)]
+    public void GetOrDefaultUsesFallbackOnlyForMissingProperties(FixtureSerialization serialization)
+    {
+        using var provider = CreateMountedIoStoreProvider(serialization);
+        IPropertyHolder fixture = LoadExport<UObject>(provider, FixtureSuffix, "DA_AllProperties");
+
+        Assert.Null(fixture.GetOrDefault<int[]>("Missing"));
+        Assert.Null(fixture.GetOrDefaultLazy<int[]>("Missing").Value);
+        Assert.Equal(0, fixture.GetOrDefault<int>("Missing"));
+        Assert.Empty(fixture.GetOrDefault<int[]>("Missing", []));
+        Assert.Equal([11, 22, 33, 44], fixture.GetOrDefault<int[]>("IntegerArray", []));
+    }
+
     private static void AssertExpandedPrimitiveAndStructProperties(UObject fixture)
     {
         Assert.Equal(-101, fixture.Get<sbyte>("Integer8"));

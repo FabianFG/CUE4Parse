@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Sound.Node;
 
 public class USoundNode : UObject
 {
-    public FPackageIndex[] ChildNodes;
+    public FPackageIndex[] ChildNodes = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

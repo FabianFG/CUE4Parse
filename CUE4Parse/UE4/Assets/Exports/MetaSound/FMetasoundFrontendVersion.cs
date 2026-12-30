@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Assets.Exports.MetaSound;
 public class FMetasoundFrontendVersion
 {
     public FName Name;
-    public FMetasoundFrontendVersionNumber Number;
+    public FMetasoundFrontendVersionNumber? Number;
     
     public FMetasoundFrontendVersion(FStructFallback fallback)
     {

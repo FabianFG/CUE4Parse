@@ -7,7 +7,7 @@ namespace CUE4Parse.GameTypes.FN.Assets.Exports.DataAssets;
 
 public class UFortPlayerFoleyWaveAssetContainer : UObject
 {
-    public FPackageIndex[] CookedWaveAssets;
+    public FPackageIndex[] CookedWaveAssets = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

@@ -11,7 +11,7 @@ public class FMetasoundFrontendNode
     public FGuid ID;
     public FGuid ClassID;
     public FName Name;
-    public FMetasoundFrontendNodeInterface Interface;
+    public FMetasoundFrontendNodeInterface? Interface;
     public FMetasoundFrontendVertexLiteral[] InputLiterals;
     
     public FMetasoundFrontendNode(FStructFallback fallback)

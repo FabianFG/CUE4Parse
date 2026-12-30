@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.Intrinsics;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Readers;
 using static CUE4Parse.UE4.Assets.Exports.Nanite.NaniteConstants;
@@ -309,6 +310,7 @@ public class FCluster
 
     public void Decode(FArchive Ar, FNaniteStreamableData? page, uint clusterIndex, bool decodeTriangles = true)
     {
+        ArgumentNullException.ThrowIfNull(page);
         FClusterDiskHeader clusterDiskHeader = page.ClusterDiskHeaders[clusterIndex];
         if (decodeTriangles)
         {
@@ -747,7 +749,8 @@ public class FCluster
             if (isParentRef)
             {
                 parentGPUPageIndex = resources.PageDependencies[pageStreamingState.DependenciesStart + (parentPageIndex - 1)];
-                srcCluster = resources.GetPage(parentGPUPageIndex, highQualityTrianglesOnly).Clusters[srcLocalClusterIndex];
+                var parentPage = resources.GetPage(parentGPUPageIndex, highQualityTrianglesOnly) ?? throw new ParserException(Ar, $"Missing Nanite page {parentGPUPageIndex}");
+                srcCluster = parentPage.Clusters[srcLocalClusterIndex];
                 realSrcVertexIndex = srcCodedVertexIndex;
             }
             else

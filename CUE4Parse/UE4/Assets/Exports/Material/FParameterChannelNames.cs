@@ -8,10 +8,10 @@ namespace CUE4Parse.UE4.Assets.Exports.Material
     [StructFallback]
     public struct FParameterChannelNames : IUStruct
     {
-        public readonly FText R;
-        public readonly FText G;
-        public readonly FText B;
-        public readonly FText A;
+        public readonly FText? R;
+        public readonly FText? G;
+        public readonly FText? B;
+        public readonly FText? A;
 
         public FParameterChannelNames(FStructFallback fallback)
         {

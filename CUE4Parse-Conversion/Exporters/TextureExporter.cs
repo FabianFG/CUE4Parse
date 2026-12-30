@@ -63,8 +63,8 @@ public sealed class TextureExporter(UTexture texture) : ExporterBase(texture)
             CTexture?[]? decoded = texture switch
             {
                 UTexture2DArray array => array.DecodeTextureArray(index, Session.Options, ct),
-                UTextureCube => texture.DecodeMip(index, Session.Options, cancellationToken: ct)?.ToPanorama() is { } panorama ? [panorama] : null,
-                _ => texture.DecodeMip(index, Session.Options, cancellationToken: ct) is { } single ? [single] : null
+                UTextureCube => texture.DecodeMip(index, Session.Options, ct: ct)?.ToPanorama() is { } panorama ? [panorama] : null,
+                _ => texture.DecodeMip(index, Session.Options, ct: ct) is { } single ? [single] : null
             };
 
             if (decoded is not { Length: > 0 })

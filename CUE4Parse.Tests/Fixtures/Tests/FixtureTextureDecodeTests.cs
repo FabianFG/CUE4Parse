@@ -92,7 +92,7 @@ public class FixtureTextureDecodeTests
                 expectation.Asset);
             AssertCookedPlatformData(texture, expectation);
 
-            var decoded = texture.Decode(new ExportOptions());
+            var decoded = texture.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken);
             Assert.NotNull(decoded);
             using var actual = decoded.ToSkBitmap();
             Assert.Equal(expectation.DecodedFormat, decoded.PixelFormat);
@@ -168,7 +168,7 @@ public class FixtureTextureDecodeTests
         Assert.Equal([EPixelFormat.PF_DXT1], virtualData.LayerTypes);
         Assert.NotEmpty(virtualData.Chunks);
 
-        var decoded = texture.Decode(new ExportOptions());
+        var decoded = texture.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken);
         Assert.NotNull(decoded);
         using var actual = decoded.ToSkBitmap();
         using var expected = CreateExpectedUdimBitmap();
@@ -196,7 +196,7 @@ public class FixtureTextureDecodeTests
             "T_Cube");
         Assert.Equal(EPixelFormat.PF_B8G8R8A8, cube.Format);
         Assert.Equal(6, cube.PlatformData.GetNumSlices());
-        var decodedCube = cube.Decode(new ExportOptions());
+        var decodedCube = cube.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken);
         Assert.NotNull(decodedCube);
         using (var bitmap = decodedCube.ToSkBitmap())
         {
@@ -211,7 +211,7 @@ public class FixtureTextureDecodeTests
             "T_Array");
         Assert.Equal(EPixelFormat.PF_B8G8R8A8, array.Format);
         Assert.Equal(4, array.PlatformData.GetNumSlices());
-        var slices = array.DecodeTextureArray(new ExportOptions());
+        var slices = array.DecodeTextureArray(new ExportOptions(), ct: TestContext.Current.CancellationToken);
         Assert.NotNull(slices);
         Assert.Equal(4, slices.Length);
         for (var slice = 0; slice < slices.Length; slice++)
@@ -230,7 +230,7 @@ public class FixtureTextureDecodeTests
         var firstVolumeMip = volume.GetFirstMip();
         Assert.NotNull(firstVolumeMip);
         Assert.Equal(4, firstVolumeMip.SizeZ);
-        var decodedVolume = volume.Decode(new ExportOptions());
+        var decodedVolume = volume.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken);
         Assert.NotNull(decodedVolume);
         using (var bitmap = decodedVolume.ToSkBitmap())
         {
@@ -246,7 +246,7 @@ public class FixtureTextureDecodeTests
         Assert.Equal(EPixelFormat.PF_B8G8R8A8, cubeArray.Format);
         Assert.Equal(12, cubeArray.PlatformData.GetNumSlices());
         var cubeArrayMip = Assert.IsType<FTexture2DMipMap>(cubeArray.GetFirstMip());
-        var decodedFirstSlice = cubeArray.DecodeMip(cubeArray.GetFirstMipIndex(), new ExportOptions());
+        var decodedFirstSlice = cubeArray.DecodeMip(cubeArray.GetFirstMipIndex(), new ExportOptions(), ct: TestContext.Current.CancellationToken);
         Assert.NotNull(decodedFirstSlice);
         using (var bitmap = decodedFirstSlice!.ToSkBitmap())
         {
@@ -301,7 +301,7 @@ public class FixtureTextureDecodeTests
         Assert.Equal(EPixelFormat.PF_G8, lightProfile.Format);
         Assert.Equal(1250.5f, lightProfile.Brightness);
         Assert.Equal(0.03125f, lightProfile.TextureMultiplier);
-        var decodedLightProfile = lightProfile.Decode(new ExportOptions());
+        var decodedLightProfile = lightProfile.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken);
         Assert.NotNull(decodedLightProfile);
         using (var bitmap = decodedLightProfile.ToSkBitmap())
         {
@@ -316,7 +316,7 @@ public class FixtureTextureDecodeTests
         Assert.Equal(64u, atlas.Get<uint>("TextureSize"));
         Assert.Equal("Curve_LinearColor",
             Assert.Single(atlas.Get<FPackageIndex[]>("GradientCurves")).Name);
-        var decodedAtlas = atlas.Decode(new ExportOptions());
+        var decodedAtlas = atlas.Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken);
         Assert.NotNull(decodedAtlas);
         using (var bitmap = decodedAtlas.ToSkBitmap())
         {
@@ -353,7 +353,7 @@ public class FixtureTextureDecodeTests
 
         foreach (var asset in new[] { "T_BC7", "T_BGRA8", "T_G8", "T_G16", "T_R16F", "T_FloatRGBA" })
         {
-            var decoded = LoadTexture(provider, asset).Decode(new ExportOptions());
+            var decoded = LoadTexture(provider, asset).Decode(new ExportOptions(), ct: TestContext.Current.CancellationToken);
             Assert.NotNull(decoded);
             using var bitmap = decoded.ToSkBitmap();
             AssertImageMatchesBitmap(decoded, bitmap);
@@ -371,7 +371,7 @@ public class FixtureTextureDecodeTests
         var sourceTexture = Assert.IsType<UTexture2D>(sprite.BakedSourceTexture?.Load());
 
         var cache = new Dictionary<string, CTexture>();
-        var decoded = sprite.Decode(out var pivot, new ExportOptions(), textureCache: cache);
+        var decoded = sprite.Decode(out var pivot, new ExportOptions(), textureCache: cache, ct: TestContext.Current.CancellationToken);
         Assert.NotNull(decoded);
         Assert.Equal((16, 16), (decoded.Width, decoded.Height));
         Assert.Equal(new FIntPoint(8, 8), pivot);
@@ -389,7 +389,7 @@ public class FixtureTextureDecodeTests
                 decoded.Data.AsSpan(y * decoded.Width * bpp, decoded.Width * bpp));
         }
 
-        var secondDecoded = sprite.Decode(new ExportOptions(), textureCache: cache);
+        var secondDecoded = sprite.Decode(new ExportOptions(), textureCache: cache, ct: TestContext.Current.CancellationToken);
         Assert.NotNull(secondDecoded);
         Assert.Single(cache);
 
@@ -462,7 +462,7 @@ public class FixtureTextureDecodeTests
         {
             using var tile = SKBitmap.Decode(FixturePath("SourceTextures", source));
             Assert.NotNull(tile);
-            canvas.DrawBitmap(tile, x, y);
+            canvas.DrawBitmap(tile, x, y, SKSamplingOptions.Default);
         }
     }
 

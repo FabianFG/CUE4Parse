@@ -7,7 +7,7 @@ namespace CUE4Parse.UE4.Objects.Niagara
 {
     public class UNiagaraSystem : Assets.Exports.UObject
     {
-        public List<FStructFallback> NiagaraEmitterCompiledDataStructs;
+        public List<FStructFallback> NiagaraEmitterCompiledDataStructs = [];
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {

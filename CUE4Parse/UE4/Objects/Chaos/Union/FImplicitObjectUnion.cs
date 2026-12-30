@@ -5,7 +5,7 @@ namespace CUE4Parse.UE4.Objects.Chaos.Union;
 
 public class FImplicitObjectUnion : FImplicitObject
 {
-    public FImplicitObject?[]? MObjects { get; set; }
+    public FImplicitObject?[] MObjects { get; set; } = [];
     public TAABB<float> MLocalBoundingBox { get; set; }
     public int NumLeafObjects;
 

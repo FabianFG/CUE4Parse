@@ -25,22 +25,22 @@ public class FStaticLODModel
 {
     public FSkelMeshSection[] Sections = [];
     public FMultisizeIndexContainer? Indices;
-    public short[] ActiveBoneIndices;
+    public short[] ActiveBoneIndices = [];
     public FSkelMeshChunk[] Chunks;
     public int Size;
     public int NumVertices;
-    public short[] RequiredBones;
-    public FIntBulkData RawPointIndices;
+    public short[] RequiredBones = [];
+    public FIntBulkData? RawPointIndices;
     public int[] MeshToImportVertexMap;
     public int MaxImportVertex;
     public int NumTexCoords;
     public FMorphTargetVertexInfoBuffers? MorphTargetVertexInfoBuffers;
-    public Dictionary<FName, FSkeletalMeshAttributeVertexBuffer>? VertexAttributeBuffers;
-    public FSkeletalMeshVertexBuffer VertexBufferGPUSkin;
+    public Dictionary<FName, FSkeletalMeshAttributeVertexBuffer> VertexAttributeBuffers = [];
+    public FSkeletalMeshVertexBuffer? VertexBufferGPUSkin;
     public FSkeletalMeshVertexColorBuffer ColorVertexBuffer;
-    public FMultisizeIndexContainer AdjacencyIndexBuffer;
-    public FSkeletalMeshVertexClothBuffer ClothVertexBuffer;
-    public FSkeletalMeshHalfEdgeBuffer HalfEdgeBuffer;
+    public FMultisizeIndexContainer? AdjacencyIndexBuffer;
+    public FSkeletalMeshVertexClothBuffer? ClothVertexBuffer;
+    public FSkeletalMeshHalfEdgeBuffer? HalfEdgeBuffer;
     public bool SkipLod => Indices?.Buffer == null || Indices.Buffer.Length < 1;
     // Game specific data
     public object? AdditionalBuffer;
@@ -284,7 +284,7 @@ public class FStaticLODModel
 
                 if (skelMeshVer >= FSkeletalMeshCustomVersion.Type.UseSeparateSkinWeightBuffer)
                 {
-                    var skinWeights = new FSkinWeightVertexBuffer(Ar, VertexBufferGPUSkin.bExtraBoneInfluences);
+                    var skinWeights = new FSkinWeightVertexBuffer(Ar, VertexBufferGPUSkin!.bExtraBoneInfluences);
                     if (skinWeights.Weights.Length > 0)
                     {
                         // Copy data to VertexBufferGPUSkin
@@ -684,6 +684,7 @@ public class FStaticLODModel
                 0 => 47,
                 1 => 35,
                 256 => 58,
+                var unknown => throw new ParserException(Ar, $"Unsupported skeletal mesh LOD marker {unknown}"),
             };
             if (HasClothData() || Ar.Peek<int>() == 0)
             {

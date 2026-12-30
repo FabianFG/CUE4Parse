@@ -6,9 +6,9 @@ namespace CUE4Parse.UE4.Assets.Exports.ApexDestruction;
 
 public class UDestructibleMesh : USkeletalMesh
 {
-    public byte[] NameBuffer;
-    public byte[] NxDestructibleAssetBuffer;
-    public byte[] CollisionDataCacheBuffer;
+    public byte[] NameBuffer = [];
+    public byte[] NxDestructibleAssetBuffer = [];
+    public byte[] CollisionDataCacheBuffer = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

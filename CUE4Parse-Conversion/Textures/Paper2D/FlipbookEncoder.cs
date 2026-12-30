@@ -11,10 +11,10 @@ namespace CUE4Parse_Conversion.Textures.Paper2D;
 
 public static class FlipbookEncoder
 {
-    public static byte[] Encode(this CFlipbook flipbook, ExportOptions options, out string ext, CancellationToken cancellationToken = default)
+    public static byte[] Encode(this CFlipbook flipbook, ExportOptions options, out string ext, CancellationToken ct = default)
     {
-        using var image = flipbook.ToImage(options, cancellationToken: cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
+        using var image = flipbook.ToImage(options, ct: ct);
+        ct.ThrowIfCancellationRequested();
         using var ms = new MemoryStream();
         switch (options.AnimatedTextureFormat)
         {
@@ -41,7 +41,7 @@ public static class FlipbookEncoder
         return ms.ToArray();
     }
 
-    public static Image<Rgba32> ToImage(this CFlipbook flipbook, ExportOptions options, int maxSize = 0, CancellationToken cancellationToken = default)
+    public static Image<Rgba32> ToImage(this CFlipbook flipbook, ExportOptions options, int maxSize = 0, CancellationToken ct = default)
     {
         if (flipbook.Frames.Count == 0)
             throw new ArgumentException("Flipbook has no frames", nameof(flipbook));
@@ -63,7 +63,7 @@ public static class FlipbookEncoder
             var (elapsedFrames, elapsedMilliseconds, elapsedCentiseconds) = (0, 0L, 0L);
             foreach (var frame in flipbook.Frames)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                ct.ThrowIfCancellationRequested();
 
                 // Round cumulative frame times so WebP and GIF delays don't drift over the loop.
                 elapsedFrames += frame.FrameRun;

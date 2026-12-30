@@ -8,7 +8,7 @@ public class FHairGroupBulkData
 {
     public FHairStrandsRootBulkData_Old SimRootBulkDataOld;
     public FHairStrandsRootBulkData_Old? RenRootBulkData;
-    public FHairStrandsRootBulkData_Old[]? CardsRootBulkData;
+    public FHairStrandsRootBulkData_Old[] CardsRootBulkData = [];
 
     public FHairGroupBulkData(FAssetArchive Ar, EGroomClassStripFlags flags)
     {

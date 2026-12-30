@@ -12,7 +12,7 @@ public static class FValueHandle
             EValueType.Name => store.Names[id.Index].Text,
             EValueType.NumberlessExportPath => store.NumberlessExportPaths[id.Index].ToString(),
             EValueType.ExportPath => store.ExportPaths[id.Index].ToString(),
-            EValueType.LocalizedText => store.Texts[id.Index],
+            EValueType.LocalizedText => store.Texts?[id.Index] ?? string.Empty,
             _ => string.Empty
         };
     }

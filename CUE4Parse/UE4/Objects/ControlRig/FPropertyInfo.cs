@@ -8,8 +8,8 @@ namespace CUE4Parse.UE4.Objects.ControlRig;
 [JsonConverter(typeof(FPropertyInfoJsonConverter))]
 public class FPropertyInfo
 {
-    public FPackageIndex Owner;
-    public FFieldPath Property;
+    public FPackageIndex? Owner;
+    public FFieldPath? Property;
     public int ArrayIndex;
 
     public int Size;
@@ -35,6 +35,12 @@ public class FPropertyInfoJsonConverter : JsonConverter<FPropertyInfo>
 
     public override void WriteJson(JsonWriter writer, FPropertyInfo? value, JsonSerializer serializer)
     {
+        if (value is null)
+        {
+            writer.WriteNull();
+            return;
+        }
+
         writer.WriteStartObject();
 
         writer.WritePropertyName(nameof(value.Owner));

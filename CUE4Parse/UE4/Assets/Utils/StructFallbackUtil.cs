@@ -27,7 +27,8 @@ namespace CUE4Parse.UE4.Assets.Utils
             else
             {
                 // Or automatically map the values using reflection
-                value = Activator.CreateInstance(type);
+                if (Activator.CreateInstance(type) is not { } instance) return null;
+                value = instance;
                 ObjectMapper?.Map(fallback, value);
             }
             return value;

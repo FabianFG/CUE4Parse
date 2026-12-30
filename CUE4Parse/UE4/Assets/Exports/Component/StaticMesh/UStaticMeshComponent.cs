@@ -10,7 +10,7 @@ namespace CUE4Parse.UE4.Assets.Exports.Component.StaticMesh;
 public class UStaticMeshComponent : UMeshComponent
 {
     public bool bUseDefaultCollision { get; private set; } = false;
-    public FStaticMeshComponentLODInfo[] LODData;
+    public FStaticMeshComponentLODInfo[] LODData = [];
     public FPackageIndex? MeshPaintTextureCooked;
     protected FPackageIndex? StaticMesh;
 
@@ -59,7 +59,7 @@ public class UStaticMeshComponent : UMeshComponent
         return StaticMesh = mesh ?? new FPackageIndex();
     }
 
-    private WeakReference<UStaticMesh> StaticMeshRef;
+    private WeakReference<UStaticMesh>? StaticMeshRef;
     public UStaticMesh? GetLoadedStaticMesh()
     {
         if (StaticMeshRef?.TryGetTarget(out var mesh) == true)
@@ -68,7 +68,7 @@ public class UStaticMeshComponent : UMeshComponent
         if (meshIdx.IsNull)
             return null;
         mesh = meshIdx.Load<UStaticMesh>();
-        StaticMeshRef = new WeakReference<UStaticMesh>(mesh);
+        if (mesh != null) StaticMeshRef = new WeakReference<UStaticMesh>(mesh);
         return mesh;
     }
 

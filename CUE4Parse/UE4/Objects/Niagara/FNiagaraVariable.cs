@@ -14,7 +14,7 @@ public class FNiagaraVariable : FNiagaraVariableBase
         if (Ar.Game == GAME_FinalFantasy7Rebirth) Ar.Position += 8;
         if (FallbackStruct is not null)
         {
-            VarData =  FallbackStruct.GetOrDefault<byte[]>(nameof(VarData));
+            VarData =  FallbackStruct.GetOrDefault<byte[]>(nameof(VarData), []);
             return;
         }
 

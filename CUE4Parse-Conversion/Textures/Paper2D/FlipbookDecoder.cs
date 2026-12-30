@@ -6,7 +6,7 @@ namespace CUE4Parse_Conversion.Textures.Paper2D;
 
 public static class FlipbookDecoder
 {
-    public static CFlipbook? Decode(this UPaperFlipbook flipbook, ExportOptions options, IDictionary<string, CTexture>? textureCache = null, CancellationToken cancellationToken = default)
+    public static CFlipbook? Decode(this UPaperFlipbook flipbook, ExportOptions options, IDictionary<string, CTexture>? textureCache = null, CancellationToken ct = default)
     {
         if (flipbook.KeyFrames.Length == 0)
             return null;
@@ -18,7 +18,7 @@ public static class FlipbookDecoder
         var keyFrames = new (CTexture? Texture, int FrameRun, FIntPoint Pivot)[flipbook.KeyFrames.Length];
         for (int i = 0; i < flipbook.KeyFrames.Length; i++)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            ct.ThrowIfCancellationRequested();
 
             var kf = flipbook.KeyFrames[i];
             keyFrames[i] = (null, kf.FrameRun, default);
@@ -35,7 +35,7 @@ public static class FlipbookDecoder
 
             if (!sprites.TryGetValue(sprite, out var decoded))
             {
-                decoded = sprite.Decode(out var pivot, out var scale, options, textureCache, cancellationToken) is { } texture ? (texture, pivot, scale) : null;
+                decoded = sprite.Decode(out var pivot, out var scale, options, textureCache, ct) is { } texture ? (texture, pivot, scale) : null;
                 if (decoded == null)
                 {
                     Log.Warning("Flipbook '{Name}': Could not decode sprite '{Sprite}' of key frame {Index}, the frame stays empty", flipbook.Name, sprite.Name, i);

@@ -2,5 +2,5 @@
 
 public class FAssetImportInfo
 {
-    public FSourceFile[] SourceFiles;
+    public FSourceFile[] SourceFiles = [];
 }

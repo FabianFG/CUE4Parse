@@ -264,19 +264,19 @@ namespace CUE4Parse.UE4.Objects.Engine
 
     public class UModel : Assets.Exports.UObject
     {
-        public FBoxSphereBounds Bounds;
-        public FVector[] Vectors;
-        public FVector[] Points;
-        public FBspNode[] Nodes;
-        public FBspSurf[] Surfs;
-        public FVert[] Verts;
+        public FBoxSphereBounds? Bounds;
+        public FVector[] Vectors = [];
+        public FVector[] Points = [];
+        public FBspNode[] Nodes = [];
+        public FBspSurf[] Surfs = [];
+        public FVert[] Verts = [];
         public int NumSharedSides;
         public bool RootOutside;
         public bool Linked;
         public uint NumUniqueVertices;
-        public FModelVertexBuffer VertexBuffer;
+        public FModelVertexBuffer? VertexBuffer;
         public FGuid LightingGuid;
-        public FLightmassPrimitiveSettings[] LightmassSettings;
+        public FLightmassPrimitiveSettings[] LightmassSettings = [];
 
         public override void Deserialize(FAssetArchive Ar, long validPos)
         {

@@ -4,7 +4,7 @@ namespace CUE4Parse_Conversion.Writers.ActorX.Structs;
 
 public class VBone
 {
-    public string Name;
+    public string Name = string.Empty;
     public uint Flags;
     public int NumChildren;
     public int ParentIndex;

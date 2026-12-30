@@ -6,9 +6,9 @@ namespace CUE4Parse.GameTypes.OtherGames.Objects;
 
 public struct FSoundAttenuationPluginSettingsWithOverride : IUStruct
 {
-    public FPackageIndex[]? SpatializationPluginSettingsArray;
-    public FPackageIndex[]? OcclusionPluginSettingsArray;
-    public FPackageIndex[]? ReverbPluginSettingsArray;
+    public FPackageIndex[] SpatializationPluginSettingsArray = [];
+    public FPackageIndex[] OcclusionPluginSettingsArray = [];
+    public FPackageIndex[] ReverbPluginSettingsArray = [];
 
     public FSoundAttenuationPluginSettingsWithOverride(FAssetArchive Ar)
     {

@@ -38,7 +38,7 @@ public class FixtureIoStoreTests
 
         Assert.Equal(
             ExpectedContainerPaths,
-            provider.Files.Keys.Order(StringComparer.Ordinal).ToArray());
+            provider.Files.Select(entry => entry.Key).Order(StringComparer.Ordinal).ToArray());
     }
 
     [Theory]
@@ -148,7 +148,7 @@ public class FixtureIoStoreTests
         using var provider = CreateMountedIoStoreProvider(serialization);
 
         var packagePath = Assert.Single(
-            provider.Files.Keys,
+            provider.Files.Select(entry => entry.Key),
             path => path.EndsWith(MapFixtureSuffix, StringComparison.OrdinalIgnoreCase));
         var package = provider.LoadPackage(packagePath);
         var world = Assert.Single(package.GetExports().OfType<UWorld>());
@@ -160,18 +160,19 @@ public class FixtureIoStoreTests
         Assert.Equal(
             serialization == FixtureSerialization.Unversioned,
             package.HasFlags(EPackageFlags.PKG_UnversionedProperties));
+        Assert.NotNull(world.PersistentLevel);
         Assert.True(world.PersistentLevel.IsExport);
         var level = Assert.IsType<ULevel>(world.PersistentLevel.Load<ULevel>());
         Assert.Equal("PersistentLevel", level.Name);
-        Assert.NotNull(level.Actors);
         Assert.Empty(world.StreamingLevels);
 
-        var actorReferences = level.Actors.Where(index => index is { IsNull: false }).ToArray();
+        var actorReferences = level.Actors.Where(index => !index.IsNull).ToArray();
         Assert.NotEmpty(actorReferences);
-        var actors = actorReferences.Select(index => index!.Load<AActor>()).ToArray();
+        var actors = actorReferences.Select(index => index.Load<AActor>()).ToArray();
         Assert.DoesNotContain(actors, actor => actor is null);
         Assert.Contains(actors, actor => actor is AWorldSettings);
 
+        Assert.NotNull(level.WorldSettings);
         Assert.False(level.WorldSettings.IsNull);
         Assert.IsType<AWorldSettings>(level.WorldSettings.Load<AWorldSettings>());
     }
@@ -197,7 +198,7 @@ public class FixtureIoStoreTests
         Assert.Single(provider.MountedVfs);
 
         var packagePath = Assert.Single(
-            provider.Files.Keys,
+            provider.Files.Select(entry => entry.Key),
             path => path.EndsWith(PropertyFixtureSuffix, StringComparison.OrdinalIgnoreCase));
         var package = provider.LoadPackage(packagePath);
         var fixture = Assert.Single(package.GetExports(), export => export.Name == "DA_AllProperties");

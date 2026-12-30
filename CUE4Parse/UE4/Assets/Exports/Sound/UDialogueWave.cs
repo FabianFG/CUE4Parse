@@ -6,20 +6,20 @@ namespace CUE4Parse.UE4.Assets.Exports.Sound;
 
 public class UDialogueWave : UObject
 {
-    public string SpokenText;
-    public FDialogueContextMapping[] ContextMappings;
+    public string SpokenText = string.Empty;
+    public FDialogueContextMapping[] ContextMappings = [];
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
 
-        SpokenText = GetOrDefault<string>(nameof(SpokenText));
+        SpokenText = GetOrDefault(nameof(SpokenText), string.Empty);
         ContextMappings = GetOrDefault<FDialogueContextMapping[]>(nameof(ContextMappings), []);
 
         _ = Ar.ReadBoolean();
     }
 
-    public FPackageIndex GetWaveFromContext(FDialogueContext context)
+    public FPackageIndex? GetWaveFromContext(FDialogueContext context)
     {
         foreach (var contextMapping in ContextMappings)
         {

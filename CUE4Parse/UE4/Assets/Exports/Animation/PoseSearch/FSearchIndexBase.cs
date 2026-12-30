@@ -10,7 +10,7 @@ public class FSearchIndexBase
     public bool bAnyBlockTransition;
     public FSearchIndexAsset[] Assets;
     // Experimental, this feature might be removed without warning, not for production use
-    public FEventData EventData;
+    public FEventData? EventData;
     public float MinCostAddend;
     public FSearchStats Stats;
 

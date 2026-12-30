@@ -10,9 +10,9 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation;
 [JsonConverter(typeof(FSmartNameMappingConverter))]
 public class FSmartNameMapping
 {
-    public readonly Dictionary<FName, FGuid>? GuidMap;
-    public readonly Dictionary<ushort, FName>? UidMap;
-    public readonly Dictionary<FName, FCurveMetaData>? CurveMetaDataMap;
+    public readonly Dictionary<FName, FGuid> GuidMap = [];
+    public readonly Dictionary<ushort, FName> UidMap = [];
+    public readonly Dictionary<FName, FCurveMetaData> CurveMetaDataMap = [];
 
     public FSmartNameMapping(FArchive Ar)
     {

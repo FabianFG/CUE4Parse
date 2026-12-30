@@ -9,7 +9,7 @@ public class FStringTable
 {
     public string TableNamespace;
     public Dictionary<string, string> KeysToEntries;
-    public Dictionary<string, Dictionary<FName, string>>? KeysToMetaData;
+    public Dictionary<string, Dictionary<FName, string>> KeysToMetaData = [];
 
     public FStringTable(FAssetArchive Ar)
     {

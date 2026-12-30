@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Assets.Exports.CustomizableObject.Mutable.Mesh.Skeleton;
 public class FSkeleton
 {
     [JsonIgnore] public int Version = 7;
-    public FBoneName[] BoneIds;
+    public FBoneName[] BoneIds = [];
     public short[] BoneParents;
 
     public short[] BoneIds_DEPRECATED = [];

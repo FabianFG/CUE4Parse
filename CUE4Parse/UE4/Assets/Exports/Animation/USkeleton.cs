@@ -11,17 +11,17 @@ namespace CUE4Parse.UE4.Assets.Exports.Animation;
 
 public class USkeleton : UObject
 {
-    public EBoneTranslationRetargetingMode[] BoneTree;
-    public FReferenceSkeleton ReferenceSkeleton;
+    public EBoneTranslationRetargetingMode[] BoneTree = [];
+    public FReferenceSkeleton? ReferenceSkeleton;
     public FGuid Guid;
     public FGuid VirtualBoneGuid;
-    public Dictionary<FName, FReferencePose> AnimRetargetSources;
-    public Dictionary<FName, FSmartNameMapping> NameMappings;
-    public FName[] ExistingMarkerNames;
+    public Dictionary<FName, FReferencePose> AnimRetargetSources = [];
+    public Dictionary<FName, FSmartNameMapping> NameMappings = [];
+    public FName[] ExistingMarkerNames = [];
     public FPackageIndex[] Sockets = [];
     public FVirtualBone[] VirtualBones = [];
 
-    public int BoneCount => ReferenceSkeleton.FinalRefBoneInfo.Length;
+    public int BoneCount => ReferenceSkeleton?.FinalRefBoneInfo.Length ?? 0;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

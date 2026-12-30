@@ -1,6 +1,7 @@
 using CUE4Parse.GameTypes.DeadIsland2.Assets.Objects;
 using CUE4Parse.GameTypes.DFHO.Assets.Objects;
 using CUE4Parse.UE4.Assets.Readers;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Objects.Engine;
@@ -14,10 +15,10 @@ public class UStaticMesh : UObject
 {
     public bool bCooked { get; private set; }
     public bool HasTangents { get; private set; }
-    public FPackageIndex BodySetup { get; private set; }
-    public FPackageIndex NavCollision { get; private set; }
+    public FPackageIndex? BodySetup { get; private set; }
+    public FPackageIndex? NavCollision { get; private set; }
     public FGuid LightingGuid { get; private set; }
-    public FPackageIndex[]? Sockets { get; private set; } // UStaticMeshSocket[]
+    public FPackageIndex[] Sockets { get; private set; } = []; // UStaticMeshSocket[]
     public FStaticMeshRenderData? RenderData { get; private set; }
     public FPackageIndex?[] Materials { get; private set; } = []; // UMaterialInterface[]
     public FStaticMaterial[] StaticMaterials { get; private set; } = [];
@@ -115,10 +116,14 @@ public class UStaticMesh : UObject
                 Bounds = bounds
             };
 
-            Materials = new FPackageIndex[RenderData.LODs[0].Sections.Length];
-            for (var i = 0; i < RenderData.LODs[0].Sections.Length; i++)
+            if (RenderData.LODs is not { Length: > 0 })
+                throw new ParserException(Ar, "Missing static mesh LODs");
+
+            var sections = RenderData.LODs[0].Sections;
+            Materials = new FPackageIndex[sections.Length];
+            for (var i = 0; i < sections.Length; i++)
             {
-                Materials[i] = RenderData.LODs[0].Sections[i].Material!;
+                Materials[i] = sections[i].Material;
             }
 
             Ar.Position += sizeof(int); // int - LODInfo

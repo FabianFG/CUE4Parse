@@ -7,8 +7,8 @@ namespace CUE4Parse.GameTypes.RED.Assets.Exports;
 
 public class UREDBinaryObject : UObject
 {
-    public FByteBulkData DataBE;
-    public FByteBulkData DataLE;
+    public FByteBulkData? DataBE;
+    public FByteBulkData? DataLE;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -37,12 +37,12 @@ public class UREDLibraryTextData : UREDBinaryObject;
 
 public class UREDLocalizeTextData : UREDBinaryObject
 {
-    public Dictionary<string, string> LocalizedText;
+    public Dictionary<string, string> LocalizedText = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         base.Deserialize(Ar, validPos);
-        using var stream = new MemoryStream(DataLE.Data ?? []);
+        using var stream = new MemoryStream(DataLE?.Data ?? []);
         using var reader = new StreamReader(stream);
         LocalizedText = [];
         while (reader.ReadLine() is { } key && reader.ReadLine() is { } value)

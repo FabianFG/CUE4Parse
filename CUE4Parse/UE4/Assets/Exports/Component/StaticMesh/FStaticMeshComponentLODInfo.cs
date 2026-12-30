@@ -41,7 +41,7 @@ public class FStaticMeshComponentLODInfo
     private const byte OverrideColorsStripFlag = 1;
     public readonly FGuid OriginalMapBuildDataId;
     public readonly FGuid MapBuildDataId;
-    public readonly FPaintedVertex[]? PaintedVertices;
+    public readonly FPaintedVertex[] PaintedVertices = [];
     public readonly FColorVertexBuffer? OverrideVertexColors;
 
     public FStaticMeshComponentLODInfo(FAssetArchive Ar)

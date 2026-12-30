@@ -9,7 +9,8 @@ public partial class MeshLodDto<TVertex>
 {
     internal static MeshLodDto<SkinnedMeshVertex> FromSkeletalMesh(SkeletalMeshDto owner, ExportOptions options, uint sourceLodIndex, FStaticLODModel lod, float screenSize)
     {
-        ArgumentNullException.ThrowIfNull(lod.Indices?.Buffer, "LOD has no index buffer");
+        ArgumentNullException.ThrowIfNull(lod.Indices?.Buffer);
+        ArgumentNullException.ThrowIfNull(lod.VertexBufferGPUSkin);
 
         var chunkIndex = 0;
         var chunkVertexIndex = 0;

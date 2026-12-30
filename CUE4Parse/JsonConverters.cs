@@ -2780,7 +2780,7 @@ public class FAssetDataConverter : JsonConverter<FAssetData>
             serializer.Serialize(writer, value.TagsAndValues);
         }
 
-        if (value.TaggedAssetBundles.Bundles.Length > 0)
+        if (value.TaggedAssetBundles?.Bundles.Length > 0)
         {
             writer.WritePropertyName(nameof(value.TaggedAssetBundles));
             serializer.Serialize(writer, value.TaggedAssetBundles);

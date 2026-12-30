@@ -8,7 +8,7 @@ namespace CUE4Parse.UE4.Objects.Niagara;
 public class FNiagaraVariableBase : IUStruct
 {
     public FName Name;
-    public FStructFallback TypeDef;
+    public FStructFallback? TypeDef;
     protected FStructFallback? FallbackStruct;
 
     public FNiagaraVariableBase(FAssetArchive Ar, string? structName = "NiagaraVariableBase")

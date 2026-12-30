@@ -3,6 +3,7 @@ using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Objects;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Assets.Utils;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Objects.UObject;
@@ -90,8 +91,8 @@ public class FActorTemplateRecord
     public uint DataHash;
     public short LevelRecordSaveVersion;
     public bool bUsingRecordDataReferenceTable;
-    public FSoftObjectPath[] ActorDataReferenceTable;
-    public bool[] ActorDataHardReferences;
+    public FSoftObjectPath[] ActorDataReferenceTable = [];
+    public bool[] ActorDataHardReferences = [];
 
     public FActorTemplateRecord(FLevelSaveRecordArchive Ar)
     {
@@ -149,13 +150,13 @@ public class FActorTemplateRecord
     {
         ActorClass = fallback.GetOrDefault<FSoftObjectPath>(nameof(ActorClass));
         ID = fallback.GetOrDefault<ulong>(nameof(ID));
-        ActorComponents = fallback.GetOrDefault<FActorComponentRecord[]>(nameof(ActorComponents));
+        ActorComponents = fallback.GetOrDefault<FActorComponentRecord[]>(nameof(ActorComponents), []);
         ActorData = fallback.GetOrDefault<byte[]>(nameof(ActorData));
         DataHash = fallback.GetOrDefault<uint>(nameof(DataHash));
         LevelRecordSaveVersion = fallback.GetOrDefault<short>(nameof(LevelRecordSaveVersion));
         bUsingRecordDataReferenceTable = fallback.GetOrDefault<bool>(nameof(bUsingRecordDataReferenceTable));
-        ActorDataReferenceTable = fallback.GetOrDefault<FSoftObjectPath[]>(nameof(ActorDataReferenceTable));
-        ActorDataHardReferences = fallback.GetOrDefault<bool[]>(nameof(ActorDataHardReferences));
+        ActorDataReferenceTable = fallback.GetOrDefault<FSoftObjectPath[]>(nameof(ActorDataReferenceTable), []);
+        ActorDataHardReferences = fallback.GetOrDefault<bool[]>(nameof(ActorDataHardReferences), []);
     }
 
     public FStructFallback ReadActorData(IPackage owner, ELevelSaveRecordVersion SaveVersion)
@@ -296,15 +297,15 @@ public class FLevelStreamedDeleteActorRecord
 // /Script/VkEngineTypes.VkModuleVersionRef
 public class FVkModuleVersionRef
 {
-    public string ModuleId;
-    public string Version;
+    public string? ModuleId;
+    public string? Version;
 }
 
 public class FFortCreativeVkPalette_ProjectInfo
 {
     public int LinkVersion;
     public int unk;
-    public FVkModuleVersionRef[] PublicModules;
+    public FVkModuleVersionRef[] PublicModules = [];
 
     public FFortCreativeVkPalette_ProjectInfo(FArchive Ar)
     {
@@ -344,17 +345,17 @@ public class ULevelSaveRecord : UObject
     public FRotator? Rotation;
     public FVector Scale;
     public ulong LastTemplateID; // UnknownData01[0xC]
-    public Dictionary<int, FActorTemplateRecord> TemplateRecords;
-    public Dictionary<FGuid, FActorInstanceRecord> ActorInstanceRecords;
-    public Dictionary<FGuid, FActorInstanceRecord> VolumeInfoActorRecords;
-    public Dictionary<FName, FLevelStreamedDeleteActorRecord> LevelStreamedActorsToDelete;
+    public Dictionary<int, FActorTemplateRecord> TemplateRecords = [];
+    public Dictionary<FGuid, FActorInstanceRecord> ActorInstanceRecords = [];
+    public Dictionary<FGuid, FActorInstanceRecord> VolumeInfoActorRecords = [];
+    public Dictionary<FName, FLevelStreamedDeleteActorRecord> LevelStreamedActorsToDelete = [];
     public int PlayerPersistenceUserWipeNumber;
-    public FFortCreativeVkPalette VkPalette;
-    public string IslandTemplateId; // UnknownData03[0x48]
+    public FFortCreativeVkPalette? VkPalette;
+    public string? IslandTemplateId; // UnknownData03[0x48]
     public byte NavmeshRequired; // TODO Find out its enum values
     public bool bRequiresGridPlacement;
-    public List<FStructFallback> ActorData;
-    public string SemanticVersion;
+    public List<FStructFallback> ActorData = [];
+    public string? SemanticVersion;
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
@@ -377,7 +378,7 @@ public class ULevelSaveRecord : UObject
             foreach (var kvp in TemplateRecords)
             {
                 if (kvp.Value is null) continue;
-                ActorData.Add(kvp.Value.ReadActorData(Owner, SaveVersion));
+                ActorData.Add(kvp.Value.ReadActorData(Owner ?? throw new ParserException(Ar, "Missing save record owner"), SaveVersion));
             }
 
         }

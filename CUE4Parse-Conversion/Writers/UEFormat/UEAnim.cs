@@ -5,6 +5,7 @@ using CUE4Parse_Conversion.Writers.ActorX.Structs.Animations;
 using CUE4Parse_Conversion.Writers.UEFormat.Structs;
 using CUE4Parse_Conversion.Writers.UEFormat.Structs.Animations;
 using CUE4Parse.UE4.Assets.Exports.Animation;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Objects.Core.Math;
 
 namespace CUE4Parse_Conversion.Writers.UEFormat;
@@ -22,7 +23,7 @@ public sealed class UEAnim : UEFormatExport
         WriteRoot(root =>
         {
             WriteMetadata(root, sequence, original);
-            WriteTracks(root, sequence, original, animSet.Skeleton.ReferenceSkeleton);
+            WriteTracks(root, sequence, original, animSet.Skeleton.ReferenceSkeleton ?? throw new ParserException($"Missing reference skeleton for {animSet.Skeleton.Name}"));
 
             if (original.CompressedCurveData?.FloatCurves is { Length: > 0 } floatCurves)
                 WriteCurves(root, floatCurves, sequence.FramesPerSecond);

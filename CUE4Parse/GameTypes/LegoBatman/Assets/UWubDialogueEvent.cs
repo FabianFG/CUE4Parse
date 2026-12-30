@@ -10,7 +10,7 @@ namespace CUE4Parse.GameTypes.LegoBatman.Assets;
 public class UWubDialogueEvent : UObject
 {
     
-    public FWubStruct2 Sequence;
+    public FWubStruct2? Sequence;
     public HashSet<FName> Wems = [];
 
     public override void Deserialize(FAssetArchive Ar, long validPos)
@@ -43,7 +43,7 @@ public class UWubDialogueEvent : UObject
     public class FWubStructBase
     {
         public FInstancedStruct[] DialogueTriggerConditions;
-        public FWubStructBase?[] InnerSequence;
+        public FWubStructBase?[] InnerSequence = [];
 
         public FWubStructBase(FAssetArchive Ar)
         {

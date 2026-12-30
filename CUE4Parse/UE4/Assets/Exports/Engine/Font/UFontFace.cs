@@ -40,7 +40,7 @@ public class UFontFace : UObject
 public class FFontFaceData
 {
     public byte[] Data;
-    public FPreprocessedFontGeometry[]? PreprocessedFontGeometries;
+    public FPreprocessedFontGeometry[] PreprocessedFontGeometries = [];
 
     public FFontFaceData(FArchive Ar)
     {

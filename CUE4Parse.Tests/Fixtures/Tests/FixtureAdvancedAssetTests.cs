@@ -131,6 +131,7 @@ public class FixtureAdvancedAssetTests
             "CUE4ParseFixtures/Content/Fixtures/Effects/VF_Static.uasset", "VF_Static");
         Assert.Equal((4, 3, 2),
             (vectorField.Get<int>("SizeX"), vectorField.Get<int>("SizeY"), vectorField.Get<int>("SizeZ")));
+        Assert.NotNull(vectorField.SourceData);
         Assert.Equal(4 * 3 * 2 * 8, vectorField.SourceData.GetDataSize());
         var data = Assert.IsType<byte[]>(vectorField.SourceData.ReadDataOnce());
         Assert.Equal((0f, 0f, -2f, 0f), ReadHalfColor(data, 0));

@@ -24,7 +24,7 @@ public abstract class AbstractUePackage : UObject, IPackage
     public abstract int ImportMapLength { get; }
     public abstract int ExportMapLength { get; }
 
-    public Lazy<UObject>[] ExportsLazy { get; protected init; }
+    public Lazy<UObject>[] ExportsLazy { get; protected init; } = [];
     public bool IsFullyLoaded { get; protected init; }
     public bool CanDeserialize
     {
@@ -140,16 +140,17 @@ public abstract class AbstractUePackage : UObject, IPackage
 }
 
 [JsonConverter(typeof(ResolvedObjectConverter))]
-public abstract class ResolvedObject(IPackage package, int exportIndex = -1) : ILoadableObject
+public abstract class ResolvedObject(IPackage? package, int exportIndex = -1) : ILoadableObject
 {
-    public readonly IPackage Package = package;
+    public readonly IPackage? Package = package;
+    protected IPackage RequiredPackage => Package ?? throw new ParserException("Object has no owning package");
 
     public int ExportIndex { get; } = exportIndex;
     public abstract FName Name { get; }
     public virtual ResolvedObject? Outer => null;
     public virtual ResolvedObject? Class => null;
     public virtual ResolvedObject? Super => null;
-    public virtual Lazy<UObject>? Object => ExportIndex >= 0 && ExportIndex < Package.ExportsLazy.Length
+    public virtual Lazy<UObject>? Object => ExportIndex >= 0 && ExportIndex < Package?.ExportsLazy.Length
         ? Package.ExportsLazy[ExportIndex]
         : null;
 
@@ -169,7 +170,7 @@ public abstract class ResolvedObject(IPackage package, int exportIndex = -1) : I
                 continue;
             }
 
-            if (Package.Mappings?.Types.TryGetValue(name, out var struc) != true || struc.SuperType == name) break;
+            if (Package?.Mappings?.Types.TryGetValue(name, out var struc) != true || struc is null || struc.SuperType == name) break;
             name = struc.SuperType;
         }
 
@@ -185,7 +186,7 @@ public abstract class ResolvedObject(IPackage package, int exportIndex = -1) : I
 
     public void GetFullName(bool includeOuterMostName, StringBuilder resultString, bool includeClassPackage = false)
     {
-        resultString.Append(includeClassPackage ? Class?.GetPathName() : Class?.Name);
+        resultString.Append(includeClassPackage ? Class?.GetPathName() : Class?.Name.Text);
         resultString.Append('\'');
         GetPathName(includeOuterMostName, resultString);
         resultString.Append('\'');
@@ -259,7 +260,7 @@ public abstract class ResolvedObject(IPackage package, int exportIndex = -1) : I
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override int GetHashCode()
     {
-        return HashCode.Combine(ExportIndex, Name.GetHashCode(), Package.GetHashCode());
+        return HashCode.Combine(ExportIndex, Name.GetHashCode(), Package?.GetHashCode() ?? 0);
     }
 
     public override string ToString() => GetFullName();
@@ -276,6 +277,6 @@ public class ResolvedLoadedObject(UObject uobject) : ResolvedObject(uobject.Owne
 
 public class ResolvedPackageObject(IPackage package) : ResolvedObject(package)
 {
-    public override FName Name => new(Package.Name);
-    public override Lazy<UObject> Object => new(() => (AbstractUePackage) Package);
+    public override FName Name => new(RequiredPackage.Name);
+    public override Lazy<UObject> Object => new(() => (AbstractUePackage) RequiredPackage);
 }

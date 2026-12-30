@@ -6,7 +6,7 @@ namespace CUE4Parse.UE4.Objects.Engine;
 
 public class UPolys : Assets.Exports.UObject
 {
-    public FPoly[] Element;
+    public FPoly[] Element = [];
     
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {

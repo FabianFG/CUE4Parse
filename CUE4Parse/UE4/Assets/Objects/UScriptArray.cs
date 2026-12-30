@@ -13,7 +13,7 @@ public class UScriptArray
     
     public readonly string InnerType;
     public readonly FPropertyTagData? InnerTagData;
-    public readonly List<FPropertyTagType> Properties;
+    public readonly List<FPropertyTagType?> Properties;
 
     public UScriptArray(string innerType)
     {
@@ -22,7 +22,7 @@ public class UScriptArray
         Properties = [];
     }
 
-    public UScriptArray(List<FPropertyTagType> properties, string innerType, FPropertyTagData? innerTagData = null)
+    public UScriptArray(List<FPropertyTagType?> properties, string innerType, FPropertyTagData? innerTagData = null)
     {
         InnerType = innerType;
         InnerTagData = innerTagData;
@@ -64,7 +64,7 @@ public class UScriptArray
             }
         }
 
-        Properties = new List<FPropertyTagType>(elementCount);
+        Properties = new List<FPropertyTagType?>(elementCount);
         if (elementCount == 0) return;
 
         var readType = type == ReadType.RAW ? ReadType.RAW : ReadType.ARRAY;
