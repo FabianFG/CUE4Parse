@@ -181,7 +181,7 @@ public class FReflectionCaptureData
             Ar.SkipFixedArray(1);
         }
 
-        if (Ar.Game is GAME_Valorant or GAME_TamasShadowveil) Ar.SkipFixedArray(1);
+        if (Ar.Versions["ReflectionCaptureData.HasExtraArray"]) Ar.SkipFixedArray(1);
         if (Ar.Game == GAME_LordOfMysteries) Ar.Position += 4;
         if (Ar.Game == GAME_BlackMythWukong)
         {

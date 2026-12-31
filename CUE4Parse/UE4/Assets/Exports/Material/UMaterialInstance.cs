@@ -98,7 +98,7 @@ public class UMaterialInstance : UMaterialInterface
 
         if (Ar.Game is GAME_DeadByDaylight && Ar.Position < validPos && Ar is { Owner.Provider.ReadShaderMaps: true })
             CustomGameData = Ar.ReadArray(() => new FStructFallback(Ar, "BHVRVariantConfigurator", FRawHeader.FullRead, ReadType.RAW));
-        if (Ar.Game == GAME_Valorant && !bHasStaticPermutationResource)
+        if (Ar.Versions["MaterialInstance.HasExtraBytes"] && Ar.Position < validPos)
             Ar.Position += 8; // 0.0f and 1.0f, for all
         if (Ar.Game is GAME_RocoKingdomWorld && bHasStaticPermutationResource)
         {

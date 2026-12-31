@@ -161,7 +161,7 @@ public class UInstancedStaticMeshComponent : UStaticMeshComponent
             if (Ar.Game is GAME_Lego2KDrive) Ar.SkipBulkArrayData();
         }
 
-        if (Ar.Game is GAME_Valorant) Ar.Position += 4;
+        if (Ar.Versions["InstancedStaticMeshComponent.HasExtraBytes"]) Ar.Position += 4;
     }
 
     public FInstancedStaticMeshInstanceData[] GetInstances() // PerInstanceSMData

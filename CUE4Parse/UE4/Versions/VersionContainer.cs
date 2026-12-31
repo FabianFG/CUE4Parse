@@ -71,7 +71,7 @@ namespace CUE4Parse.UE4.Versions
             Options["MorphTarget"] = true;
 
             // structs
-            Options["Vector_NetQuantize_AsStruct"] = Game >= GAME_UE5_0;
+            Options["Vector_NetQuantize_AsStruct"] = Game is >= GAME_UE5_0 or GAME_Valorant_PRE_11_2;
 
             // fields
             Options["RawIndexBuffer.HasShouldExpandTo32Bit"] = Game is >= GAME_UE4_25 and not GAME_DeltaForce and not GAME_DeltaForceMobile and not GAME_ArenaBreakoutMobile;
@@ -86,6 +86,16 @@ namespace CUE4Parse.UE4.Versions
             Options["SoundWave.UseAudioStreaming"] = Game >= GAME_UE4_25 && OverrideUseAudioStreaming(); // A lot of games use this, but some don't, which causes issues.
             Options["AnimSequence.HasCompressedRawSize"] = Game >= GAME_UE4_17; // Early 4.17 builds don't have this, and some custom engine builds don't either.
             Options["StaticMesh.HasNavCollision"] = Ver >= EUnrealEngineObjectUE4Version.STATIC_MESH_STORE_NAV_COLLISION && Game != GAME_GearsOfWar4 && Game != GAME_TEKKEN7 && Game != GAME_Farlight84 && Game != GAME_GhostwireTokyo;
+
+            // licensee changes that also vary between versions of the same game
+            Options["PackageFileSummary.HasExtraBytes"] = Game is GAME_Valorant_PRE_11_2 or GAME_HYENAS; // Valorant 2.02 and newer
+            Options["PositionVertexBuffer.HasPrecisionFlag"] = Game is GAME_Valorant_PRE_11_2 or GAME_NeedForSpeedMobile; // Valorant 4.04 and newer
+            Options["PositionVertexBuffer.HasInlineBounds"] = Game is GAME_Valorant_PRE_11_2 or GAME_NeedForSpeedMobile; // Valorant 6.01 and newer, needs HasPrecisionFlag
+            Options["ReflectionCaptureData.HasExtraArray"] = Game is GAME_Valorant or GAME_Valorant_PRE_11_2 or GAME_TamasShadowveil; // all Valorant versions
+            Options["LightComponent.HasExtraBytes"] = Game is GAME_Valorant or GAME_Valorant_PRE_11_2; // all Valorant versions
+            Options["MaterialInstance.HasExtraBytes"] = Game is GAME_Valorant or GAME_Valorant_PRE_11_2; // all Valorant versions
+            Options["InstancedStaticMeshComponent.HasExtraBytes"] = Game is GAME_Valorant; // Valorant 11.02 and newer
+            Options["ShaderMap.HasExtraBytes"] = Game is GAME_MarvelRivals or GAME_Valorant or GAME_DeadByDaylight or GAME_Enginefall; // Valorant 11.02 and newer
 
             // special general property workarounds
             Options["ByteProperty.TMap64Bit"] = false;

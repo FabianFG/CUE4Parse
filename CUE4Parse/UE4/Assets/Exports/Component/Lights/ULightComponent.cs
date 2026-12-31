@@ -28,6 +28,8 @@ public class ULightComponentBase : USceneComponent
         {
             Intensity = GetOrDefault("Brightness", MathF.PI);
         }
+
+        if (Ar.Versions["LightComponent.HasExtraBytes"]) Ar.Position += 24; // Zero FVector, 1.0f, -1 int, 1.0f
     }
 
     public FLinearColor GetLightColor()
@@ -74,8 +76,6 @@ public class ULightComponent : ULightComponentBase
             Ar.ReadArray(() => new FConvexVolume(Ar)); // InclusionConvexVolumes
             Ar.ReadArray(() => new FConvexVolume(Ar)); // ExclusionConvexVolumes
         }*/
-
-        if (Ar.Game == GAME_Valorant) Ar.Position += 24; // Zero FVector, 1.0f, -1 int, 1.0f
     }
 
     public virtual ELightUnits GetLightUnits() => ELightUnits.Unitless;

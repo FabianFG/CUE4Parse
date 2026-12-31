@@ -23,11 +23,14 @@ public class FPositionVertexBuffer
 
     public FPositionVertexBuffer(FArchive Ar)
     {
+        if (Ar.Versions["PositionVertexBuffer.HasPrecisionFlag"])
+        {
+            ReadPositionsWithPrecisionFlag(Ar);
+            return;
+        }
+
         switch (Ar.Game)
         {
-            case GAME_Valorant_PRE_11_2 or GAME_NeedForSpeedMobile:
-                ReadPositionsWithInlineBounds(Ar);
-                return;
             case GAME_Gothic1Remake or GAME_DestroyAllHumans2Reprobed:
                 ReadHalfPrecisionPositions(Ar);
                 return;
@@ -94,19 +97,29 @@ public class FPositionVertexBuffer
 
     internal void ApplyBounds(FBoxSphereBounds bounds) => _applyBounds?.Invoke(bounds);
 
-    private void ReadPositionsWithInlineBounds(FArchive Ar)
+    private void ReadPositionsWithPrecisionFlag(FArchive Ar)
     {
         Stride = Ar.Read<int>();
         NumVertices = Ar.Read<int>();
         bool bUseFullPrecisionPositions = Ar.ReadBoolean();
-        var bounds = new FBoxSphereBounds(Ar);
+        FBoxSphereBounds? bounds = Ar.Versions["PositionVertexBuffer.HasInlineBounds"] ? new FBoxSphereBounds(Ar) : null;
         if (bUseFullPrecisionPositions)
         {
             Verts = Ar.ReadBulkArray<FVector>();
         }
+        else if (bounds is { } b)
+        {
+            ReadScaledPositions(Ar, b.Origin, b.BoxExtent);
+        }
         else
         {
-            ReadScaledPositions(Ar, bounds.Origin, bounds.BoxExtent);
+            // W is always zero here, it's padding and not a scale
+            var vertsHalf = Ar.ReadBulkArray<FHalfVector4>();
+            Verts = new FVector[vertsHalf.Length];
+            for (var i = 0; i < vertsHalf.Length; i++)
+            {
+                Verts[i] = new FVector((float) vertsHalf[i].X, (float) vertsHalf[i].Y, (float) vertsHalf[i].Z);
+            }
         }
     }
 

@@ -141,7 +141,7 @@ public class FShaderMapContent
             var shaderPlatform = Ar.ReadFName();
             Enum.TryParse("SP_" + shaderPlatform.PlainText, out ShaderPlatform);
 
-            if (Ar.Game is GAME_MarvelRivals or GAME_Valorant or GAME_DeadByDaylight or GAME_Enginefall) Ar.Position += 8;
+            if (Ar.Versions["ShaderMap.HasExtraBytes"]) Ar.Position += 8;
         }
         else
         {
