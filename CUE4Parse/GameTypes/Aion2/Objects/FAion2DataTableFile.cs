@@ -63,6 +63,15 @@ public class FAion2DataTableFile : FAion2DataFile
             "PackageList_StartUpTableItem" => "PackageListTableItem",
             "ResourcePak_StartUpTableItem" => "ResourcePakTableItem",
             "String_StartUpTableItem" => "AionStringTableItem",
+            "PcStatLevelTableItem" => "PCStatLevelTableItem",
+            "PcStatSecondTableItem" => "PCStatSecondTableItem",
+            "HousingBuildingDesignDataTableItem" => "HousingBuildingDesignTableItem",
+            "HousingBuildingExpandDataTableItem" => "HousingBuildingExpandTableItem",
+            "HousingCatalogDataTableItem" => "HousingCatalogTableItem",
+            "HousingIndoorActorDataTableItem" => "HousingIndoorActorTableItem",
+            "HousingLightDataTableItem" => "HousingLightTableItem",
+            "HousingObjDataTableItem" => "HousingObjTableItem",
+            "HousingThemeDataTableItem" => "HousingThemeTableItem",
             _ => name
         };
 
