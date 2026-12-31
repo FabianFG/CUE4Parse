@@ -22,9 +22,17 @@ public class FAion2DataTableFile : FAion2DataFile
             data = Aion2DatFileEncryption.DecryptDataTable(data, file.Path);
         }
 
-        using var Ar = new FAion2DatFileArchive(data, provider.Versions);
+        var Ar = new FAion2DatFileArchive(data, provider.Versions);
         Version = Ar.Read<int>();
         Ids = Ar.ReadFString().Split(",");
+
+        if (FAion2AtbkContainer.IsAtbk(data, Ar.Position))
+        {
+            var rows = FAion2AtbkContainer.Decode(data, (int) Ar.Position, file.NameWithoutExtension);
+            Ar.Dispose();
+            Ar = new FAion2DatFileArchive(rows, provider.Versions);
+        }
+        using var _ = Ar;
 
         var name = file.NameWithoutExtension + "TableItem";
         name = name switch
