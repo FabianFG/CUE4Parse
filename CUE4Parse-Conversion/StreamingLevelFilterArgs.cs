@@ -1,4 +1,4 @@
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.World;
 
 namespace CUE4Parse_Conversion;
 

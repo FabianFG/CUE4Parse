@@ -1,7 +1,7 @@
 using System.Numerics;
 using CUE4Parse.UE4.Assets.Exports.Material;
 using CUE4Parse.UE4.Assets.Exports.Texture;
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Materials;
 using CUE4Parse_Conversion.Options;
 using CUE4Parse_Conversion.Textures;
 using SharpGLTF.Materials;

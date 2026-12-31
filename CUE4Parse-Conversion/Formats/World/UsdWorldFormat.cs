@@ -1,4 +1,4 @@
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.World;
 using CUE4Parse_Conversion.Writers.USD;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.UObject;

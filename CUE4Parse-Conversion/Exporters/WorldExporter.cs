@@ -1,5 +1,5 @@
 using CUE4Parse.UE4.Objects.Engine;
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.World;
 
 namespace CUE4Parse_Conversion.Exporters;
 

@@ -1,5 +1,5 @@
 using CUE4Parse.UE4.Assets.Exports.HairStrands;
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Grooms;
 using CUE4Parse_Conversion.Formats.Grooms;
 using CUE4Parse_Conversion.Options;
 

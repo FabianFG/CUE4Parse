@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using CUE4Parse_Conversion.Dto;
+using CUE4Parse_Conversion.Dto.Meshes;
 using CUE4Parse_Conversion.Options;
 
 namespace CUE4Parse_Conversion.Formats.Meshes;
