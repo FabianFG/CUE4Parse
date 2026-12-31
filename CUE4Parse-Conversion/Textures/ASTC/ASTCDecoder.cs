@@ -91,7 +91,8 @@ public static partial class ASTCDecoder
         {
             for (offset = 0; offset < outputLayerSize; offset += 4)
             {
-                output[offset + 2] = BCDecoder.GetZNormal(output[offset], output[offset + 3]);
+                output[offset + 1] = output[offset + 3];
+                output[offset + 2] = BCDecoder.GetZNormal(output[offset], output[offset + 1]);
                 output[offset + 3] = 0xFF;
             }
         }
