@@ -9,9 +9,14 @@ namespace CUE4Parse.GameTypes.FN.Enums
         Uncommon = 1, // Default
 
         [Description("Unattainable")]
-        Impossible = 7,
+        Impossible = 8,
         [Description("Unattainable")]
-        Unattainable = 7,
+        Unattainable = 8,
+
+        [Description("Infinite")]
+        Immortal = 7,
+        [Description("Infinite")]
+        Infinite = 7,
 
         [Description("Exotic")]
         Exotic = 6,
@@ -47,6 +52,7 @@ namespace CUE4Parse.GameTypes.FN.Enums
     public static class RarityUtil
     {
         private static readonly FText _unattainable = new FText("Fort.Rarity", "Unattainable", "Unattainable");
+        private static readonly FText _infinite = new FText("Fort.Rarity", "Infinite", "Infinite");
         private static readonly FText _transcendent = new FText("Fort.Rarity", "Transcendent", "Transcendent");
         private static readonly FText _mythic = new FText("Fort.Rarity", "Mythic", "Mythic");
         private static readonly FText _legendary = new FText("Fort.Rarity", "Legendary", "Legendary");
@@ -59,6 +65,7 @@ namespace CUE4Parse.GameTypes.FN.Enums
         {
             EFortRarity.Uncommon => _uncommon,
             EFortRarity.Unattainable => _unattainable,
+            EFortRarity.Infinite => _infinite,
             EFortRarity.Transcendent => _transcendent,
             EFortRarity.Mythic => _mythic,
             EFortRarity.Legendary => _legendary,
