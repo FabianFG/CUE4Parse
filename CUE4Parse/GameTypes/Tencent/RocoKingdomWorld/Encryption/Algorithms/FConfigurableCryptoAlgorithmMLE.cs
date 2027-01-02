@@ -111,7 +111,7 @@ public class FConfigurableCryptoAlgorithmMLE : IConfigurableCryptoAlgorithm
         }
     }
 
-    public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key)
+    public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key, ulong cryptOffset)
     {
         Span<byte> ciphertextSpan = ciphertext.AsSpan();
         ReadOnlySpan<byte> keySpan = key.Span;
@@ -123,7 +123,7 @@ public class FConfigurableCryptoAlgorithmMLE : IConfigurableCryptoAlgorithm
         return decryptedData;
     }
 
-    public byte[] DecryptChunked(byte[] ciphertext, ReadOnlyMemory<byte> key)
+    public byte[] DecryptChunked(byte[] ciphertext, ReadOnlyMemory<byte> key, ulong cryptOffset)
     {
         const int encryptionBlockSize = 0x1000;
 

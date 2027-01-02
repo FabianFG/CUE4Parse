@@ -41,12 +41,12 @@ public static class FConfigurableCrypto
         new FConfigurableCryptoAlgorithmAES(),
         new FConfigurableCryptoAlgorithmSM4(),
         new FConfigurableCryptoAlgorithmMLE(),
-        new FConfigurableCryptoAlgorithmNotImplemented("RC5"),
+        new FConfigurableCryptoAlgorithmRC5(),
         new FConfigurableCryptoAlgorithmNotImplemented("XTEA"),
-        new FConfigurableCryptoAlgorithmNotImplemented("Speck"),
-        new FConfigurableCryptoAlgorithmNotImplemented("Salsa20"),
+        new FConfigurableCryptoAlgorithmSpeck(),
+        new FConfigurableCryptoAlgorithmSalsa20(),
         new FConfigurableCryptoAlgorithmNotImplemented("Simon"),
-        new FConfigurableCryptoAlgorithmNotImplemented("ChaCha20")
+        new FConfigurableCryptoAlgorithmChaCha20()
     ];
 
     private static readonly byte[][] _keyMaterial =
@@ -87,7 +87,7 @@ public static class FConfigurableCrypto
 
     private sealed class FConfigurableCryptoAlgorithmNotImplemented(string name) : IConfigurableCryptoAlgorithm
     {
-        public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key)
+        public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key, ulong cryptOffset)
         {
             throw new NotImplementedException($"Algorithm {name} not yet implemented");
         }
@@ -166,15 +166,15 @@ public static class FConfigurableCrypto
         return (_algorithms[strategy.AlgorithmId], GetKeyForStrategy(strategy, masterKey, fileName));
     }
 
-    public static byte[] Decrypt(byte[] ciphertext, byte strategyIndex, FAesKey? masterKey, string? fileName)
+    public static byte[] Decrypt(byte[] ciphertext, byte strategyIndex, FAesKey? masterKey, string? fileName, ulong offsetInEncryptionUnit = 0)
     {
         var (algorithm, key) = ResolveCryptoConfig(strategyIndex, masterKey, fileName);
-        return algorithm.Decrypt(ciphertext, key);
+        return algorithm.Decrypt(ciphertext, key, offsetInEncryptionUnit);
     }
 
-    public static byte[] DecryptChunked(byte[] ciphertext, byte strategyIndex, FAesKey? masterKey, string? fileName)
+    public static byte[] DecryptChunked(byte[] ciphertext, byte strategyIndex, FAesKey? masterKey, string? fileName, ulong offsetInEncryptionUnit = 0)
     {
         var (algorithm, key) = ResolveCryptoConfig(strategyIndex, masterKey, fileName);
-        return algorithm.DecryptChunked(ciphertext, key);
+        return algorithm.DecryptChunked(ciphertext, key, offsetInEncryptionUnit);
     }
 }

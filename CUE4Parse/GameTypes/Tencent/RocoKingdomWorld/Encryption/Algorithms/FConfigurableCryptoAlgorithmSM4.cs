@@ -4,7 +4,7 @@ namespace CUE4Parse.GameTypes.Tencent.RocoKingdomWorld.Encryption.Algorithms;
 
 public class FConfigurableCryptoAlgorithmSM4 : IConfigurableCryptoAlgorithm
 {
-    public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key)
+    public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key, ulong cryptOffset)
     {
         var decrypted = new byte[ciphertext.Length];
 

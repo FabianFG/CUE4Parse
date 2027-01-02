@@ -18,11 +18,11 @@ public static class RocoKingdomWorldAes
         var ciphertext = new byte[count];
         Buffer.BlockCopy(bytes, beginOffset, ciphertext, 0, count);
 
-        if (customData is FPakCustomEncryptionData { Entry: var entry })
+        if (customData is FPakCustomEncryptionData { Entry: var entry, OffsetInEncryptionUnit: var offsetInEncryptionUnit })
         {
             return entry.IsCompressed
-                ? FConfigurableCrypto.Decrypt(ciphertext, (byte) entry.CustomData, reader.AesKey, entry.Name)
-                : FConfigurableCrypto.DecryptChunked(ciphertext, (byte) entry.CustomData, reader.AesKey, entry.Name);
+                ? FConfigurableCrypto.Decrypt(ciphertext, (byte) entry.CustomData, reader.AesKey, entry.Name, offsetInEncryptionUnit)
+                : FConfigurableCrypto.DecryptChunked(ciphertext, (byte) entry.CustomData, reader.AesKey, entry.Name, offsetInEncryptionUnit);
         }
 
         var strategyIndex = (reader as PakFileReader)?.Info.CustomEncryptionData?[0] ?? 0;

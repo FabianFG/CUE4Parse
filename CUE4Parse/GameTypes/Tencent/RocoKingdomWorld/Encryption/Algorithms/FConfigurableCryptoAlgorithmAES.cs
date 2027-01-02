@@ -26,7 +26,7 @@ public class FConfigurableCryptoAlgorithmAES : IConfigurableCryptoAlgorithm
         return output;
     }
 
-    public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key)
+    public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key, ulong cryptOffset)
     {
         for (var i = 0; i < ciphertext.Length; i++)
         {
