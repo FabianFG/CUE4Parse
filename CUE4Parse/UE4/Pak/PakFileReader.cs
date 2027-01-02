@@ -652,13 +652,13 @@ public partial class PakFileReader : AbstractAesVfsReader
     private byte[] ReadAndDecryptEntryAt(byte[] buffer, long position, int length, FArchive reader, FPakEntry entry, ulong offsetInEncryptionUnit)
     {
         reader.ReadAt(position, buffer, 0, length);
-        return DecryptPakEncryptionUnit(buffer, length, entry.IsEncrypted, entry.EncryptionIV, offsetInEncryptionUnit, customData: new FPakCustomEncryptionData(entry, position));
+        return DecryptPakEncryptionUnit(buffer, length, entry.IsEncrypted, entry.EncryptionIV, offsetInEncryptionUnit, customData: new FPakCustomEncryptionData(entry, position, offsetInEncryptionUnit));
     }
 
     private byte[] ReadAndDecryptEntryAt(long position, int length, FArchive reader, FPakEntry entry, ulong offsetInEncryptionUnit)
     {
         var bytes = reader.ReadBytesAt(position, length);
-        return DecryptPakEncryptionUnit(bytes, length, entry.IsEncrypted, entry.EncryptionIV, offsetInEncryptionUnit, customData: new FPakCustomEncryptionData(entry, position));
+        return DecryptPakEncryptionUnit(bytes, length, entry.IsEncrypted, entry.EncryptionIV, offsetInEncryptionUnit, customData: new FPakCustomEncryptionData(entry, position, offsetInEncryptionUnit));
     }
 
     private byte[] DecryptPakEncryptionUnit(byte[] bytes, int length, bool isEncrypted, FIoStoreEncryptionIV? iv, ulong offsetInEncryptionUnit, bool isIndex = false, object? customData = null)
