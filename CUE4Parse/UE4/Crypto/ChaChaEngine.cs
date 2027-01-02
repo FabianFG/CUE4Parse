@@ -17,8 +17,8 @@ public sealed class ChaChaEngine
     {
         if (key.Length != 32)
             throw new ArgumentException("Expected a 32-byte key", nameof(key));
-        if (nonce.Length is not (8 or 24))
-            throw new ArgumentException("Expected an 8 or 24-byte nonce", nameof(nonce));
+        if (nonce.Length is not (8 or 12 or 24))
+            throw new ArgumentException("Expected an 8, 12 or 24-byte nonce", nameof(nonce));
 
         Sigma.CopyTo(_state);
         for (var i = 0; i < 8; i++)
@@ -42,8 +42,17 @@ public sealed class ChaChaEngine
             nonce = nonce[16..];
         }
 
-        _state[14] = BinaryPrimitives.ReadUInt32LittleEndian(nonce);
-        _state[15] = BinaryPrimitives.ReadUInt32LittleEndian(nonce[4..]);
+        if (nonce.Length == 12)
+        {
+            _state[13] = BinaryPrimitives.ReadUInt32LittleEndian(nonce);
+            _state[14] = BinaryPrimitives.ReadUInt32LittleEndian(nonce[4..]);
+            _state[15] = BinaryPrimitives.ReadUInt32LittleEndian(nonce[8..]);
+        }
+        else
+        {
+            _state[14] = BinaryPrimitives.ReadUInt32LittleEndian(nonce);
+            _state[15] = BinaryPrimitives.ReadUInt32LittleEndian(nonce[4..]);
+        }
     }
 
     public void ProcessBytes(Span<byte> data, long offset)
