@@ -5,8 +5,6 @@ namespace CUE4Parse.GameTypes.Tencent.RocoKingdomWorld.Encryption.Algorithms;
 
 public class FConfigurableCryptoAlgorithmSpeck : IConfigurableCryptoAlgorithm
 {
-    private const int Rounds = 32;
-
     public byte[] Decrypt(byte[] ciphertext, ReadOnlyMemory<byte> key, ulong cryptOffset = 0)
     {
         var output = new byte[ciphertext.Length];
@@ -20,7 +18,9 @@ public class FConfigurableCryptoAlgorithmSpeck : IConfigurableCryptoAlgorithm
     // fyi: this is nonstandard Speck, don't reuse
     private static void Decrypt(Span<byte> data, ReadOnlySpan<byte> key)
     {
-        Span<ulong> roundKeys = stackalloc ulong[32];
+        const int rounds = 32;
+
+        var roundKeys = (stackalloc ulong[rounds]);
 
         var keySpan = key.Cast<byte, ulong>();
         var b = keySpan[0];
@@ -28,7 +28,7 @@ public class FConfigurableCryptoAlgorithmSpeck : IConfigurableCryptoAlgorithm
 
         roundKeys[0] = a;
 
-        for (var i = 0; i < Rounds - 1; i++)
+        for (var i = 0; i < rounds - 1; i++)
         {
             b = (b + BitOperations.RotateRight(a, 8)) ^ (ulong) i;
             a = BitOperations.RotateLeft(b, 3) ^ a;
@@ -40,7 +40,7 @@ public class FConfigurableCryptoAlgorithmSpeck : IConfigurableCryptoAlgorithm
         {
             var right = span[offset + 1];
             var left = span[offset];
-            for (var i = Rounds - 1; i >= 0; i--)
+            for (var i = rounds - 1; i >= 0; i--)
             {
                 right = BitOperations.RotateRight(right ^ left, 3);
                 left = BitOperations.RotateLeft((left ^ roundKeys[i]) - right, 8);

@@ -42,10 +42,10 @@ public static class FConfigurableCrypto
         new FConfigurableCryptoAlgorithmSM4(),
         new FConfigurableCryptoAlgorithmMLE(),
         new FConfigurableCryptoAlgorithmRC5(),
-        new FConfigurableCryptoAlgorithmNotImplemented("XTEA"),
+        new FConfigurableCryptoAlgorithmXTEA(),
         new FConfigurableCryptoAlgorithmSpeck(),
         new FConfigurableCryptoAlgorithmSalsa20(),
-        new FConfigurableCryptoAlgorithmNotImplemented("Simon"),
+        new FConfigurableCryptoAlgorithmSimon(),
         new FConfigurableCryptoAlgorithmChaCha20()
     ];
 
